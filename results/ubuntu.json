@@ -1,0 +1,2598 @@
+{
+  "schema": 1,
+  "meta": {
+    "generatedAt": "2026-12-24T18:15:11.940Z",
+    "source": "github-actions",
+    "runUrl": "https://github.com/syed-ahamed-g-s-mohideen/npm-yarn-pnpm-benchmark/actions/runs/51637293888",
+    "commit": "80ffdb333ceb752813d47aae24effc5aaa43e2f5",
+    "runnerImage": "ubuntu26 20261214.36.1",
+    "platform": "linux",
+    "os": "#25-Ubuntu SMP PREEMPT Wed Dec  2 14:21:04 UTC 2026 (7.0.0-1024-azure)",
+    "arch": "x64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cores": 2,
+    "memoryGb": 8,
+    "node": "24.24.0",
+    "registry": "https://registry.npmjs.org/",
+    "runs": 5,
+    "tools": [
+      {
+        "id": "npm",
+        "label": "npm",
+        "linker": "hoisted node_modules",
+        "version": "12.2.3"
+      },
+      {
+        "id": "pnpm",
+        "label": "pnpm",
+        "linker": "isolated, linked from a store",
+        "version": "12.30.1"
+      },
+      {
+        "id": "yarn-nm",
+        "label": "Yarn (node-modules)",
+        "linker": "node-modules",
+        "version": "4.19.0"
+      },
+      {
+        "id": "yarn-pnp",
+        "label": "Yarn (PnP)",
+        "linker": "pnp",
+        "version": "4.19.0"
+      }
+    ]
+  },
+  "scenarios": [
+    {
+      "id": "cold",
+      "label": "Cold cache, no lockfile",
+      "description": "First install on a clean machine: empty cache, no lockfile, no installed packages.",
+      "commands": {
+        "npm": "npm install --ignore-scripts --no-audit --no-fund",
+        "pnpm": "pnpm install --no-frozen-lockfile --ignore-scripts",
+        "yarn-nm": "yarn install --mode=skip-build",
+        "yarn-pnp": "yarn install --mode=skip-build"
+      }
+    },
+    {
+      "id": "cold-lock",
+      "label": "Cold cache, lockfile",
+      "description": "A CI job with no saved cache: the lockfile is present, the cache is empty.",
+      "commands": {
+        "npm": "npm ci --ignore-scripts --no-audit --no-fund",
+        "pnpm": "pnpm install --frozen-lockfile --ignore-scripts",
+        "yarn-nm": "yarn install --immutable --mode=skip-build",
+        "yarn-pnp": "yarn install --immutable --mode=skip-build"
+      }
+    },
+    {
+      "id": "warm",
+      "label": "Warm cache, no lockfile",
+      "description": "Cache already filled by this project, lockfile and installed packages deleted.",
+      "commands": {
+        "npm": "npm install --ignore-scripts --no-audit --no-fund",
+        "pnpm": "pnpm install --no-frozen-lockfile --ignore-scripts",
+        "yarn-nm": "yarn install --mode=skip-build",
+        "yarn-pnp": "yarn install --mode=skip-build"
+      }
+    },
+    {
+      "id": "warm-lock",
+      "label": "Warm cache, lockfile",
+      "description": "A CI job with a restored cache: cache and lockfile present, nothing installed.",
+      "commands": {
+        "npm": "npm ci --ignore-scripts --no-audit --no-fund",
+        "pnpm": "pnpm install --frozen-lockfile --ignore-scripts",
+        "yarn-nm": "yarn install --immutable --mode=skip-build",
+        "yarn-pnp": "yarn install --immutable --mode=skip-build"
+      }
+    },
+    {
+      "id": "repeat",
+      "label": "Nothing changed",
+      "description": "Running install again while cache, lockfile and installed packages are all in place.",
+      "commands": {
+        "npm": "npm install --ignore-scripts --no-audit --no-fund",
+        "pnpm": "pnpm install --frozen-lockfile --ignore-scripts",
+        "yarn-nm": "yarn install --immutable --mode=skip-build",
+        "yarn-pnp": "yarn install --immutable --mode=skip-build"
+      }
+    },
+    {
+      "id": "add",
+      "label": "Add one package",
+      "description": "Adding a package that is not in the cache yet to an installed project.",
+      "commands": {
+        "npm": "npm install dayjs@1.11.23 --ignore-scripts --no-audit --no-fund",
+        "pnpm": "pnpm add dayjs@1.11.23 --ignore-scripts",
+        "yarn-nm": "yarn add dayjs@1.11.23 --mode=skip-build",
+        "yarn-pnp": "yarn add dayjs@1.11.23 --mode=skip-build"
+      }
+    }
+  ],
+  "sets": [
+    {
+      "id": "express-api",
+      "label": "Express API",
+      "description": "A small HTTP service with validation and logging.",
+      "dependencies": {
+        "cors": "2.8.6",
+        "dotenv": "18.0.10",
+        "express": "5.3.0",
+        "helmet": "9.0.0",
+        "pino": "10.4.0",
+        "zod": "4.6.7"
+      }
+    },
+    {
+      "id": "react-app",
+      "label": "React app",
+      "description": "A front end built with Vite, routing, data and styling.",
+      "dependencies": {
+        "@tanstack/react-query": "5.108.9",
+        "axios": "1.23.0",
+        "date-fns": "4.4.0",
+        "react": "19.3.1",
+        "react-dom": "19.3.1",
+        "react-router": "8.5.5",
+        "zustand": "5.1.1",
+        "@tailwindcss/vite": "4.3.5",
+        "@types/react": "19.3.4",
+        "@types/react-dom": "19.3.0",
+        "@vitejs/plugin-react": "6.4.0",
+        "tailwindcss": "4.3.5",
+        "typescript": "7.1.2",
+        "vite": "8.4.6"
+      }
+    },
+    {
+      "id": "web-tooling",
+      "label": "Full web tooling",
+      "description": "Next.js, Material UI and a lint, test and bundling toolchain.",
+      "dependencies": {
+        "@emotion/react": "11.14.0",
+        "@emotion/styled": "11.14.1",
+        "@mui/material": "9.6.0",
+        "lodash": "4.18.1",
+        "next": "16.5.3",
+        "react": "19.3.1",
+        "react-dom": "19.3.1",
+        "rxjs": "7.8.2",
+        "@babel/core": "8.1.9",
+        "@babel/preset-env": "8.1.5",
+        "@playwright/test": "1.66.1",
+        "babel-loader": "10.1.1",
+        "eslint": "10.17.0",
+        "jest": "30.5.2",
+        "prettier": "3.10.3",
+        "webpack": "5.114.3",
+        "webpack-cli": "7.3.4"
+      }
+    }
+  ],
+  "modules": [
+    {
+      "name": "ms",
+      "version": "2.1.3",
+      "note": "tiny, no dependencies"
+    },
+    {
+      "name": "lodash",
+      "version": "4.18.1",
+      "note": "one package with many files"
+    },
+    {
+      "name": "express",
+      "version": "5.3.0",
+      "note": "many small dependencies"
+    },
+    {
+      "name": "typescript",
+      "version": "7.1.2",
+      "note": "large, includes a platform binary"
+    }
+  ],
+  "installs": [
+    {
+      "set": "express-api",
+      "tool": "npm",
+      "scenario": "cold",
+      "samplesMs": [
+        4800,
+        4574,
+        4836,
+        4730,
+        4874
+      ],
+      "stats": {
+        "n": 5,
+        "median": 4800,
+        "min": 4574,
+        "max": 4874,
+        "q1": 4730,
+        "q3": 4836,
+        "mean": 4763,
+        "stdev": 118
+      }
+    },
+    {
+      "set": "express-api",
+      "tool": "npm",
+      "scenario": "cold-lock",
+      "samplesMs": [
+        1112,
+        1110,
+        1111,
+        1141,
+        1118
+      ],
+      "stats": {
+        "n": 5,
+        "median": 1112,
+        "min": 1110,
+        "max": 1141,
+        "q1": 1111,
+        "q3": 1118,
+        "mean": 1118,
+        "stdev": 13
+      }
+    },
+    {
+      "set": "express-api",
+      "tool": "npm",
+      "scenario": "warm",
+      "samplesMs": [
+        1060,
+        1063,
+        1072,
+        1103,
+        1083
+      ],
+      "stats": {
+        "n": 5,
+        "median": 1072,
+        "min": 1060,
+        "max": 1103,
+        "q1": 1063,
+        "q3": 1083,
+        "mean": 1076,
+        "stdev": 17
+      }
+    },
+    {
+      "set": "express-api",
+      "tool": "npm",
+      "scenario": "warm-lock",
+      "samplesMs": [
+        750,
+        740,
+        737,
+        760,
+        743
+      ],
+      "stats": {
+        "n": 5,
+        "median": 743,
+        "min": 737,
+        "max": 760,
+        "q1": 740,
+        "q3": 750,
+        "mean": 746,
+        "stdev": 9
+      }
+    },
+    {
+      "set": "express-api",
+      "tool": "npm",
+      "scenario": "repeat",
+      "samplesMs": [
+        294,
+        291,
+        294,
+        305,
+        302
+      ],
+      "stats": {
+        "n": 5,
+        "median": 294,
+        "min": 291,
+        "max": 305,
+        "q1": 294,
+        "q3": 302,
+        "mean": 297,
+        "stdev": 6
+      }
+    },
+    {
+      "set": "express-api",
+      "tool": "npm",
+      "scenario": "add",
+      "samplesMs": [
+        622,
+        602,
+        686,
+        614,
+        619
+      ],
+      "stats": {
+        "n": 5,
+        "median": 619,
+        "min": 602,
+        "max": 686,
+        "q1": 614,
+        "q3": 622,
+        "mean": 629,
+        "stdev": 33
+      }
+    },
+    {
+      "set": "express-api",
+      "tool": "pnpm",
+      "scenario": "cold",
+      "samplesMs": [
+        651,
+        607,
+        615,
+        623,
+        604
+      ],
+      "stats": {
+        "n": 5,
+        "median": 615,
+        "min": 604,
+        "max": 651,
+        "q1": 607,
+        "q3": 623,
+        "mean": 620,
+        "stdev": 19
+      }
+    },
+    {
+      "set": "express-api",
+      "tool": "pnpm",
+      "scenario": "cold-lock",
+      "samplesMs": [
+        475,
+        505,
+        477,
+        442,
+        476
+      ],
+      "stats": {
+        "n": 5,
+        "median": 476,
+        "min": 442,
+        "max": 505,
+        "q1": 475,
+        "q3": 477,
+        "mean": 475,
+        "stdev": 22
+      }
+    },
+    {
+      "set": "express-api",
+      "tool": "pnpm",
+      "scenario": "warm",
+      "samplesMs": [
+        381,
+        437,
+        390,
+        410,
+        385
+      ],
+      "stats": {
+        "n": 5,
+        "median": 390,
+        "min": 381,
+        "max": 437,
+        "q1": 385,
+        "q3": 410,
+        "mean": 401,
+        "stdev": 23
+      }
+    },
+    {
+      "set": "express-api",
+      "tool": "pnpm",
+      "scenario": "warm-lock",
+      "samplesMs": [
+        100,
+        101,
+        100,
+        102,
+        106
+      ],
+      "stats": {
+        "n": 5,
+        "median": 101,
+        "min": 100,
+        "max": 106,
+        "q1": 100,
+        "q3": 102,
+        "mean": 102,
+        "stdev": 2
+      }
+    },
+    {
+      "set": "express-api",
+      "tool": "pnpm",
+      "scenario": "repeat",
+      "samplesMs": [
+        41,
+        45,
+        40,
+        42,
+        43
+      ],
+      "stats": {
+        "n": 5,
+        "median": 42,
+        "min": 40,
+        "max": 45,
+        "q1": 41,
+        "q3": 43,
+        "mean": 42,
+        "stdev": 2
+      }
+    },
+    {
+      "set": "express-api",
+      "tool": "pnpm",
+      "scenario": "add",
+      "samplesMs": [
+        345,
+        345,
+        316,
+        382,
+        344
+      ],
+      "stats": {
+        "n": 5,
+        "median": 345,
+        "min": 316,
+        "max": 382,
+        "q1": 344,
+        "q3": 345,
+        "mean": 346,
+        "stdev": 23
+      }
+    },
+    {
+      "set": "express-api",
+      "tool": "yarn-nm",
+      "scenario": "cold",
+      "samplesMs": [
+        1895,
+        1972,
+        1905,
+        1942,
+        1922
+      ],
+      "stats": {
+        "n": 5,
+        "median": 1922,
+        "min": 1895,
+        "max": 1972,
+        "q1": 1905,
+        "q3": 1942,
+        "mean": 1927,
+        "stdev": 31
+      }
+    },
+    {
+      "set": "express-api",
+      "tool": "yarn-nm",
+      "scenario": "cold-lock",
+      "samplesMs": [
+        1415,
+        1418,
+        1436,
+        1485,
+        1446
+      ],
+      "stats": {
+        "n": 5,
+        "median": 1436,
+        "min": 1415,
+        "max": 1485,
+        "q1": 1418,
+        "q3": 1446,
+        "mean": 1440,
+        "stdev": 28
+      }
+    },
+    {
+      "set": "express-api",
+      "tool": "yarn-nm",
+      "scenario": "warm",
+      "samplesMs": [
+        1120,
+        1105,
+        1128,
+        1189,
+        1110
+      ],
+      "stats": {
+        "n": 5,
+        "median": 1120,
+        "min": 1105,
+        "max": 1189,
+        "q1": 1110,
+        "q3": 1128,
+        "mean": 1130,
+        "stdev": 34
+      }
+    },
+    {
+      "set": "express-api",
+      "tool": "yarn-nm",
+      "scenario": "warm-lock",
+      "samplesMs": [
+        694,
+        697,
+        714,
+        698,
+        698
+      ],
+      "stats": {
+        "n": 5,
+        "median": 698,
+        "min": 694,
+        "max": 714,
+        "q1": 697,
+        "q3": 698,
+        "mean": 700,
+        "stdev": 8
+      }
+    },
+    {
+      "set": "express-api",
+      "tool": "yarn-nm",
+      "scenario": "repeat",
+      "samplesMs": [
+        350,
+        352,
+        365,
+        361,
+        353
+      ],
+      "stats": {
+        "n": 5,
+        "median": 353,
+        "min": 350,
+        "max": 365,
+        "q1": 352,
+        "q3": 361,
+        "mean": 356,
+        "stdev": 6
+      }
+    },
+    {
+      "set": "express-api",
+      "tool": "yarn-nm",
+      "scenario": "add",
+      "samplesMs": [
+        854,
+        792,
+        828,
+        834,
+        828
+      ],
+      "stats": {
+        "n": 5,
+        "median": 828,
+        "min": 792,
+        "max": 854,
+        "q1": 828,
+        "q3": 834,
+        "mean": 827,
+        "stdev": 22
+      }
+    },
+    {
+      "set": "express-api",
+      "tool": "yarn-pnp",
+      "scenario": "cold",
+      "samplesMs": [
+        1710,
+        1647,
+        1608,
+        1628,
+        1735
+      ],
+      "stats": {
+        "n": 5,
+        "median": 1647,
+        "min": 1608,
+        "max": 1735,
+        "q1": 1628,
+        "q3": 1710,
+        "mean": 1666,
+        "stdev": 54
+      }
+    },
+    {
+      "set": "express-api",
+      "tool": "yarn-pnp",
+      "scenario": "cold-lock",
+      "samplesMs": [
+        1164,
+        1190,
+        1199,
+        1202,
+        1150
+      ],
+      "stats": {
+        "n": 5,
+        "median": 1190,
+        "min": 1150,
+        "max": 1202,
+        "q1": 1164,
+        "q3": 1199,
+        "mean": 1181,
+        "stdev": 23
+      }
+    },
+    {
+      "set": "express-api",
+      "tool": "yarn-pnp",
+      "scenario": "warm",
+      "samplesMs": [
+        853,
+        836,
+        902,
+        838,
+        838
+      ],
+      "stats": {
+        "n": 5,
+        "median": 838,
+        "min": 836,
+        "max": 902,
+        "q1": 838,
+        "q3": 853,
+        "mean": 853,
+        "stdev": 28
+      }
+    },
+    {
+      "set": "express-api",
+      "tool": "yarn-pnp",
+      "scenario": "warm-lock",
+      "samplesMs": [
+        416,
+        418,
+        410,
+        427,
+        403
+      ],
+      "stats": {
+        "n": 5,
+        "median": 416,
+        "min": 403,
+        "max": 427,
+        "q1": 410,
+        "q3": 418,
+        "mean": 415,
+        "stdev": 9
+      }
+    },
+    {
+      "set": "express-api",
+      "tool": "yarn-pnp",
+      "scenario": "repeat",
+      "samplesMs": [
+        337,
+        336,
+        345,
+        340,
+        346
+      ],
+      "stats": {
+        "n": 5,
+        "median": 340,
+        "min": 336,
+        "max": 346,
+        "q1": 337,
+        "q3": 345,
+        "mean": 341,
+        "stdev": 5
+      }
+    },
+    {
+      "set": "express-api",
+      "tool": "yarn-pnp",
+      "scenario": "add",
+      "samplesMs": [
+        680,
+        720,
+        686,
+        704,
+        692
+      ],
+      "stats": {
+        "n": 5,
+        "median": 692,
+        "min": 680,
+        "max": 720,
+        "q1": 686,
+        "q3": 704,
+        "mean": 696,
+        "stdev": 16
+      }
+    },
+    {
+      "set": "react-app",
+      "tool": "npm",
+      "scenario": "cold",
+      "samplesMs": [
+        12212,
+        12166,
+        12400,
+        12202,
+        12169
+      ],
+      "stats": {
+        "n": 5,
+        "median": 12202,
+        "min": 12166,
+        "max": 12400,
+        "q1": 12169,
+        "q3": 12212,
+        "mean": 12230,
+        "stdev": 97
+      }
+    },
+    {
+      "set": "react-app",
+      "tool": "npm",
+      "scenario": "cold-lock",
+      "samplesMs": [
+        2848,
+        2936,
+        2873,
+        2937,
+        2864
+      ],
+      "stats": {
+        "n": 5,
+        "median": 2873,
+        "min": 2848,
+        "max": 2937,
+        "q1": 2864,
+        "q3": 2936,
+        "mean": 2892,
+        "stdev": 42
+      }
+    },
+    {
+      "set": "react-app",
+      "tool": "npm",
+      "scenario": "warm",
+      "samplesMs": [
+        3498,
+        3456,
+        3583,
+        3617,
+        3523
+      ],
+      "stats": {
+        "n": 5,
+        "median": 3523,
+        "min": 3456,
+        "max": 3617,
+        "q1": 3498,
+        "q3": 3583,
+        "mean": 3535,
+        "stdev": 65
+      }
+    },
+    {
+      "set": "react-app",
+      "tool": "npm",
+      "scenario": "warm-lock",
+      "samplesMs": [
+        2179,
+        2172,
+        2184,
+        2191,
+        2180
+      ],
+      "stats": {
+        "n": 5,
+        "median": 2180,
+        "min": 2172,
+        "max": 2191,
+        "q1": 2179,
+        "q3": 2184,
+        "mean": 2181,
+        "stdev": 7
+      }
+    },
+    {
+      "set": "react-app",
+      "tool": "npm",
+      "scenario": "repeat",
+      "samplesMs": [
+        308,
+        306,
+        309,
+        322,
+        315
+      ],
+      "stats": {
+        "n": 5,
+        "median": 309,
+        "min": 306,
+        "max": 322,
+        "q1": 308,
+        "q3": 315,
+        "mean": 312,
+        "stdev": 7
+      }
+    },
+    {
+      "set": "react-app",
+      "tool": "npm",
+      "scenario": "add",
+      "samplesMs": [
+        633,
+        623,
+        632,
+        656,
+        634
+      ],
+      "stats": {
+        "n": 5,
+        "median": 633,
+        "min": 623,
+        "max": 656,
+        "q1": 632,
+        "q3": 634,
+        "mean": 636,
+        "stdev": 12
+      }
+    },
+    {
+      "set": "react-app",
+      "tool": "pnpm",
+      "scenario": "cold",
+      "samplesMs": [
+        1584,
+        1644,
+        1581,
+        1603,
+        1575
+      ],
+      "stats": {
+        "n": 5,
+        "median": 1584,
+        "min": 1575,
+        "max": 1644,
+        "q1": 1581,
+        "q3": 1603,
+        "mean": 1597,
+        "stdev": 28
+      }
+    },
+    {
+      "set": "react-app",
+      "tool": "pnpm",
+      "scenario": "cold-lock",
+      "samplesMs": [
+        1214,
+        1188,
+        1247,
+        1224,
+        1215
+      ],
+      "stats": {
+        "n": 5,
+        "median": 1215,
+        "min": 1188,
+        "max": 1247,
+        "q1": 1214,
+        "q3": 1224,
+        "mean": 1218,
+        "stdev": 21
+      }
+    },
+    {
+      "set": "react-app",
+      "tool": "pnpm",
+      "scenario": "warm",
+      "samplesMs": [
+        465,
+        447,
+        478,
+        491,
+        450
+      ],
+      "stats": {
+        "n": 5,
+        "median": 465,
+        "min": 447,
+        "max": 491,
+        "q1": 450,
+        "q3": 478,
+        "mean": 466,
+        "stdev": 19
+      }
+    },
+    {
+      "set": "react-app",
+      "tool": "pnpm",
+      "scenario": "warm-lock",
+      "samplesMs": [
+        205,
+        203,
+        412,
+        211,
+        202
+      ],
+      "stats": {
+        "n": 5,
+        "median": 205,
+        "min": 202,
+        "max": 412,
+        "q1": 203,
+        "q3": 211,
+        "mean": 247,
+        "stdev": 93
+      }
+    },
+    {
+      "set": "react-app",
+      "tool": "pnpm",
+      "scenario": "repeat",
+      "samplesMs": [
+        43,
+        43,
+        46,
+        45,
+        46
+      ],
+      "stats": {
+        "n": 5,
+        "median": 45,
+        "min": 43,
+        "max": 46,
+        "q1": 43,
+        "q3": 46,
+        "mean": 45,
+        "stdev": 2
+      }
+    },
+    {
+      "set": "react-app",
+      "tool": "pnpm",
+      "scenario": "add",
+      "samplesMs": [
+        329,
+        353,
+        373,
+        403,
+        364
+      ],
+      "stats": {
+        "n": 5,
+        "median": 364,
+        "min": 329,
+        "max": 403,
+        "q1": 353,
+        "q3": 373,
+        "mean": 364,
+        "stdev": 27
+      }
+    },
+    {
+      "set": "react-app",
+      "tool": "yarn-nm",
+      "scenario": "cold",
+      "samplesMs": [
+        7906,
+        7125,
+        6914,
+        7125,
+        7171
+      ],
+      "stats": {
+        "n": 5,
+        "median": 7125,
+        "min": 6914,
+        "max": 7906,
+        "q1": 7125,
+        "q3": 7171,
+        "mean": 7248,
+        "stdev": 381
+      }
+    },
+    {
+      "set": "react-app",
+      "tool": "yarn-nm",
+      "scenario": "cold-lock",
+      "samplesMs": [
+        5417,
+        4841,
+        4745,
+        4747,
+        4780
+      ],
+      "stats": {
+        "n": 5,
+        "median": 4780,
+        "min": 4745,
+        "max": 5417,
+        "q1": 4747,
+        "q3": 4841,
+        "mean": 4906,
+        "stdev": 288
+      }
+    },
+    {
+      "set": "react-app",
+      "tool": "yarn-nm",
+      "scenario": "warm",
+      "samplesMs": [
+        2703,
+        2723,
+        2721,
+        2706,
+        2750
+      ],
+      "stats": {
+        "n": 5,
+        "median": 2721,
+        "min": 2703,
+        "max": 2750,
+        "q1": 2706,
+        "q3": 2723,
+        "mean": 2721,
+        "stdev": 19
+      }
+    },
+    {
+      "set": "react-app",
+      "tool": "yarn-nm",
+      "scenario": "warm-lock",
+      "samplesMs": [
+        2039,
+        2026,
+        2068,
+        2038,
+        2026
+      ],
+      "stats": {
+        "n": 5,
+        "median": 2038,
+        "min": 2026,
+        "max": 2068,
+        "q1": 2026,
+        "q3": 2039,
+        "mean": 2039,
+        "stdev": 17
+      }
+    },
+    {
+      "set": "react-app",
+      "tool": "yarn-nm",
+      "scenario": "repeat",
+      "samplesMs": [
+        546,
+        537,
+        540,
+        553,
+        552
+      ],
+      "stats": {
+        "n": 5,
+        "median": 546,
+        "min": 537,
+        "max": 553,
+        "q1": 540,
+        "q3": 552,
+        "mean": 546,
+        "stdev": 7
+      }
+    },
+    {
+      "set": "react-app",
+      "tool": "yarn-nm",
+      "scenario": "add",
+      "samplesMs": [
+        998,
+        953,
+        986,
+        949,
+        958
+      ],
+      "stats": {
+        "n": 5,
+        "median": 958,
+        "min": 949,
+        "max": 998,
+        "q1": 953,
+        "q3": 986,
+        "mean": 969,
+        "stdev": 22
+      }
+    },
+    {
+      "set": "react-app",
+      "tool": "yarn-pnp",
+      "scenario": "cold",
+      "samplesMs": [
+        6452,
+        5911,
+        5838,
+        5829,
+        6110
+      ],
+      "stats": {
+        "n": 5,
+        "median": 5911,
+        "min": 5829,
+        "max": 6452,
+        "q1": 5838,
+        "q3": 6110,
+        "mean": 6028,
+        "stdev": 263
+      }
+    },
+    {
+      "set": "react-app",
+      "tool": "yarn-pnp",
+      "scenario": "cold-lock",
+      "samplesMs": [
+        4335,
+        3711,
+        3829,
+        3915,
+        3768
+      ],
+      "stats": {
+        "n": 5,
+        "median": 3829,
+        "min": 3711,
+        "max": 4335,
+        "q1": 3768,
+        "q3": 3915,
+        "mean": 3912,
+        "stdev": 248
+      }
+    },
+    {
+      "set": "react-app",
+      "tool": "yarn-pnp",
+      "scenario": "warm",
+      "samplesMs": [
+        1663,
+        1568,
+        1575,
+        1662,
+        1619
+      ],
+      "stats": {
+        "n": 5,
+        "median": 1619,
+        "min": 1568,
+        "max": 1663,
+        "q1": 1575,
+        "q3": 1662,
+        "mean": 1617,
+        "stdev": 46
+      }
+    },
+    {
+      "set": "react-app",
+      "tool": "yarn-pnp",
+      "scenario": "warm-lock",
+      "samplesMs": [
+        999,
+        1001,
+        992,
+        1003,
+        994
+      ],
+      "stats": {
+        "n": 5,
+        "median": 999,
+        "min": 992,
+        "max": 1003,
+        "q1": 994,
+        "q3": 1001,
+        "mean": 998,
+        "stdev": 5
+      }
+    },
+    {
+      "set": "react-app",
+      "tool": "yarn-pnp",
+      "scenario": "repeat",
+      "samplesMs": [
+        520,
+        524,
+        518,
+        535,
+        513
+      ],
+      "stats": {
+        "n": 5,
+        "median": 520,
+        "min": 513,
+        "max": 535,
+        "q1": 518,
+        "q3": 524,
+        "mean": 522,
+        "stdev": 8
+      }
+    },
+    {
+      "set": "react-app",
+      "tool": "yarn-pnp",
+      "scenario": "add",
+      "samplesMs": [
+        890,
+        839,
+        841,
+        882,
+        848
+      ],
+      "stats": {
+        "n": 5,
+        "median": 848,
+        "min": 839,
+        "max": 890,
+        "q1": 841,
+        "q3": 882,
+        "mean": 860,
+        "stdev": 24
+      }
+    },
+    {
+      "set": "web-tooling",
+      "tool": "npm",
+      "scenario": "cold",
+      "samplesMs": [
+        40833,
+        39942,
+        42089,
+        47497,
+        43287
+      ],
+      "stats": {
+        "n": 5,
+        "median": 42089,
+        "min": 39942,
+        "max": 47497,
+        "q1": 40833,
+        "q3": 43287,
+        "mean": 42730,
+        "stdev": 2950
+      }
+    },
+    {
+      "set": "web-tooling",
+      "tool": "npm",
+      "scenario": "cold-lock",
+      "samplesMs": [
+        10730,
+        10629,
+        10886,
+        10731,
+        11009
+      ],
+      "stats": {
+        "n": 5,
+        "median": 10731,
+        "min": 10629,
+        "max": 11009,
+        "q1": 10730,
+        "q3": 10886,
+        "mean": 10797,
+        "stdev": 150
+      }
+    },
+    {
+      "set": "web-tooling",
+      "tool": "npm",
+      "scenario": "warm",
+      "samplesMs": [
+        13379,
+        13059,
+        13165,
+        13169,
+        13247
+      ],
+      "stats": {
+        "n": 5,
+        "median": 13169,
+        "min": 13059,
+        "max": 13379,
+        "q1": 13165,
+        "q3": 13247,
+        "mean": 13204,
+        "stdev": 119
+      }
+    },
+    {
+      "set": "web-tooling",
+      "tool": "npm",
+      "scenario": "warm-lock",
+      "samplesMs": [
+        8317,
+        8193,
+        8310,
+        8366,
+        8557
+      ],
+      "stats": {
+        "n": 5,
+        "median": 8317,
+        "min": 8193,
+        "max": 8557,
+        "q1": 8310,
+        "q3": 8366,
+        "mean": 8349,
+        "stdev": 133
+      }
+    },
+    {
+      "set": "web-tooling",
+      "tool": "npm",
+      "scenario": "repeat",
+      "samplesMs": [
+        713,
+        707,
+        746,
+        843,
+        742
+      ],
+      "stats": {
+        "n": 5,
+        "median": 742,
+        "min": 707,
+        "max": 843,
+        "q1": 713,
+        "q3": 746,
+        "mean": 750,
+        "stdev": 55
+      }
+    },
+    {
+      "set": "web-tooling",
+      "tool": "npm",
+      "scenario": "add",
+      "samplesMs": [
+        1019,
+        1422,
+        1034,
+        1008,
+        1456
+      ],
+      "stats": {
+        "n": 5,
+        "median": 1034,
+        "min": 1008,
+        "max": 1456,
+        "q1": 1019,
+        "q3": 1422,
+        "mean": 1188,
+        "stdev": 230
+      }
+    },
+    {
+      "set": "web-tooling",
+      "tool": "pnpm",
+      "scenario": "cold",
+      "samplesMs": [
+        5648,
+        5290,
+        5674,
+        5459,
+        5295
+      ],
+      "stats": {
+        "n": 5,
+        "median": 5459,
+        "min": 5290,
+        "max": 5674,
+        "q1": 5295,
+        "q3": 5648,
+        "mean": 5473,
+        "stdev": 185
+      }
+    },
+    {
+      "set": "web-tooling",
+      "tool": "pnpm",
+      "scenario": "cold-lock",
+      "samplesMs": [
+        4463,
+        4448,
+        4402,
+        4429,
+        4412
+      ],
+      "stats": {
+        "n": 5,
+        "median": 4429,
+        "min": 4402,
+        "max": 4463,
+        "q1": 4412,
+        "q3": 4448,
+        "mean": 4431,
+        "stdev": 25
+      }
+    },
+    {
+      "set": "web-tooling",
+      "tool": "pnpm",
+      "scenario": "warm",
+      "samplesMs": [
+        1676,
+        1606,
+        1549,
+        1617,
+        1586
+      ],
+      "stats": {
+        "n": 5,
+        "median": 1606,
+        "min": 1549,
+        "max": 1676,
+        "q1": 1586,
+        "q3": 1617,
+        "mean": 1607,
+        "stdev": 47
+      }
+    },
+    {
+      "set": "web-tooling",
+      "tool": "pnpm",
+      "scenario": "warm-lock",
+      "samplesMs": [
+        962,
+        977,
+        1015,
+        957,
+        921
+      ],
+      "stats": {
+        "n": 5,
+        "median": 962,
+        "min": 921,
+        "max": 1015,
+        "q1": 957,
+        "q3": 977,
+        "mean": 966,
+        "stdev": 34
+      }
+    },
+    {
+      "set": "web-tooling",
+      "tool": "pnpm",
+      "scenario": "repeat",
+      "samplesMs": [
+        77,
+        64,
+        92,
+        78,
+        117
+      ],
+      "stats": {
+        "n": 5,
+        "median": 78,
+        "min": 64,
+        "max": 117,
+        "q1": 77,
+        "q3": 92,
+        "mean": 86,
+        "stdev": 20
+      }
+    },
+    {
+      "set": "web-tooling",
+      "tool": "pnpm",
+      "scenario": "add",
+      "samplesMs": [
+        989,
+        1042,
+        1009,
+        1171,
+        1024
+      ],
+      "stats": {
+        "n": 5,
+        "median": 1024,
+        "min": 989,
+        "max": 1171,
+        "q1": 1009,
+        "q3": 1042,
+        "mean": 1047,
+        "stdev": 72
+      }
+    },
+    {
+      "set": "web-tooling",
+      "tool": "yarn-nm",
+      "scenario": "cold",
+      "samplesMs": [
+        23510,
+        21233,
+        20280,
+        21611,
+        21144
+      ],
+      "stats": {
+        "n": 5,
+        "median": 21233,
+        "min": 20280,
+        "max": 23510,
+        "q1": 21144,
+        "q3": 21611,
+        "mean": 21556,
+        "stdev": 1196
+      }
+    },
+    {
+      "set": "web-tooling",
+      "tool": "yarn-nm",
+      "scenario": "cold-lock",
+      "samplesMs": [
+        16938,
+        16824,
+        16370,
+        16490,
+        16269
+      ],
+      "stats": {
+        "n": 5,
+        "median": 16490,
+        "min": 16269,
+        "max": 16938,
+        "q1": 16370,
+        "q3": 16824,
+        "mean": 16578,
+        "stdev": 290
+      }
+    },
+    {
+      "set": "web-tooling",
+      "tool": "yarn-nm",
+      "scenario": "warm",
+      "samplesMs": [
+        8046,
+        8094,
+        8203,
+        8203,
+        7920
+      ],
+      "stats": {
+        "n": 5,
+        "median": 8094,
+        "min": 7920,
+        "max": 8203,
+        "q1": 8046,
+        "q3": 8203,
+        "mean": 8093,
+        "stdev": 119
+      }
+    },
+    {
+      "set": "web-tooling",
+      "tool": "yarn-nm",
+      "scenario": "warm-lock",
+      "samplesMs": [
+        6636,
+        6811,
+        6636,
+        6636,
+        6631
+      ],
+      "stats": {
+        "n": 5,
+        "median": 6636,
+        "min": 6631,
+        "max": 6811,
+        "q1": 6636,
+        "q3": 6636,
+        "mean": 6670,
+        "stdev": 79
+      }
+    },
+    {
+      "set": "web-tooling",
+      "tool": "yarn-nm",
+      "scenario": "repeat",
+      "samplesMs": [
+        1263,
+        1295,
+        1262,
+        1278,
+        1285
+      ],
+      "stats": {
+        "n": 5,
+        "median": 1278,
+        "min": 1262,
+        "max": 1295,
+        "q1": 1263,
+        "q3": 1285,
+        "mean": 1277,
+        "stdev": 14
+      }
+    },
+    {
+      "set": "web-tooling",
+      "tool": "yarn-nm",
+      "scenario": "add",
+      "samplesMs": [
+        1689,
+        1713,
+        1687,
+        1723,
+        1722
+      ],
+      "stats": {
+        "n": 5,
+        "median": 1713,
+        "min": 1687,
+        "max": 1723,
+        "q1": 1689,
+        "q3": 1722,
+        "mean": 1707,
+        "stdev": 18
+      }
+    },
+    {
+      "set": "web-tooling",
+      "tool": "yarn-pnp",
+      "scenario": "cold",
+      "samplesMs": [
+        16898,
+        17469,
+        16180,
+        16632,
+        17241
+      ],
+      "stats": {
+        "n": 5,
+        "median": 16898,
+        "min": 16180,
+        "max": 17469,
+        "q1": 16632,
+        "q3": 17241,
+        "mean": 16884,
+        "stdev": 507
+      }
+    },
+    {
+      "set": "web-tooling",
+      "tool": "yarn-pnp",
+      "scenario": "cold-lock",
+      "samplesMs": [
+        11950,
+        11360,
+        12199,
+        12550,
+        11678
+      ],
+      "stats": {
+        "n": 5,
+        "median": 11950,
+        "min": 11360,
+        "max": 12550,
+        "q1": 11678,
+        "q3": 12199,
+        "mean": 11947,
+        "stdev": 459
+      }
+    },
+    {
+      "set": "web-tooling",
+      "tool": "yarn-pnp",
+      "scenario": "warm",
+      "samplesMs": [
+        3371,
+        3400,
+        3440,
+        3354,
+        3344
+      ],
+      "stats": {
+        "n": 5,
+        "median": 3371,
+        "min": 3344,
+        "max": 3440,
+        "q1": 3354,
+        "q3": 3400,
+        "mean": 3382,
+        "stdev": 39
+      }
+    },
+    {
+      "set": "web-tooling",
+      "tool": "yarn-pnp",
+      "scenario": "warm-lock",
+      "samplesMs": [
+        2117,
+        2108,
+        2130,
+        2121,
+        2105
+      ],
+      "stats": {
+        "n": 5,
+        "median": 2117,
+        "min": 2105,
+        "max": 2130,
+        "q1": 2108,
+        "q3": 2121,
+        "mean": 2116,
+        "stdev": 10
+      }
+    },
+    {
+      "set": "web-tooling",
+      "tool": "yarn-pnp",
+      "scenario": "repeat",
+      "samplesMs": [
+        1115,
+        1115,
+        1123,
+        1110,
+        1126
+      ],
+      "stats": {
+        "n": 5,
+        "median": 1115,
+        "min": 1110,
+        "max": 1126,
+        "q1": 1115,
+        "q3": 1123,
+        "mean": 1118,
+        "stdev": 7
+      }
+    },
+    {
+      "set": "web-tooling",
+      "tool": "yarn-pnp",
+      "scenario": "add",
+      "samplesMs": [
+        1477,
+        1463,
+        1477,
+        1433,
+        1458
+      ],
+      "stats": {
+        "n": 5,
+        "median": 1463,
+        "min": 1433,
+        "max": 1477,
+        "q1": 1458,
+        "q3": 1477,
+        "mean": 1462,
+        "stdev": 18
+      }
+    }
+  ],
+  "fetches": [
+    {
+      "module": "ms",
+      "tool": "npm",
+      "state": "cold",
+      "samplesMs": [
+        522,
+        534,
+        531,
+        520,
+        527
+      ],
+      "stats": {
+        "n": 5,
+        "median": 527,
+        "min": 520,
+        "max": 534,
+        "q1": 522,
+        "q3": 531,
+        "mean": 527,
+        "stdev": 6
+      }
+    },
+    {
+      "module": "ms",
+      "tool": "npm",
+      "state": "warm",
+      "samplesMs": [
+        278,
+        282,
+        282,
+        278,
+        275
+      ],
+      "stats": {
+        "n": 5,
+        "median": 278,
+        "min": 275,
+        "max": 282,
+        "q1": 278,
+        "q3": 282,
+        "mean": 279,
+        "stdev": 3
+      }
+    },
+    {
+      "module": "ms",
+      "tool": "pnpm",
+      "state": "cold",
+      "samplesMs": [
+        270,
+        224,
+        229,
+        313,
+        230
+      ],
+      "stats": {
+        "n": 5,
+        "median": 230,
+        "min": 224,
+        "max": 313,
+        "q1": 229,
+        "q3": 270,
+        "mean": 253,
+        "stdev": 38
+      }
+    },
+    {
+      "module": "ms",
+      "tool": "pnpm",
+      "state": "warm",
+      "samplesMs": [
+        41,
+        47,
+        41,
+        40,
+        43
+      ],
+      "stats": {
+        "n": 5,
+        "median": 41,
+        "min": 40,
+        "max": 47,
+        "q1": 41,
+        "q3": 43,
+        "mean": 42,
+        "stdev": 3
+      }
+    },
+    {
+      "module": "ms",
+      "tool": "yarn-nm",
+      "state": "cold",
+      "samplesMs": [
+        545,
+        555,
+        582,
+        556,
+        565
+      ],
+      "stats": {
+        "n": 5,
+        "median": 556,
+        "min": 545,
+        "max": 582,
+        "q1": 555,
+        "q3": 565,
+        "mean": 561,
+        "stdev": 14
+      }
+    },
+    {
+      "module": "ms",
+      "tool": "yarn-nm",
+      "state": "warm",
+      "samplesMs": [
+        321,
+        324,
+        352,
+        321,
+        325
+      ],
+      "stats": {
+        "n": 5,
+        "median": 324,
+        "min": 321,
+        "max": 352,
+        "q1": 321,
+        "q3": 325,
+        "mean": 329,
+        "stdev": 13
+      }
+    },
+    {
+      "module": "ms",
+      "tool": "yarn-pnp",
+      "state": "cold",
+      "samplesMs": [
+        537,
+        562,
+        583,
+        547,
+        555
+      ],
+      "stats": {
+        "n": 5,
+        "median": 555,
+        "min": 537,
+        "max": 583,
+        "q1": 547,
+        "q3": 562,
+        "mean": 557,
+        "stdev": 17
+      }
+    },
+    {
+      "module": "ms",
+      "tool": "yarn-pnp",
+      "state": "warm",
+      "samplesMs": [
+        323,
+        335,
+        342,
+        324,
+        337
+      ],
+      "stats": {
+        "n": 5,
+        "median": 335,
+        "min": 323,
+        "max": 342,
+        "q1": 324,
+        "q3": 337,
+        "mean": 332,
+        "stdev": 8
+      }
+    },
+    {
+      "module": "lodash",
+      "tool": "npm",
+      "state": "cold",
+      "samplesMs": [
+        713,
+        730,
+        736,
+        723,
+        731
+      ],
+      "stats": {
+        "n": 5,
+        "median": 730,
+        "min": 713,
+        "max": 736,
+        "q1": 723,
+        "q3": 731,
+        "mean": 727,
+        "stdev": 9
+      }
+    },
+    {
+      "module": "lodash",
+      "tool": "npm",
+      "state": "warm",
+      "samplesMs": [
+        463,
+        463,
+        493,
+        473,
+        479
+      ],
+      "stats": {
+        "n": 5,
+        "median": 473,
+        "min": 463,
+        "max": 493,
+        "q1": 463,
+        "q3": 479,
+        "mean": 474,
+        "stdev": 13
+      }
+    },
+    {
+      "module": "lodash",
+      "tool": "pnpm",
+      "state": "cold",
+      "samplesMs": [
+        369,
+        398,
+        335,
+        354,
+        325
+      ],
+      "stats": {
+        "n": 5,
+        "median": 354,
+        "min": 325,
+        "max": 398,
+        "q1": 335,
+        "q3": 369,
+        "mean": 356,
+        "stdev": 29
+      }
+    },
+    {
+      "module": "lodash",
+      "tool": "pnpm",
+      "state": "warm",
+      "samplesMs": [
+        67,
+        66,
+        68,
+        71,
+        66
+      ],
+      "stats": {
+        "n": 5,
+        "median": 67,
+        "min": 66,
+        "max": 71,
+        "q1": 66,
+        "q3": 68,
+        "mean": 68,
+        "stdev": 2
+      }
+    },
+    {
+      "module": "lodash",
+      "tool": "yarn-nm",
+      "state": "cold",
+      "samplesMs": [
+        915,
+        950,
+        944,
+        945,
+        942
+      ],
+      "stats": {
+        "n": 5,
+        "median": 944,
+        "min": 915,
+        "max": 950,
+        "q1": 942,
+        "q3": 945,
+        "mean": 939,
+        "stdev": 14
+      }
+    },
+    {
+      "module": "lodash",
+      "tool": "yarn-nm",
+      "state": "warm",
+      "samplesMs": [
+        517,
+        529,
+        538,
+        517,
+        524
+      ],
+      "stats": {
+        "n": 5,
+        "median": 524,
+        "min": 517,
+        "max": 538,
+        "q1": 517,
+        "q3": 529,
+        "mean": 525,
+        "stdev": 9
+      }
+    },
+    {
+      "module": "lodash",
+      "tool": "yarn-pnp",
+      "state": "cold",
+      "samplesMs": [
+        739,
+        790,
+        746,
+        788,
+        734
+      ],
+      "stats": {
+        "n": 5,
+        "median": 746,
+        "min": 734,
+        "max": 790,
+        "q1": 739,
+        "q3": 788,
+        "mean": 759,
+        "stdev": 27
+      }
+    },
+    {
+      "module": "lodash",
+      "tool": "yarn-pnp",
+      "state": "warm",
+      "samplesMs": [
+        372,
+        321,
+        324,
+        323,
+        330
+      ],
+      "stats": {
+        "n": 5,
+        "median": 324,
+        "min": 321,
+        "max": 372,
+        "q1": 323,
+        "q3": 330,
+        "mean": 334,
+        "stdev": 22
+      }
+    },
+    {
+      "module": "express",
+      "tool": "npm",
+      "state": "cold",
+      "samplesMs": [
+        4223,
+        4123,
+        3635,
+        3563,
+        3579
+      ],
+      "stats": {
+        "n": 5,
+        "median": 3635,
+        "min": 3563,
+        "max": 4223,
+        "q1": 3579,
+        "q3": 4123,
+        "mean": 3825,
+        "stdev": 321
+      }
+    },
+    {
+      "module": "express",
+      "tool": "npm",
+      "state": "warm",
+      "samplesMs": [
+        648,
+        640,
+        663,
+        647,
+        657
+      ],
+      "stats": {
+        "n": 5,
+        "median": 648,
+        "min": 640,
+        "max": 663,
+        "q1": 647,
+        "q3": 657,
+        "mean": 651,
+        "stdev": 9
+      }
+    },
+    {
+      "module": "express",
+      "tool": "pnpm",
+      "state": "cold",
+      "samplesMs": [
+        555,
+        540,
+        587,
+        542,
+        536
+      ],
+      "stats": {
+        "n": 5,
+        "median": 542,
+        "min": 536,
+        "max": 587,
+        "q1": 540,
+        "q3": 555,
+        "mean": 552,
+        "stdev": 21
+      }
+    },
+    {
+      "module": "express",
+      "tool": "pnpm",
+      "state": "warm",
+      "samplesMs": [
+        344,
+        351,
+        372,
+        352,
+        376
+      ],
+      "stats": {
+        "n": 5,
+        "median": 352,
+        "min": 344,
+        "max": 376,
+        "q1": 351,
+        "q3": 372,
+        "mean": 359,
+        "stdev": 14
+      }
+    },
+    {
+      "module": "express",
+      "tool": "yarn-nm",
+      "state": "cold",
+      "samplesMs": [
+        1414,
+        1330,
+        1392,
+        1395,
+        1447
+      ],
+      "stats": {
+        "n": 5,
+        "median": 1395,
+        "min": 1330,
+        "max": 1447,
+        "q1": 1392,
+        "q3": 1414,
+        "mean": 1396,
+        "stdev": 43
+      }
+    },
+    {
+      "module": "express",
+      "tool": "yarn-nm",
+      "state": "warm",
+      "samplesMs": [
+        860,
+        847,
+        865,
+        860,
+        900
+      ],
+      "stats": {
+        "n": 5,
+        "median": 860,
+        "min": 847,
+        "max": 900,
+        "q1": 860,
+        "q3": 865,
+        "mean": 866,
+        "stdev": 20
+      }
+    },
+    {
+      "module": "express",
+      "tool": "yarn-pnp",
+      "state": "cold",
+      "samplesMs": [
+        1306,
+        1328,
+        1336,
+        1266,
+        1325
+      ],
+      "stats": {
+        "n": 5,
+        "median": 1325,
+        "min": 1266,
+        "max": 1336,
+        "q1": 1306,
+        "q3": 1328,
+        "mean": 1312,
+        "stdev": 28
+      }
+    },
+    {
+      "module": "express",
+      "tool": "yarn-pnp",
+      "state": "warm",
+      "samplesMs": [
+        753,
+        725,
+        737,
+        742,
+        784
+      ],
+      "stats": {
+        "n": 5,
+        "median": 742,
+        "min": 725,
+        "max": 784,
+        "q1": 737,
+        "q3": 753,
+        "mean": 748,
+        "stdev": 22
+      }
+    },
+    {
+      "module": "typescript",
+      "tool": "npm",
+      "state": "cold",
+      "samplesMs": [
+        2288,
+        2254,
+        2314,
+        2270,
+        3074
+      ],
+      "stats": {
+        "n": 5,
+        "median": 2288,
+        "min": 2254,
+        "max": 3074,
+        "q1": 2270,
+        "q3": 2314,
+        "mean": 2440,
+        "stdev": 355
+      }
+    },
+    {
+      "module": "typescript",
+      "tool": "npm",
+      "state": "warm",
+      "samplesMs": [
+        775,
+        750,
+        785,
+        777,
+        774
+      ],
+      "stats": {
+        "n": 5,
+        "median": 775,
+        "min": 750,
+        "max": 785,
+        "q1": 774,
+        "q3": 777,
+        "mean": 772,
+        "stdev": 13
+      }
+    },
+    {
+      "module": "typescript",
+      "tool": "pnpm",
+      "state": "cold",
+      "samplesMs": [
+        833,
+        871,
+        788,
+        744,
+        821
+      ],
+      "stats": {
+        "n": 5,
+        "median": 821,
+        "min": 744,
+        "max": 871,
+        "q1": 788,
+        "q3": 833,
+        "mean": 811,
+        "stdev": 48
+      }
+    },
+    {
+      "module": "typescript",
+      "tool": "pnpm",
+      "state": "warm",
+      "samplesMs": [
+        68,
+        74,
+        72,
+        69,
+        69
+      ],
+      "stats": {
+        "n": 5,
+        "median": 69,
+        "min": 68,
+        "max": 74,
+        "q1": 69,
+        "q3": 72,
+        "mean": 70,
+        "stdev": 3
+      }
+    },
+    {
+      "module": "typescript",
+      "tool": "yarn-nm",
+      "state": "cold",
+      "samplesMs": [
+        2295,
+        2286,
+        2328,
+        2318,
+        2490
+      ],
+      "stats": {
+        "n": 5,
+        "median": 2318,
+        "min": 2286,
+        "max": 2490,
+        "q1": 2295,
+        "q3": 2328,
+        "mean": 2343,
+        "stdev": 84
+      }
+    },
+    {
+      "module": "typescript",
+      "tool": "yarn-nm",
+      "state": "warm",
+      "samplesMs": [
+        685,
+        675,
+        670,
+        673,
+        668
+      ],
+      "stats": {
+        "n": 5,
+        "median": 673,
+        "min": 668,
+        "max": 685,
+        "q1": 670,
+        "q3": 675,
+        "mean": 674,
+        "stdev": 7
+      }
+    },
+    {
+      "module": "typescript",
+      "tool": "yarn-pnp",
+      "state": "cold",
+      "samplesMs": [
+        2281,
+        2314,
+        2307,
+        2256,
+        2296
+      ],
+      "stats": {
+        "n": 5,
+        "median": 2296,
+        "min": 2256,
+        "max": 2314,
+        "q1": 2281,
+        "q3": 2307,
+        "mean": 2291,
+        "stdev": 23
+      }
+    },
+    {
+      "module": "typescript",
+      "tool": "yarn-pnp",
+      "state": "warm",
+      "samplesMs": [
+        648,
+        663,
+        761,
+        634,
+        654
+      ],
+      "stats": {
+        "n": 5,
+        "median": 654,
+        "min": 634,
+        "max": 761,
+        "q1": 648,
+        "q3": 663,
+        "mean": 672,
+        "stdev": 51
+      }
+    }
+  ],
+  "sizes": [
+    {
+      "set": "express-api",
+      "tool": "npm",
+      "projectBytes": 10031871,
+      "projectFiles": 1857,
+      "cacheBytes": 13853975,
+      "totalBytes": 23885846,
+      "lockfileBytes": 43959
+    },
+    {
+      "set": "express-api",
+      "tool": "pnpm",
+      "projectBytes": 9929266,
+      "projectFiles": 1646,
+      "cacheBytes": 14574509,
+      "totalBytes": 14641606,
+      "lockfileBytes": 21036
+    },
+    {
+      "set": "express-api",
+      "tool": "yarn-nm",
+      "projectBytes": 10081515,
+      "projectFiles": 1904,
+      "cacheBytes": 12673866,
+      "totalBytes": 22755381,
+      "lockfileBytes": 28591
+    },
+    {
+      "set": "express-api",
+      "tool": "yarn-pnp",
+      "projectBytes": 627937,
+      "projectFiles": 5,
+      "cacheBytes": 12673866,
+      "totalBytes": 13301803,
+      "lockfileBytes": 28591
+    },
+    {
+      "set": "react-app",
+      "tool": "npm",
+      "projectBytes": 124003819,
+      "projectFiles": 8234,
+      "cacheBytes": 219783943,
+      "totalBytes": 343787762,
+      "lockfileBytes": 87536
+    },
+    {
+      "set": "react-app",
+      "tool": "pnpm",
+      "projectBytes": 120532062,
+      "projectFiles": 6046,
+      "cacheBytes": 217068502,
+      "totalBytes": 217235945,
+      "lockfileBytes": 43152
+    },
+    {
+      "set": "react-app",
+      "tool": "yarn-nm",
+      "projectBytes": 124405801,
+      "projectFiles": 8295,
+      "cacheBytes": 167191973,
+      "totalBytes": 291597774,
+      "lockfileBytes": 54769
+    },
+    {
+      "set": "react-app",
+      "tool": "yarn-pnp",
+      "projectBytes": 77351816,
+      "projectFiles": 641,
+      "cacheBytes": 167191973,
+      "totalBytes": 244543789,
+      "lockfileBytes": 54769
+    },
+    {
+      "set": "web-tooling",
+      "tool": "npm",
+      "projectBytes": 528384951,
+      "projectFiles": 33717,
+      "cacheBytes": 418323887,
+      "totalBytes": 946708838,
+      "lockfileBytes": 471728
+    },
+    {
+      "set": "web-tooling",
+      "tool": "pnpm",
+      "projectBytes": 471777944,
+      "projectFiles": 26979,
+      "cacheBytes": 656275896,
+      "totalBytes": 657495823,
+      "lockfileBytes": 224846
+    },
+    {
+      "set": "web-tooling",
+      "tool": "yarn-nm",
+      "projectBytes": 524059227,
+      "projectFiles": 35242,
+      "cacheBytes": 544815846,
+      "totalBytes": 1068875073,
+      "lockfileBytes": 252892
+    },
+    {
+      "set": "web-tooling",
+      "tool": "yarn-pnp",
+      "projectBytes": 159319734,
+      "projectFiles": 331,
+      "cacheBytes": 544815846,
+      "totalBytes": 704135580,
+      "lockfileBytes": 252892
+    }
+  ],
+  "retries": []
+}
