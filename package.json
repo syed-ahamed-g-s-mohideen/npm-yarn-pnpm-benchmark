@@ -3,6 +3,8 @@
     "version": "1.0.0",
     "private": true,
     "description": "Install and fetch timings for npm, Yarn and pnpm, with a small React app that shows them",
+    "license": "MIT",
+    "author": "Syed Ahamed G S Mohideen",
     "type": "module",
     "engines": {
         "node": ">=24.15.0"
