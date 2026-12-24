@@ -1,12 +1,17 @@
 import { link, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+
 import { diskUsage } from '../bench/lib/disk.js';
 
 describe('diskUsage', () => {
+    /** @type {string} */
     let root;
+    /** @type {string} */
     let store;
+    /** @type {string} */
     let project;
 
     beforeEach(async () => {

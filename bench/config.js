@@ -4,6 +4,7 @@
 
 export const REGISTRY = 'https://registry.npmjs.org/';
 
+/** @type {import('./types.js').ToolSpec[]} */
 export const TOOLS = [
     { id: 'npm', label: 'npm', family: 'npm', packageName: 'npm', linker: 'hoisted node_modules' },
     { id: 'pnpm', label: 'pnpm', family: 'pnpm', packageName: 'pnpm', linker: 'isolated, linked from a store' },
@@ -17,6 +18,7 @@ export const TOOLS = [
     { id: 'yarn-pnp', label: 'Yarn (PnP)', family: 'yarn', packageName: '@yarnpkg/cli-dist', linker: 'pnp' },
 ];
 
+/** @type {Array<{id: string, label: string, description: string, action: import('./types.js').Action}>} */
 export const SCENARIOS = [
     {
         id: 'cold',

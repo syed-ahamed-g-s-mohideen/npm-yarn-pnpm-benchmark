@@ -4,6 +4,10 @@ import { fileURLToPath } from 'node:url';
 
 const TOOLS_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'tools');
 
+/**
+ * @import { Action, ToolSpec } from '../types.js'
+ */
+
 const ARGUMENTS = {
     npm: {
         install: ['install'],
@@ -30,8 +34,8 @@ const ARGUMENTS = {
 
 /**
  * Arguments for one step of a scenario.
- * @param {{family: string}} tool - The tool under test.
- * @param {'install' | 'installLocked' | 'reinstall' | 'add'} action - What to do.
+ * @param {ToolSpec} tool - The tool under test.
+ * @param {Action} action - What to do.
  * @param {string} [spec] - Package to add, as name@version.
  * @returns {string[]} Command line arguments.
  */
@@ -51,19 +55,21 @@ export function toolVersions() {
 /**
  * How to start a tool without npx, Corepack or .cmd shims, which would add their own startup time. npm and
  * Yarn are JavaScript and run on Node; pnpm 12 ships a native binary per platform.
- * @param {{family: string}} tool - The tool under test.
+ * @param {ToolSpec} tool - The tool under test.
  * @returns {{file: string, prefix: string[]}} Executable and leading arguments.
  * @throws {Error} When the tools have not been installed.
  */
 export function executable(tool) {
     const modules = path.join(TOOLS_DIR, 'node_modules');
     let file;
+    /** @type {string[]} */
     let prefix = [];
     if (tool.family === 'pnpm') {
         const suffix = process.platform === 'win32' ? '.exe' : '';
         file = path.join(modules, '@pnpm', `exe.${process.platform}-${process.arch}`, `pnpm${suffix}`);
     } else {
-        const script = tool.family === 'npm' ? ['npm', 'bin', 'npm-cli.js'] : ['@yarnpkg', 'cli-dist', 'bin', 'yarn.js'];
+        const script =
+            tool.family === 'npm' ? ['npm', 'bin', 'npm-cli.js'] : ['@yarnpkg', 'cli-dist', 'bin', 'yarn.js'];
         file = process.execPath;
         prefix = [path.join(modules, ...script)];
     }

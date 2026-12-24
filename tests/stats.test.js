@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+
 import { quantile, summarize } from '../bench/lib/stats.js';
 
 describe('quantile', () => {

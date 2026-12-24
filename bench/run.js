@@ -9,6 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+
 import { ADDED_PACKAGE, DEPENDENCY_SETS, FETCH_MODULES, REGISTRY, SCENARIOS, TOOLS } from './config.js';
 import { commandArguments, executable, toolVersions } from './lib/commands.js';
 import { diskUsage } from './lib/disk.js';
@@ -26,6 +27,10 @@ import {
 } from './lib/sandbox.js';
 import { summarize } from './lib/stats.js';
 
+/**
+ * @import { Action, Manifest, Sandbox, ToolSpec } from './types.js'
+ */
+
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
 /** How many times a failed run is repeated before the whole benchmark fails. Every retry is recorded. */
@@ -33,10 +38,11 @@ const RETRIES = 2;
 
 /**
  * Keeps the entries named in a comma separated option.
- * @param {Array<object>} all - Every known entry.
+ * @template {object} T
+ * @param {T[]} all - Every known entry.
  * @param {string | undefined} wanted - Comma separated values, or nothing for all of them.
- * @param {string} key - Property to match.
- * @returns {Array<object>} The selection.
+ * @param {keyof T} key - Property to match.
+ * @returns {T[]} The selection.
  * @throws {Error} When a value matches nothing.
  */
 function pick(all, wanted, key) {
@@ -54,9 +60,9 @@ function pick(all, wanted, key) {
 
 /**
  * Starts the order at a different tool every run, so no tool always goes first or last.
- * @param {Array<object>} tools - Tools under test.
+ * @param {ToolSpec[]} tools - Tools under test.
  * @param {number} run - Run number.
- * @returns {Array<object>} Rotated copy.
+ * @returns {ToolSpec[]} Rotated copy.
  */
 function rotate(tools, run) {
     const start = run % tools.length;
@@ -65,9 +71,9 @@ function rotate(tools, run) {
 
 /**
  * Runs one package manager step in a sandbox, times it and checks what it installed.
- * @param {object} sandbox - The run's directories.
- * @param {object} tool - Tool under test.
- * @param {string} action - install, installLocked, reinstall or add.
+ * @param {Sandbox} sandbox - The run's directories.
+ * @param {ToolSpec} tool - Tool under test.
+ * @param {Action} action - What to do.
  * @param {Record<string, string>} expected - Packages that must be present afterwards.
  * @param {string} [spec] - Package to add.
  * @returns {Promise<number>} Milliseconds.
@@ -85,11 +91,12 @@ async function step(sandbox, tool, action, expected, spec) {
 
 /**
  * Runs a task in a fresh sandbox and always cleans it up. Failures are retried and recorded.
+ * @template T
  * @param {string} label - What is being measured, for logs.
  * @param {string | undefined} workDir - Parent for the sandbox.
- * @param {Array<object>} retries - Receives a note for every failed attempt.
- * @param {(sandbox: object) => Promise<object>} task - Work to do.
- * @returns {Promise<object>} What the task returned.
+ * @param {Array<{label: string, reason: string}>} retries - Receives a note for every failed attempt.
+ * @param {(sandbox: Sandbox) => Promise<T>} task - Work to do.
+ * @returns {Promise<T>} What the task returned.
  */
 async function inSandbox(label, workDir, retries, task) {
     for (let attempt = 0; ; attempt += 1) {
@@ -100,8 +107,9 @@ async function inSandbox(label, workDir, retries, task) {
             if (attempt >= RETRIES) {
                 throw error;
             }
-            const reason = error.message.split('\n')[0];
-            console.warn(`Retrying ${label}: ${error.message}`);
+            const { message } = /** @type {Error} */ (error);
+            const reason = message.split('\n')[0];
+            console.warn(`Retrying ${label}: ${message}`);
             retries.push({ label, reason });
         } finally {
             await remove(sandbox.root).catch((error) => console.warn(`Could not delete ${sandbox.root}: ${error}`));
@@ -111,14 +119,15 @@ async function inSandbox(label, workDir, retries, task) {
 
 /**
  * Every install scenario once, for one tool and dependency set, sharing one sandbox.
- * @param {object} sandbox - The run's directories.
- * @param {object} tool - Tool under test.
- * @param {object} manifest - The dependency set's package.json.
+ * @param {Sandbox} sandbox - The run's directories.
+ * @param {ToolSpec} tool - Tool under test.
+ * @param {Manifest} manifest - The dependency set's package.json.
  * @returns {Promise<{times: Record<string, number>, size: object}>} Milliseconds by scenario, and disk use.
  */
 async function installScenarios(sandbox, tool, manifest) {
     const direct = { ...manifest.dependencies, ...manifest.devDependencies };
     const added = { ...direct, [ADDED_PACKAGE.name]: ADDED_PACKAGE.version };
+    /** @type {Record<string, number>} */
     const times = {};
     await writeProject(sandbox, tool, manifest);
 
@@ -156,8 +165,8 @@ async function installScenarios(sandbox, tool, manifest) {
 
 /**
  * Adds one package to an empty project, first with an empty cache and then with a filled one.
- * @param {object} sandbox - The run's directories.
- * @param {object} tool - Tool under test.
+ * @param {Sandbox} sandbox - The run's directories.
+ * @param {ToolSpec} tool - Tool under test.
  * @param {{name: string, version: string}} module - Package to fetch.
  * @returns {Promise<{cold: number, warm: number}>} Milliseconds.
  */
@@ -177,14 +186,16 @@ async function fetchModule(sandbox, tool, module) {
 /**
  * The machine and versions a result file belongs to. Host and user names are left out on purpose.
  * @param {number} runs - Runs per measurement.
- * @param {Array<object>} tools - Tools under test.
+ * @param {ToolSpec[]} tools - Tools under test.
  * @returns {object} The metadata block.
  */
 function describeRun(runs, tools) {
     const env = process.env;
     const versions = toolVersions();
     const inActions = env.GITHUB_ACTIONS === 'true';
-    const runUrl = inActions ? `${env.GITHUB_SERVER_URL}/${env.GITHUB_REPOSITORY}/actions/runs/${env.GITHUB_RUN_ID}` : null;
+    const runUrl = inActions
+        ? `${env.GITHUB_SERVER_URL}/${env.GITHUB_REPOSITORY}/actions/runs/${env.GITHUB_RUN_ID}`
+        : null;
     return {
         generatedAt: new Date().toISOString(),
         source: inActions ? 'github-actions' : 'local',
@@ -235,22 +246,28 @@ async function main() {
     if (workDir && !existsSync(workDir)) {
         throw new Error(`--work-dir ${workDir} does not exist`);
     }
+    /** @type {Array<{label: string, reason: string}>} */
+    const retries = [];
+    /** @type {Map<string, number[]>} */
+    const samples = new Map();
+    const record = (/** @type {string} */ key, /** @type {number} */ value) =>
+        samples.set(key, [...(samples.get(key) ?? []), Math.round(value)]);
+    /** @type {object[]} */
+    const sizes = [];
+    /** @type {Map<string, Manifest>} */
+    const manifests = new Map();
+    const manifestOf = (/** @type {string} */ id) => /** @type {Manifest} */ (manifests.get(id));
     for (const set of sets) {
         const file = path.join(HERE, 'fixtures', set.id, 'package.json');
-        set.manifest = JSON.parse(await readFile(file, 'utf8'));
+        manifests.set(set.id, JSON.parse(await readFile(file, 'utf8')));
     }
-
-    const retries = [];
-    const samples = new Map();
-    const record = (key, value) => samples.set(key, [...(samples.get(key) ?? []), Math.round(value)]);
-    const sizes = [];
 
     // An untimed first pass, so the registry's edge cache is equally warm for every tool in run 1.
     for (const set of sets) {
         for (const tool of tools) {
             console.log(`Priming: ${set.id} with ${tool.id}`);
             await inSandbox(`priming ${set.id} ${tool.id}`, workDir, retries, async (sandbox) => {
-                await writeProject(sandbox, tool, set.manifest);
+                await writeProject(sandbox, tool, manifestOf(set.id));
                 await step(sandbox, tool, 'install', {});
             });
         }
@@ -261,7 +278,7 @@ async function main() {
             for (const tool of rotate(tools, run)) {
                 const label = `run ${run + 1}/${runs} ${set.id} ${tool.id}`;
                 const { times, size } = await inSandbox(label, workDir, retries, (sandbox) =>
-                    installScenarios(sandbox, tool, set.manifest),
+                    installScenarios(sandbox, tool, manifestOf(set.id)),
                 );
                 for (const [scenario, value] of Object.entries(times)) {
                     record(`install|${set.id}|${tool.id}|${scenario}`, value);
@@ -279,12 +296,17 @@ async function main() {
                 const times = await inSandbox(label, workDir, retries, (sandbox) => fetchModule(sandbox, tool, module));
                 record(`fetch|${module.name}|${tool.id}|cold`, times.cold);
                 record(`fetch|${module.name}|${tool.id}|warm`, times.warm);
-                console.log(`${label}: cold ${(times.cold / 1000).toFixed(1)}s, warm ${(times.warm / 1000).toFixed(1)}s`);
+                console.log(
+                    `${label}: cold ${(times.cold / 1000).toFixed(1)}s, warm ${(times.warm / 1000).toFixed(1)}s`,
+                );
             }
         }
     }
 
-    const timing = (key) => ({ samplesMs: samples.get(key), stats: summarize(samples.get(key)) });
+    const timing = (/** @type {string} */ key) => {
+        const samplesMs = samples.get(key) ?? [];
+        return { samplesMs, stats: summarize(samplesMs) };
+    };
     const results = {
         schema: 1,
         meta: describeRun(runs, tools),
@@ -299,11 +321,11 @@ async function main() {
                 }),
             ),
         })),
-        sets: sets.map(({ id, label, description, manifest }) => ({
+        sets: sets.map(({ id, label, description }) => ({
             id,
             label,
             description,
-            dependencies: { ...manifest.dependencies, ...manifest.devDependencies },
+            dependencies: { ...manifestOf(id).dependencies, ...manifestOf(id).devDependencies },
         })),
         modules,
         installs: sets.flatMap((set) =>

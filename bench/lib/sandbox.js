@@ -2,7 +2,12 @@ import { existsSync } from 'node:fs';
 import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+
 import { REGISTRY } from '../config.js';
+
+/**
+ * @import { Manifest, Sandbox, ToolSpec } from '../types.js'
+ */
 
 /** Host variables that are safe and needed to start a process or reach the network. */
 const PASSED_THROUGH = [
@@ -24,7 +29,7 @@ const PASSED_THROUGH = [
  * A throwaway directory that holds one run's project, cache and home folder. Keeping all of them on one
  * volume lets pnpm hard link from its store as it would on a normal machine.
  * @param {string} [parent] - Where to create it. Defaults to the system temp directory.
- * @returns {Promise<{root: string, project: string, cache: string, home: string, temp: string}>} Its paths.
+ * @returns {Promise<Sandbox>} Its paths.
  */
 export async function createSandbox(parent = tmpdir()) {
     const root = await mkdtemp(path.join(await realpath(parent), 'pmb-'));
@@ -42,13 +47,14 @@ export async function createSandbox(parent = tmpdir()) {
 /**
  * The environment for one package manager process, built from scratch so that no user or CI configuration
  * leaks in and nothing is written to the machine's own caches.
- * @param {ReturnType<typeof createSandbox> extends Promise<infer T> ? T : never} sandbox - The run's directories.
- * @param {{family: string, linker: string}} tool - The tool under test.
+ * @param {Sandbox} sandbox - The run's directories.
+ * @param {ToolSpec} tool - The tool under test.
  * @param {boolean} immutable - Whether Yarn may not change the lockfile.
  * @param {Record<string, string | undefined>} [host] - Environment to copy the few safe variables from.
  * @returns {Record<string, string>} The child environment.
  */
 export function buildEnv(sandbox, tool, immutable, host = process.env) {
+    /** @type {Record<string, string>} */
     const env = {};
     for (const name of PASSED_THROUGH) {
         if (host[name] !== undefined) {
@@ -56,8 +62,8 @@ export function buildEnv(sandbox, tool, immutable, host = process.env) {
         }
     }
     const system = process.platform === 'win32' ? [`${host.SystemRoot}\\System32`] : ['/usr/bin', '/bin'];
-    const inHome = (name) => path.join(sandbox.home, name);
-    const inCache = (name) => path.join(sandbox.cache, name);
+    const inHome = (/** @type {string} */ name) => path.join(sandbox.home, name);
+    const inCache = (/** @type {string} */ name) => path.join(sandbox.cache, name);
     Object.assign(env, {
         PATH: [path.dirname(process.execPath), ...system].join(path.delimiter),
         HOME: sandbox.home,
@@ -106,9 +112,9 @@ export function buildEnv(sandbox, tool, immutable, host = process.env) {
 
 /**
  * Writes the project's package.json and, for Yarn, the empty lockfile that marks it as a project root.
- * @param {{project: string}} sandbox - The run's directories.
- * @param {{family: string}} tool - The tool under test.
- * @param {object} manifest - package.json contents.
+ * @param {Sandbox} sandbox - The run's directories.
+ * @param {ToolSpec} tool - The tool under test.
+ * @param {Manifest} manifest - package.json contents.
  * @returns {Promise<void>} Resolves once written.
  */
 export async function writeProject(sandbox, tool, manifest) {
@@ -120,7 +126,7 @@ export async function writeProject(sandbox, tool, manifest) {
 
 /**
  * Name of the lockfile a tool writes.
- * @param {{family: string}} tool - The tool under test.
+ * @param {ToolSpec} tool - The tool under test.
  * @returns {string} File name.
  */
 export function lockfileName(tool) {
@@ -129,7 +135,7 @@ export function lockfileName(tool) {
 
 /**
  * Deletes installed packages (node_modules, or Yarn's PnP files) and leaves the manifest and lockfile.
- * @param {{project: string}} sandbox - The run's directories.
+ * @param {Sandbox} sandbox - The run's directories.
  * @returns {Promise<void>} Resolves once removed.
  */
 export async function removeInstalled(sandbox) {
@@ -139,8 +145,8 @@ export async function removeInstalled(sandbox) {
 
 /**
  * Deletes the lockfile. Yarn gets an empty one back so the folder is still its project root.
- * @param {{project: string}} sandbox - The run's directories.
- * @param {{family: string}} tool - The tool under test.
+ * @param {Sandbox} sandbox - The run's directories.
+ * @param {ToolSpec} tool - The tool under test.
  * @returns {Promise<void>} Resolves once removed.
  */
 export async function removeLockfile(sandbox, tool) {
@@ -153,7 +159,7 @@ export async function removeLockfile(sandbox, tool) {
 
 /**
  * Empties the cache, store and home folder.
- * @param {{cache: string, home: string}} sandbox - The run's directories.
+ * @param {Sandbox} sandbox - The run's directories.
  * @returns {Promise<void>} Resolves once removed.
  */
 export async function removeCache(sandbox) {
@@ -172,8 +178,8 @@ export async function remove(target) {
 
 /**
  * Checks that an install really put the expected packages in place, so a silent no-op is never timed.
- * @param {{project: string}} sandbox - The run's directories.
- * @param {{linker: string}} tool - The tool under test.
+ * @param {Sandbox} sandbox - The run's directories.
+ * @param {ToolSpec} tool - The tool under test.
  * @param {Record<string, string>} expected - Package names and exact versions.
  * @returns {Promise<void>} Resolves when everything is there.
  * @throws {Error} When a package is missing or has another version.
@@ -193,7 +199,7 @@ export async function verifyInstalled(sandbox, tool, expected) {
         if (!existsSync(file)) {
             throw new Error(`${name} was not installed`);
         }
-        const found = JSON.parse(await readFile(file, 'utf8')).version;
+        const found = /** @type {Manifest} */ (JSON.parse(await readFile(file, 'utf8'))).version;
         if (found !== version) {
             throw new Error(`Expected ${name}@${version}, found ${found}`);
         }

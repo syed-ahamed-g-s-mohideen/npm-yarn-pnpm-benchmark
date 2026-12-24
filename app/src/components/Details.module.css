@@ -1,0 +1,33 @@
+.details {
+    border-top: 1px solid var(--line);
+}
+
+.details summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: var(--space-5);
+    list-style: none;
+}
+
+.details summary::-webkit-details-marker {
+    display: none;
+}
+
+.details summary h2 {
+    font-size: var(--text-lg);
+}
+
+.details summary::after {
+    font-size: var(--text-lg);
+    color: var(--muted);
+    content: '+';
+}
+
+.details[open] summary::after {
+    content: '\2212';
+}
+
+.body {
+    padding-bottom: var(--space-6);
+}

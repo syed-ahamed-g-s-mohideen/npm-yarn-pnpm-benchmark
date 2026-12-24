@@ -13,7 +13,7 @@ const TIMEOUT_MS = 10 * 60 * 1000;
 export function timeCommand(file, args, { cwd, env }) {
     return new Promise((resolve, reject) => {
         let output = '';
-        const keep = (chunk) => {
+        const keep = (/** @type {Buffer} */ chunk) => {
             output = (output + chunk).slice(-4000);
         };
         const started = performance.now();

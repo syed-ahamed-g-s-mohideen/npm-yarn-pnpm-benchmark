@@ -1,0 +1,65 @@
+.scroll {
+    overflow-x: auto;
+}
+
+.table {
+    width: 100%;
+    font-size: var(--text-sm);
+    border-spacing: 2px;
+}
+
+.table th,
+.table td {
+    padding: var(--space-2) var(--space-3);
+    text-align: left;
+}
+
+.table thead th {
+    font-weight: 500;
+    color: var(--muted);
+}
+
+.table tbody th {
+    font-weight: 500;
+}
+
+.table td {
+    min-width: 7.5rem;
+    background: color-mix(in srgb, var(--ink) calc(var(--heat) * 20%), var(--bg));
+    border: 1px solid var(--line);
+    border-radius: 4px;
+}
+
+.table small {
+    display: block;
+    font-size: var(--text-xs);
+    color: light-dark(#4f4f4f, #c4c4c4);
+}
+
+.table tr[data-selected] th {
+    box-shadow: inset 3px 0 0 var(--ink);
+}
+
+.best {
+    font-weight: 700;
+}
+
+/* On narrow screens the scenario names stay put while the tools scroll past them. */
+@media (width < 40rem) {
+    .table tr > :first-child {
+        position: sticky;
+        left: 0;
+        z-index: 1;
+        min-width: 7.5rem;
+        background: var(--bg);
+    }
+
+    .table th,
+    .table td {
+        padding: var(--space-2);
+    }
+
+    .table td {
+        min-width: 6.25rem;
+    }
+}

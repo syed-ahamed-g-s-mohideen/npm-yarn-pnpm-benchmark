@@ -1,0 +1,43 @@
+.summary {
+    padding-block: var(--space-6);
+}
+
+.headline {
+    font-size: var(--text-lg);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+}
+
+.caption {
+    margin-bottom: var(--space-5);
+    color: var(--muted);
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: var(--space-5) var(--space-4);
+}
+
+.grid li {
+    display: grid;
+    padding-top: var(--space-3);
+    border-top: 3px solid var(--series);
+}
+
+.name {
+    font-size: var(--text-sm);
+    color: var(--muted);
+}
+
+.value {
+    font-size: var(--text-xl);
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.03em;
+}
+
+.note {
+    font-size: var(--text-sm);
+    color: var(--muted);
+}

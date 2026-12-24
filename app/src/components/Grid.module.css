@@ -1,0 +1,31 @@
+.one,
+.two,
+.three {
+    display: grid;
+    gap: var(--space-6) var(--space-7);
+}
+
+.two {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr));
+}
+
+.three {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+}
+
+.title {
+    font-size: var(--text-md);
+}
+
+.note {
+    margin-bottom: var(--space-3);
+    font-size: var(--text-sm);
+    color: var(--muted);
+}
+
+/* Descriptions differ in length; this keeps the bars of neighbouring charts level. */
+@media (width >= 66rem) {
+    .two .note {
+        min-height: 2.6rem;
+    }
+}

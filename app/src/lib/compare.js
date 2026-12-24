@@ -1,0 +1,106 @@
+/** @import { InstallEntry, Result, Timing, Tool } from '../types.js' */
+
+/**
+ * Where a value stands against the lowest one. A "tie" means the run ranges overlap, so the data does not
+ * show which tool is quicker.
+ * @typedef {{kind: 'best' | 'tie' | 'slower', ratio: number}} Verdict
+ */
+
+/**
+ * The install measurement for one tool, dependency set and scenario.
+ * @param {Result} result - A result file.
+ * @param {string} set - Dependency set id.
+ * @param {string} tool - Tool id.
+ * @param {string} scenario - Scenario id.
+ * @returns {InstallEntry} The measurement.
+ * @throws {Error} When the file has no such measurement.
+ */
+export function findInstall(result, set, tool, scenario) {
+    const found = result.installs.find(
+        (entry) => entry.set === set && entry.tool === tool && entry.scenario === scenario,
+    );
+    if (!found) {
+        throw new Error(`No measurement for ${set}, ${tool}, ${scenario}`);
+    }
+    return found;
+}
+
+/**
+ * Compares timings by median. Any whose fastest run is no slower than the leader's slowest run counts as
+ * level with the leader.
+ * @param {Timing[]} timings - Measurements of the same thing by different tools.
+ * @returns {Verdict[]} One verdict per timing, in the same order.
+ */
+export function compareTimings(timings) {
+    const leader = timings.reduce((best, entry) => (entry.stats.median < best.stats.median ? entry : best));
+    const level = timings.filter((entry) => entry.stats.min <= leader.stats.max);
+    return timings.map((entry) => {
+        const ratio = entry.stats.median / leader.stats.median;
+        if (!level.includes(entry)) {
+            return { kind: 'slower', ratio };
+        }
+        return { kind: level.length > 1 ? 'tie' : 'best', ratio };
+    });
+}
+
+/**
+ * Compares plain numbers that have no spread, such as sizes.
+ * @param {number[]} values - Positive numbers.
+ * @returns {Verdict[]} Smallest marked "best", or "tie" when shared.
+ */
+export function compareValues(values) {
+    const least = Math.min(...values);
+    const shared = values.filter((value) => value === least).length > 1;
+    return values.map((value) => {
+        if (value === least) {
+            return { kind: shared ? 'tie' : 'best', ratio: 1 };
+        }
+        return { kind: 'slower', ratio: value / least };
+    });
+}
+
+/**
+ * How many scenarios each tool is clearly fastest in, and how many have no clear winner.
+ * @param {Result} result - A result file.
+ * @param {string} set - Dependency set id.
+ * @param {Tool[]} tools - Tools being compared.
+ * @returns {{wins: Record<string, number>, close: number}} Clear wins by tool id, and close scenarios.
+ */
+export function countWins(result, set, tools) {
+    const wins = Object.fromEntries(tools.map((tool) => [tool.id, 0]));
+    let close = 0;
+    for (const scenario of result.scenarios) {
+        const verdicts = compareTimings(tools.map((tool) => findInstall(result, set, tool.id, scenario.id)));
+        const winner = verdicts.findIndex((verdict) => verdict.kind === 'best');
+        if (winner === -1) {
+            close += 1;
+        } else {
+            wins[tools[winner].id] += 1;
+        }
+    }
+    return { wins, close };
+}
+
+/**
+ * One sentence on who leads, built from the data so it can never disagree with the charts.
+ * @param {Result} result - A result file.
+ * @param {string} set - Dependency set id.
+ * @param {Tool[]} tools - Tools being compared.
+ * @returns {string} The sentence, or an empty string with fewer than two tools.
+ */
+export function describeLeader(result, set, tools) {
+    if (tools.length < 2) {
+        return '';
+    }
+    const total = result.scenarios.length;
+    const { wins, close } = countWins(result, set, tools);
+    const [leader] = [...tools].sort((a, b) => wins[b.id] - wins[a.id]);
+    if (wins[leader.id] === 0) {
+        return `No tool is clearly fastest in any of the ${total} scenarios.`;
+    }
+    const sentence = `${leader.label} is clearly fastest in ${wins[leader.id]} of ${total} scenarios`;
+    if (close === 0) {
+        return `${sentence}.`;
+    }
+    return `${sentence}; ${close} ${close === 1 ? 'is' : 'are'} too close to call.`;
+}

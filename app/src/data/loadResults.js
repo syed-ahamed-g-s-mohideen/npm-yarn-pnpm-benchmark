@@ -1,9 +1,13 @@
-const FILES = import.meta.glob('../../results/*.json', { eager: true, import: 'default' });
+/** @import { Result } from '../types.js' */
+
+const FILES = /** @type {Record<string, Result>} */ (
+    import.meta.glob('../../../results/*.json', { eager: true, import: 'default' })
+);
 
 /**
  * The result files committed by the benchmark workflow. Local smoke runs are never shown.
- * @param {Record<string, object>} [files] - Parsed JSON by path.
- * @returns {object[]} Published results, Linux first.
+ * @param {Record<string, Result>} [files] - Parsed JSON by path.
+ * @returns {Result[]} Published results, Linux first.
  */
 export function loadResults(files = FILES) {
     return Object.values(files)

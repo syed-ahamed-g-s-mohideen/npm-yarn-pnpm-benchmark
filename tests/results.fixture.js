@@ -1,7 +1,22 @@
+/** @import { Result, Timing } from '../app/src/types.js' */
+
+/**
+ * Timing with a narrow run range, so that different values never count as level.
+ * @param {number} value - Median milliseconds.
+ * @param {number} [spread] - Distance from the fastest to the slowest run.
+ * @returns {Timing} A made-up measurement.
+ */
+export function timing(value, spread = 100) {
+    return {
+        samplesMs: [value, value + spread],
+        stats: { n: 2, median: value, min: value, max: value + spread, q1: value, q3: value + spread, stdev: 50 },
+    };
+}
+
 /**
  * A made-up result file with round numbers, for tests only. The app never loads it.
  * @param {'linux' | 'win32'} [platform] - Runner the fake file claims to be from.
- * @returns {object} Data in the shape bench/run.js writes.
+ * @returns {Result} Data in the shape bench/run.js writes.
  */
 export function fakeResult(platform = 'linux') {
     const tools = [
@@ -12,10 +27,6 @@ export function fakeResult(platform = 'linux') {
         { id: 'cold', label: 'First scenario', description: 'one', commands: { npm: 'npm a', pnpm: 'pnpm a' } },
         { id: 'cold-lock', label: 'Second scenario', description: 'two', commands: { npm: 'npm b', pnpm: 'pnpm b' } },
     ];
-    const timing = (value) => ({
-        samplesMs: [value, value + 100],
-        stats: { n: 2, median: value, min: value, max: value + 100, q1: value, q3: value + 100, stdev: 50 },
-    });
     return {
         schema: 1,
         meta: {

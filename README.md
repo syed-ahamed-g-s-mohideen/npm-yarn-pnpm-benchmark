@@ -8,14 +8,14 @@ with machine, operating system, versions and date, are in [results/](results).
 
 ## What is measured
 
-| Scenario | Cache | Lockfile | Installed packages |
-| --- | --- | --- | --- |
-| Cold cache, no lockfile | empty | none | none |
-| Cold cache, lockfile | empty | present | none |
-| Warm cache, no lockfile | filled | none | none |
-| Warm cache, lockfile | filled | present | none |
-| Nothing changed | filled | present | present |
-| Add one package | filled, without the new package | present | present |
+| Scenario                | Cache                           | Lockfile | Installed packages |
+| ----------------------- | ------------------------------- | -------- | ------------------ |
+| Cold cache, no lockfile | empty                           | none     | none               |
+| Cold cache, lockfile    | empty                           | present  | none               |
+| Warm cache, no lockfile | filled                          | none     | none               |
+| Warm cache, lockfile    | filled                          | present  | none               |
+| Nothing changed         | filled                          | present  | present            |
+| Add one package         | filled, without the new package | present  | present            |
 
 Each scenario runs for three dependency sets ([bench/fixtures](bench/fixtures)): a small Express API, a React app and
 a larger web toolchain. Separately, `ms`, `lodash`, `express` and `typescript` are each added to an empty project with
@@ -58,7 +58,13 @@ commits `results/ubuntu.json` and `results/windows.json`.
 
 ```sh
 npm run dev      # the app on http://localhost:4390
-npm test
-npm run lint
-npm run build
+npm run check    # everything CI runs
 ```
+
+`check` runs Prettier, ESLint (with JSDoc, accessibility and import order rules), Stylelint, a type check of the
+JSDoc annotations, the tests and the build. TypeScript stays on 6.0 until the lint tools support 7.
+
+## In the app
+
+A tool is called fastest only when its slowest run beats the others' fastest. Where the run ranges overlap it says
+"about the same". Every run is drawn as a dot and listed in the full table, which can be downloaded as CSV.

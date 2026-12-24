@@ -34,7 +34,7 @@ export function summarize(samples) {
         n: sorted.length,
         median: Math.round(quantile(sorted, 0.5)),
         min: Math.round(sorted[0]),
-        max: Math.round(sorted.at(-1)),
+        max: Math.round(sorted[sorted.length - 1]),
         q1: Math.round(quantile(sorted, 0.25)),
         q3: Math.round(quantile(sorted, 0.75)),
         mean: Math.round(mean),

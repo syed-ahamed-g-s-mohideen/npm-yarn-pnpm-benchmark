@@ -1,97 +1,76 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
+
 import App from '../app/src/App.jsx';
-import { loadResults } from '../app/src/data.js';
-import { formatBytes, formatMs, formatRatio } from '../app/src/format.js';
-import { countWins, toCsv } from '../app/src/select.js';
+import { loadResults } from '../app/src/data/loadResults.js';
 import { fakeResult } from './results.fixture.js';
 
 afterEach(cleanup);
 
 /**
- * The heading row labels of the install time chart.
- * @returns {string[]} Scenario names shown.
+ * The lists of bars in the install time section.
+ * @returns {(string | null)[]} Accessible name of each.
  */
-function chartScenarios() {
-    const chart = screen.getByRole('figure', { name: 'Install time by scenario' });
-    return within(chart)
-        .getAllByRole('heading')
-        .map((heading) => heading.firstChild.textContent);
+function installCharts() {
+    return screen.queryAllByRole('list', { name: /^Install time:/ }).map((list) => list.getAttribute('aria-label'));
 }
 
 describe('App', () => {
-    it('shows every scenario and how often each tool was fastest', () => {
+    it('shows a chart per scenario and says who leads', () => {
         render(<App results={[fakeResult()]} />);
-        expect(chartScenarios()).toEqual(['First scenario', 'Second scenario']);
-        expect(screen.getByText('2 of 2')).toBeTruthy();
-        expect(screen.getByText('0 of 2')).toBeTruthy();
-    });
-
-    it('names each tool in the charts built from a second lookup', () => {
-        const { container } = render(<App results={[fakeResult()]} />);
-        const disk = screen.getByRole('figure', { name: 'Disk space used' });
-        const runs = screen.getByRole('figure', { name: 'Every run: First scenario' });
-        expect(within(disk).getAllByText('pnpm', { selector: '.name' })).toHaveLength(3);
-        expect(within(runs).getByText('pnpm', { selector: '.name' })).toBeTruthy();
-        expect(container.querySelectorAll('[class$="undefined"]')).toHaveLength(0);
+        expect(installCharts()).toEqual(['Install time: First scenario', 'Install time: Second scenario']);
+        expect(screen.getByText(/pnpm is clearly fastest in 2 of 2 scenarios/)).toBeTruthy();
     });
 
     it('narrows the views to the chosen scenario', () => {
         render(<App results={[fakeResult()]} />);
-        fireEvent.change(screen.getByLabelText('Scenario'), { target: { value: 'cold-lock' } });
-        expect(chartScenarios()).toEqual(['Second scenario']);
-        expect(screen.getByText('3.0x', { selector: '.note' })).toBeTruthy();
+        fireEvent.change(screen.getByRole('combobox', { name: 'Scenario' }), { target: { value: 'cold' } });
+        expect(installCharts()).toEqual(['Install time: First scenario']);
+        const summary = screen.getByRole('region', { name: 'Summary' });
+        expect(within(summary).getByText('3.0x slower')).toBeTruthy();
     });
 
-    it('hides a tool that is switched off and keeps at least one', () => {
+    it('hides a tool that is switched off and will not switch off the last one', () => {
         render(<App results={[fakeResult()]} />);
         fireEvent.click(screen.getByRole('button', { name: 'npm' }));
-        expect(screen.queryByRole('columnheader', { name: 'npm' })).toBeNull();
-        fireEvent.click(screen.getByRole('button', { name: 'pnpm' }));
-        expect(screen.getByRole('columnheader', { name: 'pnpm' })).toBeTruthy();
+        const matrix = screen.getByRole('region', { name: 'Comparison matrix' });
+        expect(within(matrix).queryByRole('columnheader', { name: 'npm' })).toBeNull();
+        expect(screen.getByRole('button', { name: 'pnpm' }).hasAttribute('disabled')).toBe(true);
+    });
+
+    it('names each tool in every chart', () => {
+        render(<App results={[fakeResult()]} />);
+        for (const list of screen.getAllByRole('list', { name: /^(Install time|By project|Fetch|Disk use):/ })) {
+            expect(within(list).getByText('pnpm')).toBeTruthy();
+        }
     });
 
     it('switches between runners', () => {
         render(<App results={[fakeResult(), fakeResult('win32')]} />);
-        fireEvent.change(screen.getByLabelText('Runner'), { target: { value: 'win32' } });
-        expect(screen.getByLabelText('Runner').value).toBe('win32');
+        fireEvent.click(screen.getByRole('radio', { name: 'Windows' }));
+        expect(screen.getByText(/GitHub Actions Windows runner/)).toBeTruthy();
     });
 
     it('says so when nothing has been published', () => {
         render(<App results={[]} />);
         expect(screen.getByText(/No published results yet/)).toBeTruthy();
     });
+
+    it('renders every committed result file', () => {
+        for (const result of loadResults()) {
+            render(<App results={[result]} />);
+            expect(installCharts()).toHaveLength(result.scenarios.length);
+            cleanup();
+        }
+    });
 });
 
 describe('loadResults', () => {
-    it('leaves out local runs', () => {
+    it('leaves out local runs and puts Linux first', () => {
         const local = fakeResult();
         local.meta.source = 'local';
         const published = loadResults({ a: local, b: fakeResult('win32'), c: fakeResult() });
         expect(published.map((result) => result.meta.platform)).toEqual(['linux', 'win32']);
-    });
-});
-
-describe('helpers', () => {
-    it('formats durations, sizes and ratios', () => {
-        expect([formatMs(840), formatMs(1234), formatMs(12345), formatMs(125000)]).toEqual([
-            '840 ms',
-            '1.23 s',
-            '12.3 s',
-            '2 min 05 s',
-        ]);
-        expect([formatBytes(512000), formatBytes(84200000)]).toEqual(['512 kB', '84.2 MB']);
-        expect([formatRatio(1), formatRatio(2.44), formatRatio(14.6)]).toEqual(['fastest', '2.4x', '15x']);
-    });
-
-    it('gives a tie to both tools', () => {
-        const result = fakeResult();
-        result.installs.forEach((entry) => (entry.stats.median = 500));
-        expect(countWins(result, 'small', ['npm', 'pnpm'])).toEqual({ npm: 2, pnpm: 2 });
-    });
-
-    it('quotes CSV cells', () => {
-        expect(toCsv([['a "b"', 1]])).toBe('"a ""b""","1"');
     });
 });
