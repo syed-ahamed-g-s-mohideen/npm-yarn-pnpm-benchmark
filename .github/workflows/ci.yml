@@ -6,8 +6,8 @@ on:
     pull_request:
     workflow_dispatch:
     schedule:
-        # Mondays, 07:17 UTC, after the benchmark has committed its results.
-        - cron: '17 7 * * 1'
+        # Mondays, 12:17 UTC, after the benchmark has had time to commit its results.
+        - cron: '17 12 * * 1'
 
 permissions:
     contents: read
