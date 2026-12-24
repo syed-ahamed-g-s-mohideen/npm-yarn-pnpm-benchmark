@@ -1,0 +1,20 @@
+{
+    "name": "npm-yarn-pnpm-benchmark",
+    "version": "1.0.0",
+    "private": true,
+    "description": "Install and fetch timings for npm, Yarn and pnpm, with a small React app that shows them",
+    "type": "module",
+    "engines": {
+        "node": ">=24.15.0"
+    },
+    "scripts": {
+        "bench:setup": "npm ci --prefix bench/tools --ignore-scripts",
+        "bench": "node bench/run.js",
+        "bench:smoke": "node bench/run.js --runs 1 --sets express-api --modules ms",
+        "dev": "vite",
+        "build": "vite build",
+        "preview": "vite preview",
+        "lint": "eslint .",
+        "test": "vitest run"
+    }
+}
