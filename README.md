@@ -41,6 +41,10 @@ your project. Cloud runners vary from one job to the next, the public registry i
 install scripts hide native build time, and antivirus, disk type or a private registry can change the order. Compare
 tools within one result file, not across operating systems or dates.
 
+npm is many times slower on the Windows runner than on Ubuntu, above all with a filled cache. A check on a Windows PC
+(small set, one run each) found `npm ci` no faster with the machine's normal environment than in the benchmark's
+isolated one, so the isolation does not explain it. The cause has not been investigated further.
+
 ## Run it
 
 Needs Node 24.
