@@ -1,17 +1,17 @@
 {
   "schema": 1,
   "meta": {
-    "generatedAt": "2026-12-24T20:45:28.581Z",
+    "generatedAt": "2026-12-28T14:35:18.859Z",
     "source": "github-actions",
-    "runUrl": "https://github.com/syed-ahamed-g-s-mohideen/npm-yarn-pnpm-benchmark/actions/runs/51637293888",
-    "commit": "80ffdb333ceb752813d47aae24effc5aaa43e2f5",
+    "runUrl": "https://github.com/syed-ahamed-g-s-mohideen/npm-yarn-pnpm-benchmark/actions/runs/52287084253",
+    "commit": "bef0dbc4759897a6a3f16cc9fc945cb255ab1b81",
     "runnerImage": "win25-vs2026 20261213.340.1",
     "platform": "win32",
     "os": "Windows Server 2025 Datacenter (10.0.26100)",
     "arch": "x64",
-    "cpu": "AMD EPYC 9V45 96-Core Processor",
-    "cores": 2,
-    "memoryGb": 8,
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "cores": 4,
+    "memoryGb": 16,
     "node": "24.24.0",
     "registry": "https://registry.npmjs.org/",
     "runs": 5,
@@ -198,21 +198,21 @@
       "tool": "npm",
       "scenario": "cold",
       "samplesMs": [
-        17561,
-        16025,
-        16210,
-        15888,
-        16615
+        14322,
+        15528,
+        14686,
+        15147,
+        16078
       ],
       "stats": {
         "n": 5,
-        "median": 16210,
-        "min": 15888,
-        "max": 17561,
-        "q1": 16025,
-        "q3": 16615,
-        "mean": 16460,
-        "stdev": 674
+        "median": 15147,
+        "min": 14322,
+        "max": 16078,
+        "q1": 14686,
+        "q3": 15528,
+        "mean": 15152,
+        "stdev": 690
       }
     },
     {
@@ -220,21 +220,21 @@
       "tool": "npm",
       "scenario": "cold-lock",
       "samplesMs": [
-        13174,
-        12839,
-        13245,
-        13070,
-        12919
+        12498,
+        13066,
+        12307,
+        12700,
+        13582
       ],
       "stats": {
         "n": 5,
-        "median": 13070,
-        "min": 12839,
-        "max": 13245,
-        "q1": 12919,
-        "q3": 13174,
-        "mean": 13049,
-        "stdev": 170
+        "median": 12700,
+        "min": 12307,
+        "max": 13582,
+        "q1": 12498,
+        "q3": 13066,
+        "mean": 12831,
+        "stdev": 505
       }
     },
     {
@@ -242,21 +242,21 @@
       "tool": "npm",
       "scenario": "warm",
       "samplesMs": [
-        11838,
-        12151,
-        12333,
-        12148,
-        12190
+        14104,
+        11658,
+        11343,
+        11591,
+        12271
       ],
       "stats": {
         "n": 5,
-        "median": 12151,
-        "min": 11838,
-        "max": 12333,
-        "q1": 12148,
-        "q3": 12190,
-        "mean": 12132,
-        "stdev": 181
+        "median": 11658,
+        "min": 11343,
+        "max": 14104,
+        "q1": 11591,
+        "q3": 12271,
+        "mean": 12193,
+        "stdev": 1121
       }
     },
     {
@@ -264,21 +264,21 @@
       "tool": "npm",
       "scenario": "warm-lock",
       "samplesMs": [
-        12513,
-        11488,
-        11607,
-        11352,
-        11802
+        11027,
+        11273,
+        10659,
+        11405,
+        11438
       ],
       "stats": {
         "n": 5,
-        "median": 11607,
-        "min": 11352,
-        "max": 12513,
-        "q1": 11488,
-        "q3": 11802,
-        "mean": 11752,
-        "stdev": 456
+        "median": 11273,
+        "min": 10659,
+        "max": 11438,
+        "q1": 11027,
+        "q3": 11405,
+        "mean": 11160,
+        "stdev": 324
       }
     },
     {
@@ -286,21 +286,21 @@
       "tool": "npm",
       "scenario": "repeat",
       "samplesMs": [
-        365,
-        346,
-        344,
-        372,
-        353
+        500,
+        492,
+        503,
+        497,
+        509
       ],
       "stats": {
         "n": 5,
-        "median": 353,
-        "min": 344,
-        "max": 372,
-        "q1": 346,
-        "q3": 365,
-        "mean": 356,
-        "stdev": 12
+        "median": 500,
+        "min": 492,
+        "max": 509,
+        "q1": 497,
+        "q3": 503,
+        "mean": 500,
+        "stdev": 6
       }
     },
     {
@@ -308,21 +308,21 @@
       "tool": "npm",
       "scenario": "add",
       "samplesMs": [
-        2280,
-        2150,
-        2332,
-        2299,
-        2399
+        2413,
+        2293,
+        2233,
+        2404,
+        2567
       ],
       "stats": {
         "n": 5,
-        "median": 2299,
-        "min": 2150,
-        "max": 2399,
-        "q1": 2280,
-        "q3": 2332,
-        "mean": 2292,
-        "stdev": 91
+        "median": 2404,
+        "min": 2233,
+        "max": 2567,
+        "q1": 2293,
+        "q3": 2413,
+        "mean": 2382,
+        "stdev": 128
       }
     },
     {
@@ -330,21 +330,21 @@
       "tool": "pnpm",
       "scenario": "cold",
       "samplesMs": [
-        2951,
-        2249,
-        2888,
-        2378,
-        2680
+        2579,
+        2817,
+        2392,
+        2976,
+        2886
       ],
       "stats": {
         "n": 5,
-        "median": 2680,
-        "min": 2249,
-        "max": 2951,
-        "q1": 2378,
-        "q3": 2888,
-        "mean": 2629,
-        "stdev": 309
+        "median": 2817,
+        "min": 2392,
+        "max": 2976,
+        "q1": 2579,
+        "q3": 2886,
+        "mean": 2730,
+        "stdev": 240
       }
     },
     {
@@ -352,21 +352,21 @@
       "tool": "pnpm",
       "scenario": "cold-lock",
       "samplesMs": [
-        2618,
-        2350,
-        2639,
-        2280,
-        2523
+        2809,
+        2308,
+        2413,
+        2381,
+        2873
       ],
       "stats": {
         "n": 5,
-        "median": 2523,
-        "min": 2280,
-        "max": 2639,
-        "q1": 2350,
-        "q3": 2618,
-        "mean": 2482,
-        "stdev": 161
+        "median": 2413,
+        "min": 2308,
+        "max": 2873,
+        "q1": 2381,
+        "q3": 2809,
+        "mean": 2557,
+        "stdev": 263
       }
     },
     {
@@ -374,21 +374,21 @@
       "tool": "pnpm",
       "scenario": "warm",
       "samplesMs": [
-        1271,
-        1210,
-        1330,
-        1064,
-        1769
+        1468,
+        1163,
+        1468,
+        1469,
+        1365
       ],
       "stats": {
         "n": 5,
-        "median": 1271,
-        "min": 1064,
-        "max": 1769,
-        "q1": 1210,
-        "q3": 1330,
-        "mean": 1329,
-        "stdev": 265
+        "median": 1468,
+        "min": 1163,
+        "max": 1469,
+        "q1": 1365,
+        "q3": 1468,
+        "mean": 1387,
+        "stdev": 133
       }
     },
     {
@@ -396,21 +396,21 @@
       "tool": "pnpm",
       "scenario": "warm-lock",
       "samplesMs": [
-        1097,
-        1058,
-        1794,
-        757,
-        759
+        1504,
+        988,
+        2068,
+        1306,
+        1999
       ],
       "stats": {
         "n": 5,
-        "median": 1058,
-        "min": 757,
-        "max": 1794,
-        "q1": 759,
-        "q3": 1097,
-        "mean": 1093,
-        "stdev": 423
+        "median": 1504,
+        "min": 988,
+        "max": 2068,
+        "q1": 1306,
+        "q3": 1999,
+        "mean": 1573,
+        "stdev": 460
       }
     },
     {
@@ -419,20 +419,20 @@
       "scenario": "repeat",
       "samplesMs": [
         48,
-        40,
-        68,
-        40,
-        42
+        48,
+        47,
+        47,
+        49
       ],
       "stats": {
         "n": 5,
-        "median": 42,
-        "min": 40,
-        "max": 68,
-        "q1": 40,
+        "median": 48,
+        "min": 47,
+        "max": 49,
+        "q1": 47,
         "q3": 48,
         "mean": 48,
-        "stdev": 12
+        "stdev": 1
       }
     },
     {
@@ -440,21 +440,21 @@
       "tool": "pnpm",
       "scenario": "add",
       "samplesMs": [
-        2375,
-        467,
-        943,
-        576,
-        472
+        503,
+        541,
+        521,
+        521,
+        522
       ],
       "stats": {
         "n": 5,
-        "median": 576,
-        "min": 467,
-        "max": 2375,
-        "q1": 472,
-        "q3": 943,
-        "mean": 967,
-        "stdev": 811
+        "median": 521,
+        "min": 503,
+        "max": 541,
+        "q1": 521,
+        "q3": 522,
+        "mean": 522,
+        "stdev": 13
       }
     },
     {
@@ -462,21 +462,21 @@
       "tool": "yarn-nm",
       "scenario": "cold",
       "samplesMs": [
-        2950,
-        3034,
-        2927,
-        2650,
-        2989
+        3061,
+        2702,
+        3004,
+        3004,
+        3107
       ],
       "stats": {
         "n": 5,
-        "median": 2950,
-        "min": 2650,
-        "max": 3034,
-        "q1": 2927,
-        "q3": 2989,
-        "mean": 2910,
-        "stdev": 151
+        "median": 3004,
+        "min": 2702,
+        "max": 3107,
+        "q1": 3004,
+        "q3": 3061,
+        "mean": 2976,
+        "stdev": 159
       }
     },
     {
@@ -484,21 +484,21 @@
       "tool": "yarn-nm",
       "scenario": "cold-lock",
       "samplesMs": [
-        2343,
-        2301,
-        2069,
-        2986,
-        2399
+        2605,
+        2536,
+        2594,
+        2472,
+        2688
       ],
       "stats": {
         "n": 5,
-        "median": 2343,
-        "min": 2069,
-        "max": 2986,
-        "q1": 2301,
-        "q3": 2399,
-        "mean": 2420,
-        "stdev": 341
+        "median": 2594,
+        "min": 2472,
+        "max": 2688,
+        "q1": 2536,
+        "q3": 2605,
+        "mean": 2579,
+        "stdev": 81
       }
     },
     {
@@ -506,21 +506,21 @@
       "tool": "yarn-nm",
       "scenario": "warm",
       "samplesMs": [
-        1722,
-        1649,
-        1445,
-        1475,
-        1653
+        2006,
+        2160,
+        1968,
+        2034,
+        2085
       ],
       "stats": {
         "n": 5,
-        "median": 1649,
-        "min": 1445,
-        "max": 1722,
-        "q1": 1475,
-        "q3": 1653,
-        "mean": 1589,
-        "stdev": 122
+        "median": 2034,
+        "min": 1968,
+        "max": 2160,
+        "q1": 2006,
+        "q3": 2085,
+        "mean": 2051,
+        "stdev": 75
       }
     },
     {
@@ -528,21 +528,21 @@
       "tool": "yarn-nm",
       "scenario": "warm-lock",
       "samplesMs": [
-        1107,
-        1064,
-        1568,
-        1600,
-        1143
+        1497,
+        1775,
+        1727,
+        1864,
+        1806
       ],
       "stats": {
         "n": 5,
-        "median": 1143,
-        "min": 1064,
-        "max": 1600,
-        "q1": 1107,
-        "q3": 1568,
-        "mean": 1296,
-        "stdev": 264
+        "median": 1775,
+        "min": 1497,
+        "max": 1864,
+        "q1": 1727,
+        "q3": 1806,
+        "mean": 1734,
+        "stdev": 141
       }
     },
     {
@@ -550,174 +550,174 @@
       "tool": "yarn-nm",
       "scenario": "repeat",
       "samplesMs": [
-        374,
-        338,
-        341,
-        398,
-        425
-      ],
-      "stats": {
-        "n": 5,
-        "median": 374,
-        "min": 338,
-        "max": 425,
-        "q1": 341,
-        "q3": 398,
-        "mean": 375,
-        "stdev": 37
-      }
-    },
-    {
-      "set": "express-api",
-      "tool": "yarn-nm",
-      "scenario": "add",
-      "samplesMs": [
-        1163,
-        1071,
-        1089,
-        888,
-        1149
-      ],
-      "stats": {
-        "n": 5,
-        "median": 1089,
-        "min": 888,
-        "max": 1163,
-        "q1": 1071,
-        "q3": 1149,
-        "mean": 1072,
-        "stdev": 110
-      }
-    },
-    {
-      "set": "express-api",
-      "tool": "yarn-pnp",
-      "scenario": "cold",
-      "samplesMs": [
-        1828,
-        1709,
-        1857,
-        1815,
-        1861
-      ],
-      "stats": {
-        "n": 5,
-        "median": 1828,
-        "min": 1709,
-        "max": 1861,
-        "q1": 1815,
-        "q3": 1857,
-        "mean": 1814,
-        "stdev": 62
-      }
-    },
-    {
-      "set": "express-api",
-      "tool": "yarn-pnp",
-      "scenario": "cold-lock",
-      "samplesMs": [
-        1177,
-        1132,
-        1183,
-        1061,
-        1178
-      ],
-      "stats": {
-        "n": 5,
-        "median": 1177,
-        "min": 1061,
-        "max": 1183,
-        "q1": 1132,
-        "q3": 1178,
-        "mean": 1146,
-        "stdev": 52
-      }
-    },
-    {
-      "set": "express-api",
-      "tool": "yarn-pnp",
-      "scenario": "warm",
-      "samplesMs": [
-        737,
-        658,
-        710,
-        718,
-        694
-      ],
-      "stats": {
-        "n": 5,
-        "median": 710,
-        "min": 658,
-        "max": 737,
-        "q1": 694,
-        "q3": 718,
-        "mean": 703,
-        "stdev": 30
-      }
-    },
-    {
-      "set": "express-api",
-      "tool": "yarn-pnp",
-      "scenario": "warm-lock",
-      "samplesMs": [
-        396,
-        393,
-        412,
-        366,
-        404
-      ],
-      "stats": {
-        "n": 5,
-        "median": 396,
-        "min": 366,
-        "max": 412,
-        "q1": 393,
-        "q3": 404,
-        "mean": 394,
-        "stdev": 17
-      }
-    },
-    {
-      "set": "express-api",
-      "tool": "yarn-pnp",
-      "scenario": "repeat",
-      "samplesMs": [
-        344,
-        335,
-        334,
-        348,
-        350
-      ],
-      "stats": {
-        "n": 5,
-        "median": 344,
-        "min": 334,
-        "max": 350,
-        "q1": 335,
-        "q3": 348,
-        "mean": 342,
-        "stdev": 7
-      }
-    },
-    {
-      "set": "express-api",
-      "tool": "yarn-pnp",
-      "scenario": "add",
-      "samplesMs": [
-        548,
-        549,
-        548,
-        527,
+        492,
+        484,
+        482,
+        486,
         566
       ],
       "stats": {
         "n": 5,
-        "median": 548,
-        "min": 527,
+        "median": 486,
+        "min": 482,
         "max": 566,
-        "q1": 548,
-        "q3": 549,
-        "mean": 548,
+        "q1": 484,
+        "q3": 492,
+        "mean": 502,
+        "stdev": 36
+      }
+    },
+    {
+      "set": "express-api",
+      "tool": "yarn-nm",
+      "scenario": "add",
+      "samplesMs": [
+        1080,
+        1056,
+        1079,
+        1088,
+        1077
+      ],
+      "stats": {
+        "n": 5,
+        "median": 1079,
+        "min": 1056,
+        "max": 1088,
+        "q1": 1077,
+        "q3": 1080,
+        "mean": 1076,
+        "stdev": 12
+      }
+    },
+    {
+      "set": "express-api",
+      "tool": "yarn-pnp",
+      "scenario": "cold",
+      "samplesMs": [
+        1658,
+        1646,
+        1912,
+        1757,
+        1935
+      ],
+      "stats": {
+        "n": 5,
+        "median": 1757,
+        "min": 1646,
+        "max": 1935,
+        "q1": 1658,
+        "q3": 1912,
+        "mean": 1782,
+        "stdev": 137
+      }
+    },
+    {
+      "set": "express-api",
+      "tool": "yarn-pnp",
+      "scenario": "cold-lock",
+      "samplesMs": [
+        1324,
+        1357,
+        1298,
+        1348,
+        1322
+      ],
+      "stats": {
+        "n": 5,
+        "median": 1324,
+        "min": 1298,
+        "max": 1357,
+        "q1": 1322,
+        "q3": 1348,
+        "mean": 1330,
+        "stdev": 23
+      }
+    },
+    {
+      "set": "express-api",
+      "tool": "yarn-pnp",
+      "scenario": "warm",
+      "samplesMs": [
+        853,
+        872,
+        880,
+        870,
+        917
+      ],
+      "stats": {
+        "n": 5,
+        "median": 872,
+        "min": 853,
+        "max": 917,
+        "q1": 870,
+        "q3": 880,
+        "mean": 878,
+        "stdev": 24
+      }
+    },
+    {
+      "set": "express-api",
+      "tool": "yarn-pnp",
+      "scenario": "warm-lock",
+      "samplesMs": [
+        537,
+        515,
+        524,
+        535,
+        519
+      ],
+      "stats": {
+        "n": 5,
+        "median": 524,
+        "min": 515,
+        "max": 537,
+        "q1": 519,
+        "q3": 535,
+        "mean": 526,
+        "stdev": 10
+      }
+    },
+    {
+      "set": "express-api",
+      "tool": "yarn-pnp",
+      "scenario": "repeat",
+      "samplesMs": [
+        454,
+        472,
+        454,
+        456,
+        476
+      ],
+      "stats": {
+        "n": 5,
+        "median": 456,
+        "min": 454,
+        "max": 476,
+        "q1": 454,
+        "q3": 472,
+        "mean": 462,
+        "stdev": 11
+      }
+    },
+    {
+      "set": "express-api",
+      "tool": "yarn-pnp",
+      "scenario": "add",
+      "samplesMs": [
+        693,
+        717,
+        687,
+        683,
+        703
+      ],
+      "stats": {
+        "n": 5,
+        "median": 693,
+        "min": 683,
+        "max": 717,
+        "q1": 687,
+        "q3": 703,
+        "mean": 697,
         "stdev": 14
       }
     },
@@ -726,21 +726,21 @@
       "tool": "npm",
       "scenario": "cold",
       "samplesMs": [
-        56279,
-        56651,
-        53472,
-        54604,
-        54562
+        50158,
+        49374,
+        49759,
+        51348,
+        51555
       ],
       "stats": {
         "n": 5,
-        "median": 54604,
-        "min": 53472,
-        "max": 56651,
-        "q1": 54562,
-        "q3": 56279,
-        "mean": 55114,
-        "stdev": 1321
+        "median": 50158,
+        "min": 49374,
+        "max": 51555,
+        "q1": 49759,
+        "q3": 51348,
+        "mean": 50439,
+        "stdev": 968
       }
     },
     {
@@ -748,21 +748,21 @@
       "tool": "npm",
       "scenario": "cold-lock",
       "samplesMs": [
-        46130,
-        45919,
-        45732,
-        49118,
-        46732
+        43051,
+        43621,
+        47893,
+        44797,
+        47042
       ],
       "stats": {
         "n": 5,
-        "median": 46130,
-        "min": 45732,
-        "max": 49118,
-        "q1": 45919,
-        "q3": 46732,
-        "mean": 46726,
-        "stdev": 1389
+        "median": 44797,
+        "min": 43051,
+        "max": 47893,
+        "q1": 43621,
+        "q3": 47042,
+        "mean": 45281,
+        "stdev": 2115
       }
     },
     {
@@ -770,21 +770,21 @@
       "tool": "npm",
       "scenario": "warm",
       "samplesMs": [
-        48153,
-        44291,
-        43980,
-        45770,
-        44579
+        42432,
+        42911,
+        42763,
+        44299,
+        45147
       ],
       "stats": {
         "n": 5,
-        "median": 44579,
-        "min": 43980,
-        "max": 48153,
-        "q1": 44291,
-        "q3": 45770,
-        "mean": 45355,
-        "stdev": 1705
+        "median": 42911,
+        "min": 42432,
+        "max": 45147,
+        "q1": 42763,
+        "q3": 44299,
+        "mean": 43510,
+        "stdev": 1160
       }
     },
     {
@@ -792,21 +792,21 @@
       "tool": "npm",
       "scenario": "warm-lock",
       "samplesMs": [
-        43660,
-        44813,
-        42659,
-        43768,
-        42947
+        41152,
+        41103,
+        41978,
+        42639,
+        43187
       ],
       "stats": {
         "n": 5,
-        "median": 43660,
-        "min": 42659,
-        "max": 44813,
-        "q1": 42947,
-        "q3": 43768,
-        "mean": 43569,
-        "stdev": 838
+        "median": 41978,
+        "min": 41103,
+        "max": 43187,
+        "q1": 41152,
+        "q3": 42639,
+        "mean": 42012,
+        "stdev": 914
       }
     },
     {
@@ -814,835 +814,835 @@
       "tool": "npm",
       "scenario": "repeat",
       "samplesMs": [
-        348,
-        375,
-        417,
-        393,
-        351
-      ],
-      "stats": {
-        "n": 5,
-        "median": 375,
-        "min": 348,
-        "max": 417,
-        "q1": 351,
-        "q3": 393,
-        "mean": 377,
-        "stdev": 29
-      }
-    },
-    {
-      "set": "react-app",
-      "tool": "npm",
-      "scenario": "add",
-      "samplesMs": [
-        2626,
-        2337,
-        2332,
-        2625,
-        2311
-      ],
-      "stats": {
-        "n": 5,
-        "median": 2337,
-        "min": 2311,
-        "max": 2626,
-        "q1": 2332,
-        "q3": 2625,
-        "mean": 2446,
-        "stdev": 164
-      }
-    },
-    {
-      "set": "react-app",
-      "tool": "pnpm",
-      "scenario": "cold",
-      "samplesMs": [
-        12138,
-        11785,
-        11997,
-        18453,
-        12248
-      ],
-      "stats": {
-        "n": 5,
-        "median": 12138,
-        "min": 11785,
-        "max": 18453,
-        "q1": 11997,
-        "q3": 12248,
-        "mean": 13324,
-        "stdev": 2872
-      }
-    },
-    {
-      "set": "react-app",
-      "tool": "pnpm",
-      "scenario": "cold-lock",
-      "samplesMs": [
-        11823,
-        10681,
-        10830,
-        19555,
-        9433
-      ],
-      "stats": {
-        "n": 5,
-        "median": 10830,
-        "min": 9433,
-        "max": 19555,
-        "q1": 10681,
-        "q3": 11823,
-        "mean": 12464,
-        "stdev": 4054
-      }
-    },
-    {
-      "set": "react-app",
-      "tool": "pnpm",
-      "scenario": "warm",
-      "samplesMs": [
-        4585,
-        4412,
-        5180,
-        10595,
-        6482
-      ],
-      "stats": {
-        "n": 5,
-        "median": 5180,
-        "min": 4412,
-        "max": 10595,
-        "q1": 4585,
-        "q3": 6482,
-        "mean": 6251,
-        "stdev": 2561
-      }
-    },
-    {
-      "set": "react-app",
-      "tool": "pnpm",
-      "scenario": "warm-lock",
-      "samplesMs": [
-        4456,
-        4442,
-        4531,
-        9780,
-        4787
-      ],
-      "stats": {
-        "n": 5,
-        "median": 4531,
-        "min": 4442,
-        "max": 9780,
-        "q1": 4456,
-        "q3": 4787,
-        "mean": 5599,
-        "stdev": 2341
-      }
-    },
-    {
-      "set": "react-app",
-      "tool": "pnpm",
-      "scenario": "repeat",
-      "samplesMs": [
-        41,
-        53,
-        43,
-        58,
-        49
-      ],
-      "stats": {
-        "n": 5,
-        "median": 49,
-        "min": 41,
-        "max": 58,
-        "q1": 43,
-        "q3": 53,
-        "mean": 49,
-        "stdev": 7
-      }
-    },
-    {
-      "set": "react-app",
-      "tool": "pnpm",
-      "scenario": "add",
-      "samplesMs": [
-        535,
-        540,
-        1362,
-        1308,
-        955
-      ],
-      "stats": {
-        "n": 5,
-        "median": 955,
-        "min": 535,
-        "max": 1362,
-        "q1": 540,
-        "q3": 1308,
-        "mean": 940,
-        "stdev": 399
-      }
-    },
-    {
-      "set": "react-app",
-      "tool": "yarn-nm",
-      "scenario": "cold",
-      "samplesMs": [
-        11050,
-        11594,
-        11212,
-        14553,
-        12869
-      ],
-      "stats": {
-        "n": 5,
-        "median": 11594,
-        "min": 11050,
-        "max": 14553,
-        "q1": 11212,
-        "q3": 12869,
-        "mean": 12256,
-        "stdev": 1469
-      }
-    },
-    {
-      "set": "react-app",
-      "tool": "yarn-nm",
-      "scenario": "cold-lock",
-      "samplesMs": [
-        9447,
-        6903,
-        9017,
-        9559,
-        9403
-      ],
-      "stats": {
-        "n": 5,
-        "median": 9403,
-        "min": 6903,
-        "max": 9559,
-        "q1": 9017,
-        "q3": 9447,
-        "mean": 8866,
-        "stdev": 1116
-      }
-    },
-    {
-      "set": "react-app",
-      "tool": "yarn-nm",
-      "scenario": "warm",
-      "samplesMs": [
-        6017,
-        6374,
-        6362,
-        6525,
-        6562
-      ],
-      "stats": {
-        "n": 5,
-        "median": 6374,
-        "min": 6017,
-        "max": 6562,
-        "q1": 6362,
-        "q3": 6525,
-        "mean": 6368,
-        "stdev": 215
-      }
-    },
-    {
-      "set": "react-app",
-      "tool": "yarn-nm",
-      "scenario": "warm-lock",
-      "samplesMs": [
-        6007,
-        5951,
-        5893,
-        5648,
-        6051
-      ],
-      "stats": {
-        "n": 5,
-        "median": 5951,
-        "min": 5648,
-        "max": 6051,
-        "q1": 5893,
-        "q3": 6007,
-        "mean": 5910,
-        "stdev": 158
-      }
-    },
-    {
-      "set": "react-app",
-      "tool": "yarn-nm",
-      "scenario": "repeat",
-      "samplesMs": [
-        563,
-        575,
-        608,
-        564,
-        638
-      ],
-      "stats": {
-        "n": 5,
-        "median": 575,
-        "min": 563,
-        "max": 638,
-        "q1": 564,
-        "q3": 608,
-        "mean": 590,
-        "stdev": 33
-      }
-    },
-    {
-      "set": "react-app",
-      "tool": "yarn-nm",
-      "scenario": "add",
-      "samplesMs": [
-        987,
-        993,
-        1058,
-        1007,
-        1090
-      ],
-      "stats": {
-        "n": 5,
-        "median": 1007,
-        "min": 987,
-        "max": 1090,
-        "q1": 993,
-        "q3": 1058,
-        "mean": 1027,
-        "stdev": 45
-      }
-    },
-    {
-      "set": "react-app",
-      "tool": "yarn-pnp",
-      "scenario": "cold",
-      "samplesMs": [
-        7508,
-        6219,
-        7438,
-        7293,
-        7437
-      ],
-      "stats": {
-        "n": 5,
-        "median": 7437,
-        "min": 6219,
-        "max": 7508,
-        "q1": 7293,
-        "q3": 7438,
-        "mean": 7179,
-        "stdev": 542
-      }
-    },
-    {
-      "set": "react-app",
-      "tool": "yarn-pnp",
-      "scenario": "cold-lock",
-      "samplesMs": [
-        4831,
-        3855,
-        4960,
-        5037,
-        4850
-      ],
-      "stats": {
-        "n": 5,
-        "median": 4850,
-        "min": 3855,
-        "max": 5037,
-        "q1": 4831,
-        "q3": 4960,
-        "mean": 4707,
-        "stdev": 483
-      }
-    },
-    {
-      "set": "react-app",
-      "tool": "yarn-pnp",
-      "scenario": "warm",
-      "samplesMs": [
-        1776,
-        1839,
-        1728,
-        1911,
-        2005
-      ],
-      "stats": {
-        "n": 5,
-        "median": 1839,
-        "min": 1728,
-        "max": 2005,
-        "q1": 1776,
-        "q3": 1911,
-        "mean": 1852,
-        "stdev": 110
-      }
-    },
-    {
-      "set": "react-app",
-      "tool": "yarn-pnp",
-      "scenario": "warm-lock",
-      "samplesMs": [
-        1395,
-        1278,
-        1277,
-        1443,
-        1496
-      ],
-      "stats": {
-        "n": 5,
-        "median": 1395,
-        "min": 1277,
-        "max": 1496,
-        "q1": 1278,
-        "q3": 1443,
-        "mean": 1378,
-        "stdev": 98
-      }
-    },
-    {
-      "set": "react-app",
-      "tool": "yarn-pnp",
-      "scenario": "repeat",
-      "samplesMs": [
+        519,
         537,
-        526,
-        529,
-        550,
-        563
+        525,
+        528,
+        517
       ],
       "stats": {
         "n": 5,
-        "median": 537,
-        "min": 526,
-        "max": 563,
-        "q1": 529,
-        "q3": 550,
-        "mean": 541,
-        "stdev": 15
+        "median": 525,
+        "min": 517,
+        "max": 537,
+        "q1": 519,
+        "q3": 528,
+        "mean": 525,
+        "stdev": 8
+      }
+    },
+    {
+      "set": "react-app",
+      "tool": "npm",
+      "scenario": "add",
+      "samplesMs": [
+        2268,
+        2359,
+        2455,
+        2479,
+        2565
+      ],
+      "stats": {
+        "n": 5,
+        "median": 2455,
+        "min": 2268,
+        "max": 2565,
+        "q1": 2359,
+        "q3": 2479,
+        "mean": 2425,
+        "stdev": 114
+      }
+    },
+    {
+      "set": "react-app",
+      "tool": "pnpm",
+      "scenario": "cold",
+      "samplesMs": [
+        12181,
+        14375,
+        18069,
+        13289,
+        12552
+      ],
+      "stats": {
+        "n": 5,
+        "median": 13289,
+        "min": 12181,
+        "max": 18069,
+        "q1": 12552,
+        "q3": 14375,
+        "mean": 14093,
+        "stdev": 2375
+      }
+    },
+    {
+      "set": "react-app",
+      "tool": "pnpm",
+      "scenario": "cold-lock",
+      "samplesMs": [
+        10930,
+        14790,
+        15614,
+        12366,
+        10122
+      ],
+      "stats": {
+        "n": 5,
+        "median": 12366,
+        "min": 10122,
+        "max": 15614,
+        "q1": 10930,
+        "q3": 14790,
+        "mean": 12764,
+        "stdev": 2384
+      }
+    },
+    {
+      "set": "react-app",
+      "tool": "pnpm",
+      "scenario": "warm",
+      "samplesMs": [
+        6325,
+        6942,
+        7743,
+        7081,
+        7590
+      ],
+      "stats": {
+        "n": 5,
+        "median": 7081,
+        "min": 6325,
+        "max": 7743,
+        "q1": 6942,
+        "q3": 7590,
+        "mean": 7136,
+        "stdev": 564
+      }
+    },
+    {
+      "set": "react-app",
+      "tool": "pnpm",
+      "scenario": "warm-lock",
+      "samplesMs": [
+        5944,
+        8146,
+        7846,
+        6142,
+        7217
+      ],
+      "stats": {
+        "n": 5,
+        "median": 7217,
+        "min": 5944,
+        "max": 8146,
+        "q1": 6142,
+        "q3": 7846,
+        "mean": 7059,
+        "stdev": 989
+      }
+    },
+    {
+      "set": "react-app",
+      "tool": "pnpm",
+      "scenario": "repeat",
+      "samplesMs": [
+        55,
+        54,
+        56,
+        51,
+        54
+      ],
+      "stats": {
+        "n": 5,
+        "median": 54,
+        "min": 51,
+        "max": 56,
+        "q1": 54,
+        "q3": 55,
+        "mean": 54,
+        "stdev": 2
+      }
+    },
+    {
+      "set": "react-app",
+      "tool": "pnpm",
+      "scenario": "add",
+      "samplesMs": [
+        540,
+        960,
+        507,
+        573,
+        1047
+      ],
+      "stats": {
+        "n": 5,
+        "median": 573,
+        "min": 507,
+        "max": 1047,
+        "q1": 540,
+        "q3": 960,
+        "mean": 725,
+        "stdev": 257
+      }
+    },
+    {
+      "set": "react-app",
+      "tool": "yarn-nm",
+      "scenario": "cold",
+      "samplesMs": [
+        9861,
+        10202,
+        12266,
+        15442,
+        10002
+      ],
+      "stats": {
+        "n": 5,
+        "median": 10202,
+        "min": 9861,
+        "max": 15442,
+        "q1": 10002,
+        "q3": 12266,
+        "mean": 11555,
+        "stdev": 2384
+      }
+    },
+    {
+      "set": "react-app",
+      "tool": "yarn-nm",
+      "scenario": "cold-lock",
+      "samplesMs": [
+        7664,
+        8211,
+        7404,
+        8712,
+        8336
+      ],
+      "stats": {
+        "n": 5,
+        "median": 8211,
+        "min": 7404,
+        "max": 8712,
+        "q1": 7664,
+        "q3": 8336,
+        "mean": 8065,
+        "stdev": 527
+      }
+    },
+    {
+      "set": "react-app",
+      "tool": "yarn-nm",
+      "scenario": "warm",
+      "samplesMs": [
+        5859,
+        6480,
+        7104,
+        10872,
+        6687
+      ],
+      "stats": {
+        "n": 5,
+        "median": 6687,
+        "min": 5859,
+        "max": 10872,
+        "q1": 6480,
+        "q3": 7104,
+        "mean": 7400,
+        "stdev": 1992
+      }
+    },
+    {
+      "set": "react-app",
+      "tool": "yarn-nm",
+      "scenario": "warm-lock",
+      "samplesMs": [
+        5038,
+        5821,
+        6806,
+        16230,
+        6004
+      ],
+      "stats": {
+        "n": 5,
+        "median": 6004,
+        "min": 5038,
+        "max": 16230,
+        "q1": 5821,
+        "q3": 6806,
+        "mean": 7980,
+        "stdev": 4655
+      }
+    },
+    {
+      "set": "react-app",
+      "tool": "yarn-nm",
+      "scenario": "repeat",
+      "samplesMs": [
+        702,
+        709,
+        699,
+        1232,
+        687
+      ],
+      "stats": {
+        "n": 5,
+        "median": 702,
+        "min": 687,
+        "max": 1232,
+        "q1": 699,
+        "q3": 709,
+        "mean": 806,
+        "stdev": 238
+      }
+    },
+    {
+      "set": "react-app",
+      "tool": "yarn-nm",
+      "scenario": "add",
+      "samplesMs": [
+        1429,
+        1227,
+        1309,
+        1353,
+        1226
+      ],
+      "stats": {
+        "n": 5,
+        "median": 1309,
+        "min": 1226,
+        "max": 1429,
+        "q1": 1227,
+        "q3": 1353,
+        "mean": 1309,
+        "stdev": 87
       }
     },
     {
       "set": "react-app",
       "tool": "yarn-pnp",
-      "scenario": "add",
-      "samplesMs": [
-        715,
-        715,
-        710,
-        758,
-        798
-      ],
-      "stats": {
-        "n": 5,
-        "median": 715,
-        "min": 710,
-        "max": 798,
-        "q1": 715,
-        "q3": 758,
-        "mean": 739,
-        "stdev": 38
-      }
-    },
-    {
-      "set": "web-tooling",
-      "tool": "npm",
       "scenario": "cold",
       "samplesMs": [
-        271463,
-        266394,
-        268352,
-        262571,
-        264886
+        5891,
+        5918,
+        5940,
+        5928,
+        5937
       ],
       "stats": {
         "n": 5,
-        "median": 266394,
-        "min": 262571,
-        "max": 271463,
-        "q1": 264886,
-        "q3": 268352,
-        "mean": 266733,
-        "stdev": 3385
+        "median": 5928,
+        "min": 5891,
+        "max": 5940,
+        "q1": 5918,
+        "q3": 5937,
+        "mean": 5923,
+        "stdev": 20
       }
     },
     {
-      "set": "web-tooling",
-      "tool": "npm",
+      "set": "react-app",
+      "tool": "yarn-pnp",
       "scenario": "cold-lock",
       "samplesMs": [
-        242051,
-        240756,
-        244228,
-        238357,
-        238447
+        3530,
+        3757,
+        3653,
+        3558,
+        3740
       ],
       "stats": {
         "n": 5,
-        "median": 240756,
-        "min": 238357,
-        "max": 244228,
-        "q1": 238447,
-        "q3": 242051,
-        "mean": 240768,
-        "stdev": 2491
+        "median": 3653,
+        "min": 3530,
+        "max": 3757,
+        "q1": 3558,
+        "q3": 3740,
+        "mean": 3648,
+        "stdev": 103
       }
     },
     {
-      "set": "web-tooling",
-      "tool": "npm",
+      "set": "react-app",
+      "tool": "yarn-pnp",
       "scenario": "warm",
       "samplesMs": [
-        249654,
-        240964,
-        239249,
-        243034,
-        244541
-      ],
-      "stats": {
-        "n": 5,
-        "median": 243034,
-        "min": 239249,
-        "max": 249654,
-        "q1": 240964,
-        "q3": 244541,
-        "mean": 243488,
-        "stdev": 3990
-      }
-    },
-    {
-      "set": "web-tooling",
-      "tool": "npm",
-      "scenario": "warm-lock",
-      "samplesMs": [
-        231337,
-        221445,
-        223503,
-        226636,
-        225476
-      ],
-      "stats": {
-        "n": 5,
-        "median": 225476,
-        "min": 221445,
-        "max": 231337,
-        "q1": 223503,
-        "q3": 226636,
-        "mean": 225679,
-        "stdev": 3729
-      }
-    },
-    {
-      "set": "web-tooling",
-      "tool": "npm",
-      "scenario": "repeat",
-      "samplesMs": [
-        883,
-        787,
-        747,
-        824,
-        818
-      ],
-      "stats": {
-        "n": 5,
-        "median": 818,
-        "min": 747,
-        "max": 883,
-        "q1": 787,
-        "q3": 824,
-        "mean": 812,
-        "stdev": 50
-      }
-    },
-    {
-      "set": "web-tooling",
-      "tool": "npm",
-      "scenario": "add",
-      "samplesMs": [
-        2716,
-        2756,
-        2583,
-        2593,
-        2815
-      ],
-      "stats": {
-        "n": 5,
-        "median": 2716,
-        "min": 2583,
-        "max": 2815,
-        "q1": 2593,
-        "q3": 2756,
-        "mean": 2693,
-        "stdev": 102
-      }
-    },
-    {
-      "set": "web-tooling",
-      "tool": "pnpm",
-      "scenario": "cold",
-      "samplesMs": [
-        46188,
-        42429,
-        41281,
-        45055,
-        45019
-      ],
-      "stats": {
-        "n": 5,
-        "median": 45019,
-        "min": 41281,
-        "max": 46188,
-        "q1": 42429,
-        "q3": 45055,
-        "mean": 43994,
-        "stdev": 2049
-      }
-    },
-    {
-      "set": "web-tooling",
-      "tool": "pnpm",
-      "scenario": "cold-lock",
-      "samplesMs": [
-        41453,
-        44615,
-        42075,
-        42461,
-        42299
-      ],
-      "stats": {
-        "n": 5,
-        "median": 42299,
-        "min": 41453,
-        "max": 44615,
-        "q1": 42075,
-        "q3": 42461,
-        "mean": 42581,
-        "stdev": 1200
-      }
-    },
-    {
-      "set": "web-tooling",
-      "tool": "pnpm",
-      "scenario": "warm",
-      "samplesMs": [
-        27923,
-        28076,
-        28772,
-        22903,
-        25298
-      ],
-      "stats": {
-        "n": 5,
-        "median": 27923,
-        "min": 22903,
-        "max": 28772,
-        "q1": 25298,
-        "q3": 28076,
-        "mean": 26594,
-        "stdev": 2450
-      }
-    },
-    {
-      "set": "web-tooling",
-      "tool": "pnpm",
-      "scenario": "warm-lock",
-      "samplesMs": [
-        28682,
-        23700,
-        24026,
-        27219,
-        28095
-      ],
-      "stats": {
-        "n": 5,
-        "median": 27219,
-        "min": 23700,
-        "max": 28682,
-        "q1": 24026,
-        "q3": 28095,
-        "mean": 26344,
-        "stdev": 2327
-      }
-    },
-    {
-      "set": "web-tooling",
-      "tool": "pnpm",
-      "scenario": "repeat",
-      "samplesMs": [
-        88,
-        75,
-        71,
-        103,
-        80
-      ],
-      "stats": {
-        "n": 5,
-        "median": 80,
-        "min": 71,
-        "max": 103,
-        "q1": 75,
-        "q3": 88,
-        "mean": 83,
-        "stdev": 13
-      }
-    },
-    {
-      "set": "web-tooling",
-      "tool": "pnpm",
-      "scenario": "add",
-      "samplesMs": [
-        1415,
-        1148,
-        1225,
-        1529,
-        1259
-      ],
-      "stats": {
-        "n": 5,
-        "median": 1259,
-        "min": 1148,
-        "max": 1529,
-        "q1": 1225,
-        "q3": 1415,
-        "mean": 1315,
-        "stdev": 154
-      }
-    },
-    {
-      "set": "web-tooling",
-      "tool": "yarn-nm",
-      "scenario": "cold",
-      "samplesMs": [
-        38561,
-        40405,
-        39859,
-        39197,
-        39414
-      ],
-      "stats": {
-        "n": 5,
-        "median": 39414,
-        "min": 38561,
-        "max": 40405,
-        "q1": 39197,
-        "q3": 39859,
-        "mean": 39487,
-        "stdev": 694
-      }
-    },
-    {
-      "set": "web-tooling",
-      "tool": "yarn-nm",
-      "scenario": "cold-lock",
-      "samplesMs": [
-        37463,
-        41024,
-        31407,
-        35467,
-        40561
-      ],
-      "stats": {
-        "n": 5,
-        "median": 37463,
-        "min": 31407,
-        "max": 41024,
-        "q1": 35467,
-        "q3": 40561,
-        "mean": 37184,
-        "stdev": 3954
-      }
-    },
-    {
-      "set": "web-tooling",
-      "tool": "yarn-nm",
-      "scenario": "warm",
-      "samplesMs": [
-        23386,
-        36220,
-        27164,
-        22815,
-        22485
-      ],
-      "stats": {
-        "n": 5,
-        "median": 23386,
-        "min": 22485,
-        "max": 36220,
-        "q1": 22815,
-        "q3": 27164,
-        "mean": 26414,
-        "stdev": 5794
-      }
-    },
-    {
-      "set": "web-tooling",
-      "tool": "yarn-nm",
-      "scenario": "warm-lock",
-      "samplesMs": [
-        18425,
-        23814,
-        22024,
-        18623,
-        20580
-      ],
-      "stats": {
-        "n": 5,
-        "median": 20580,
-        "min": 18425,
-        "max": 23814,
-        "q1": 18623,
-        "q3": 22024,
-        "mean": 20693,
-        "stdev": 2289
-      }
-    },
-    {
-      "set": "web-tooling",
-      "tool": "yarn-nm",
-      "scenario": "repeat",
-      "samplesMs": [
-        1246,
-        2794,
-        1198,
-        1331,
-        1304
-      ],
-      "stats": {
-        "n": 5,
-        "median": 1304,
-        "min": 1198,
-        "max": 2794,
-        "q1": 1246,
-        "q3": 1331,
-        "mean": 1575,
-        "stdev": 684
-      }
-    },
-    {
-      "set": "web-tooling",
-      "tool": "yarn-nm",
-      "scenario": "add",
-      "samplesMs": [
-        1636,
-        1935,
-        1733,
-        1733,
+        2002,
+        2035,
+        1995,
+        2005,
         2084
       ],
       "stats": {
         "n": 5,
-        "median": 1733,
-        "min": 1636,
+        "median": 2005,
+        "min": 1995,
         "max": 2084,
-        "q1": 1733,
-        "q3": 1935,
-        "mean": 1824,
-        "stdev": 182
+        "q1": 2002,
+        "q3": 2035,
+        "mean": 2024,
+        "stdev": 37
+      }
+    },
+    {
+      "set": "react-app",
+      "tool": "yarn-pnp",
+      "scenario": "warm-lock",
+      "samplesMs": [
+        1790,
+        1523,
+        1510,
+        1482,
+        1531
+      ],
+      "stats": {
+        "n": 5,
+        "median": 1523,
+        "min": 1482,
+        "max": 1790,
+        "q1": 1510,
+        "q3": 1531,
+        "mean": 1567,
+        "stdev": 126
+      }
+    },
+    {
+      "set": "react-app",
+      "tool": "yarn-pnp",
+      "scenario": "repeat",
+      "samplesMs": [
+        655,
+        660,
+        680,
+        666,
+        673
+      ],
+      "stats": {
+        "n": 5,
+        "median": 666,
+        "min": 655,
+        "max": 680,
+        "q1": 660,
+        "q3": 673,
+        "mean": 667,
+        "stdev": 10
+      }
+    },
+    {
+      "set": "react-app",
+      "tool": "yarn-pnp",
+      "scenario": "add",
+      "samplesMs": [
+        870,
+        847,
+        827,
+        851,
+        1093
+      ],
+      "stats": {
+        "n": 5,
+        "median": 851,
+        "min": 827,
+        "max": 1093,
+        "q1": 847,
+        "q3": 870,
+        "mean": 898,
+        "stdev": 110
+      }
+    },
+    {
+      "set": "web-tooling",
+      "tool": "npm",
+      "scenario": "cold",
+      "samplesMs": [
+        228955,
+        234641,
+        242903,
+        240030,
+        242039
+      ],
+      "stats": {
+        "n": 5,
+        "median": 240030,
+        "min": 228955,
+        "max": 242903,
+        "q1": 234641,
+        "q3": 242039,
+        "mean": 237714,
+        "stdev": 5856
+      }
+    },
+    {
+      "set": "web-tooling",
+      "tool": "npm",
+      "scenario": "cold-lock",
+      "samplesMs": [
+        221029,
+        216026,
+        228269,
+        229431,
+        229692
+      ],
+      "stats": {
+        "n": 5,
+        "median": 228269,
+        "min": 216026,
+        "max": 229692,
+        "q1": 221029,
+        "q3": 229431,
+        "mean": 224889,
+        "stdev": 6095
+      }
+    },
+    {
+      "set": "web-tooling",
+      "tool": "npm",
+      "scenario": "warm",
+      "samplesMs": [
+        222744,
+        217651,
+        228078,
+        227662,
+        233148
+      ],
+      "stats": {
+        "n": 5,
+        "median": 227662,
+        "min": 217651,
+        "max": 233148,
+        "q1": 222744,
+        "q3": 228078,
+        "mean": 225857,
+        "stdev": 5882
+      }
+    },
+    {
+      "set": "web-tooling",
+      "tool": "npm",
+      "scenario": "warm-lock",
+      "samplesMs": [
+        215166,
+        208252,
+        215210,
+        216381,
+        218695
+      ],
+      "stats": {
+        "n": 5,
+        "median": 215210,
+        "min": 208252,
+        "max": 218695,
+        "q1": 215166,
+        "q3": 216381,
+        "mean": 214741,
+        "stdev": 3900
+      }
+    },
+    {
+      "set": "web-tooling",
+      "tool": "npm",
+      "scenario": "repeat",
+      "samplesMs": [
+        1106,
+        1102,
+        1153,
+        1165,
+        1133
+      ],
+      "stats": {
+        "n": 5,
+        "median": 1133,
+        "min": 1102,
+        "max": 1165,
+        "q1": 1106,
+        "q3": 1153,
+        "mean": 1132,
+        "stdev": 28
+      }
+    },
+    {
+      "set": "web-tooling",
+      "tool": "npm",
+      "scenario": "add",
+      "samplesMs": [
+        2934,
+        2843,
+        2976,
+        2991,
+        3339
+      ],
+      "stats": {
+        "n": 5,
+        "median": 2976,
+        "min": 2843,
+        "max": 3339,
+        "q1": 2934,
+        "q3": 2991,
+        "mean": 3017,
+        "stdev": 189
+      }
+    },
+    {
+      "set": "web-tooling",
+      "tool": "pnpm",
+      "scenario": "cold",
+      "samplesMs": [
+        49457,
+        45318,
+        50514,
+        51891,
+        50880
+      ],
+      "stats": {
+        "n": 5,
+        "median": 50514,
+        "min": 45318,
+        "max": 51891,
+        "q1": 49457,
+        "q3": 50880,
+        "mean": 49612,
+        "stdev": 2553
+      }
+    },
+    {
+      "set": "web-tooling",
+      "tool": "pnpm",
+      "scenario": "cold-lock",
+      "samplesMs": [
+        49843,
+        72325,
+        46587,
+        52325,
+        49667
+      ],
+      "stats": {
+        "n": 5,
+        "median": 49843,
+        "min": 46587,
+        "max": 72325,
+        "q1": 49667,
+        "q3": 52325,
+        "mean": 54149,
+        "stdev": 10362
+      }
+    },
+    {
+      "set": "web-tooling",
+      "tool": "pnpm",
+      "scenario": "warm",
+      "samplesMs": [
+        29024,
+        35822,
+        32467,
+        30926,
+        30824
+      ],
+      "stats": {
+        "n": 5,
+        "median": 30926,
+        "min": 29024,
+        "max": 35822,
+        "q1": 30824,
+        "q3": 32467,
+        "mean": 31813,
+        "stdev": 2552
+      }
+    },
+    {
+      "set": "web-tooling",
+      "tool": "pnpm",
+      "scenario": "warm-lock",
+      "samplesMs": [
+        31084,
+        28895,
+        31918,
+        30712,
+        33371
+      ],
+      "stats": {
+        "n": 5,
+        "median": 31084,
+        "min": 28895,
+        "max": 33371,
+        "q1": 30712,
+        "q3": 31918,
+        "mean": 31196,
+        "stdev": 1643
+      }
+    },
+    {
+      "set": "web-tooling",
+      "tool": "pnpm",
+      "scenario": "repeat",
+      "samplesMs": [
+        94,
+        88,
+        87,
+        91,
+        89
+      ],
+      "stats": {
+        "n": 5,
+        "median": 89,
+        "min": 87,
+        "max": 94,
+        "q1": 88,
+        "q3": 91,
+        "mean": 90,
+        "stdev": 3
+      }
+    },
+    {
+      "set": "web-tooling",
+      "tool": "pnpm",
+      "scenario": "add",
+      "samplesMs": [
+        1308,
+        2996,
+        1249,
+        1376,
+        1549
+      ],
+      "stats": {
+        "n": 5,
+        "median": 1376,
+        "min": 1249,
+        "max": 2996,
+        "q1": 1308,
+        "q3": 1549,
+        "mean": 1696,
+        "stdev": 736
+      }
+    },
+    {
+      "set": "web-tooling",
+      "tool": "yarn-nm",
+      "scenario": "cold",
+      "samplesMs": [
+        41092,
+        41155,
+        42863,
+        39227,
+        37542
+      ],
+      "stats": {
+        "n": 5,
+        "median": 41092,
+        "min": 37542,
+        "max": 42863,
+        "q1": 39227,
+        "q3": 41155,
+        "mean": 40376,
+        "stdev": 2041
+      }
+    },
+    {
+      "set": "web-tooling",
+      "tool": "yarn-nm",
+      "scenario": "cold-lock",
+      "samplesMs": [
+        36407,
+        33710,
+        33512,
+        33076,
+        34370
+      ],
+      "stats": {
+        "n": 5,
+        "median": 33710,
+        "min": 33076,
+        "max": 36407,
+        "q1": 33512,
+        "q3": 34370,
+        "mean": 34215,
+        "stdev": 1311
+      }
+    },
+    {
+      "set": "web-tooling",
+      "tool": "yarn-nm",
+      "scenario": "warm",
+      "samplesMs": [
+        23650,
+        37568,
+        27055,
+        26864,
+        22853
+      ],
+      "stats": {
+        "n": 5,
+        "median": 26864,
+        "min": 22853,
+        "max": 37568,
+        "q1": 23650,
+        "q3": 27055,
+        "mean": 27598,
+        "stdev": 5881
+      }
+    },
+    {
+      "set": "web-tooling",
+      "tool": "yarn-nm",
+      "scenario": "warm-lock",
+      "samplesMs": [
+        22693,
+        38694,
+        25999,
+        25621,
+        22428
+      ],
+      "stats": {
+        "n": 5,
+        "median": 25621,
+        "min": 22428,
+        "max": 38694,
+        "q1": 22693,
+        "q3": 25999,
+        "mean": 27087,
+        "stdev": 6691
+      }
+    },
+    {
+      "set": "web-tooling",
+      "tool": "yarn-nm",
+      "scenario": "repeat",
+      "samplesMs": [
+        1700,
+        2100,
+        1750,
+        1732,
+        1697
+      ],
+      "stats": {
+        "n": 5,
+        "median": 1732,
+        "min": 1697,
+        "max": 2100,
+        "q1": 1700,
+        "q3": 1750,
+        "mean": 1796,
+        "stdev": 171
+      }
+    },
+    {
+      "set": "web-tooling",
+      "tool": "yarn-nm",
+      "scenario": "add",
+      "samplesMs": [
+        2391,
+        2246,
+        2256,
+        2260,
+        2618
+      ],
+      "stats": {
+        "n": 5,
+        "median": 2260,
+        "min": 2246,
+        "max": 2618,
+        "q1": 2256,
+        "q3": 2391,
+        "mean": 2354,
+        "stdev": 159
       }
     },
     {
@@ -1650,21 +1650,21 @@
       "tool": "yarn-pnp",
       "scenario": "cold",
       "samplesMs": [
-        21878,
-        20618,
-        22913,
-        20866,
-        20735
+        20036,
+        20473,
+        19389,
+        18816,
+        18671
       ],
       "stats": {
         "n": 5,
-        "median": 20866,
-        "min": 20618,
-        "max": 22913,
-        "q1": 20735,
-        "q3": 21878,
-        "mean": 21402,
-        "stdev": 982
+        "median": 19389,
+        "min": 18671,
+        "max": 20473,
+        "q1": 18816,
+        "q3": 20036,
+        "mean": 19477,
+        "stdev": 774
       }
     },
     {
@@ -1672,21 +1672,21 @@
       "tool": "yarn-pnp",
       "scenario": "cold-lock",
       "samplesMs": [
-        13583,
-        14622,
-        12704,
-        13681,
-        14036
+        13595,
+        14207,
+        13023,
+        13181,
+        13317
       ],
       "stats": {
         "n": 5,
-        "median": 13681,
-        "min": 12704,
-        "max": 14622,
-        "q1": 13583,
-        "q3": 14036,
-        "mean": 13725,
-        "stdev": 701
+        "median": 13317,
+        "min": 13023,
+        "max": 14207,
+        "q1": 13181,
+        "q3": 13595,
+        "mean": 13465,
+        "stdev": 465
       }
     },
     {
@@ -1694,21 +1694,21 @@
       "tool": "yarn-pnp",
       "scenario": "warm",
       "samplesMs": [
-        4784,
-        4394,
-        4251,
-        5391,
-        4240
+        4820,
+        4802,
+        4611,
+        4564,
+        4762
       ],
       "stats": {
         "n": 5,
-        "median": 4394,
-        "min": 4240,
-        "max": 5391,
-        "q1": 4251,
-        "q3": 4784,
-        "mean": 4612,
-        "stdev": 488
+        "median": 4762,
+        "min": 4564,
+        "max": 4820,
+        "q1": 4611,
+        "q3": 4802,
+        "mean": 4712,
+        "stdev": 117
       }
     },
     {
@@ -1716,21 +1716,21 @@
       "tool": "yarn-pnp",
       "scenario": "warm-lock",
       "samplesMs": [
-        2951,
-        3060,
-        4823,
-        2921,
-        3082
+        3557,
+        3606,
+        3469,
+        3336,
+        3336
       ],
       "stats": {
         "n": 5,
-        "median": 3060,
-        "min": 2921,
-        "max": 4823,
-        "q1": 2951,
-        "q3": 3082,
-        "mean": 3367,
-        "stdev": 817
+        "median": 3469,
+        "min": 3336,
+        "max": 3606,
+        "q1": 3336,
+        "q3": 3557,
+        "mean": 3461,
+        "stdev": 124
       }
     },
     {
@@ -1738,21 +1738,21 @@
       "tool": "yarn-pnp",
       "scenario": "repeat",
       "samplesMs": [
-        1045,
-        1044,
-        1104,
-        1038,
-        1070
+        1456,
+        1486,
+        1476,
+        1461,
+        1447
       ],
       "stats": {
         "n": 5,
-        "median": 1045,
-        "min": 1038,
-        "max": 1104,
-        "q1": 1044,
-        "q3": 1070,
-        "mean": 1060,
-        "stdev": 27
+        "median": 1461,
+        "min": 1447,
+        "max": 1486,
+        "q1": 1456,
+        "q3": 1476,
+        "mean": 1465,
+        "stdev": 16
       }
     },
     {
@@ -1760,21 +1760,21 @@
       "tool": "yarn-pnp",
       "scenario": "add",
       "samplesMs": [
-        1268,
-        1732,
-        1345,
-        1238,
-        1303
+        1674,
+        1676,
+        1843,
+        1708,
+        1719
       ],
       "stats": {
         "n": 5,
-        "median": 1303,
-        "min": 1238,
-        "max": 1732,
-        "q1": 1268,
-        "q3": 1345,
-        "mean": 1377,
-        "stdev": 202
+        "median": 1708,
+        "min": 1674,
+        "max": 1843,
+        "q1": 1676,
+        "q3": 1719,
+        "mean": 1724,
+        "stdev": 69
       }
     }
   ],
@@ -1784,21 +1784,21 @@
       "tool": "npm",
       "state": "cold",
       "samplesMs": [
-        2179,
-        1676,
-        1686,
-        1763,
-        1739
+        1992,
+        1695,
+        1851,
+        1920,
+        1882
       ],
       "stats": {
         "n": 5,
-        "median": 1739,
-        "min": 1676,
-        "max": 2179,
-        "q1": 1686,
-        "q3": 1763,
-        "mean": 1809,
-        "stdev": 210
+        "median": 1882,
+        "min": 1695,
+        "max": 1992,
+        "q1": 1851,
+        "q3": 1920,
+        "mean": 1868,
+        "stdev": 110
       }
     },
     {
@@ -1806,307 +1806,307 @@
       "tool": "npm",
       "state": "warm",
       "samplesMs": [
-        391,
-        577,
-        342,
-        405,
-        389
-      ],
-      "stats": {
-        "n": 5,
-        "median": 391,
-        "min": 342,
-        "max": 577,
-        "q1": 389,
-        "q3": 405,
-        "mean": 421,
-        "stdev": 90
-      }
-    },
-    {
-      "module": "ms",
-      "tool": "pnpm",
-      "state": "cold",
-      "samplesMs": [
-        434,
-        1413,
-        266,
-        483,
-        347
-      ],
-      "stats": {
-        "n": 5,
-        "median": 434,
-        "min": 266,
-        "max": 1413,
-        "q1": 347,
-        "q3": 483,
-        "mean": 589,
-        "stdev": 468
-      }
-    },
-    {
-      "module": "ms",
-      "tool": "pnpm",
-      "state": "warm",
-      "samplesMs": [
-        80,
-        931,
-        73,
-        77,
-        84
-      ],
-      "stats": {
-        "n": 5,
-        "median": 80,
-        "min": 73,
-        "max": 931,
-        "q1": 77,
-        "q3": 84,
-        "mean": 249,
-        "stdev": 381
-      }
-    },
-    {
-      "module": "ms",
-      "tool": "yarn-nm",
-      "state": "cold",
-      "samplesMs": [
+        496,
         508,
-        468,
-        460,
-        508,
-        489
+        506,
+        517,
+        510
       ],
       "stats": {
         "n": 5,
-        "median": 489,
-        "min": 460,
-        "max": 508,
-        "q1": 468,
-        "q3": 508,
-        "mean": 487,
-        "stdev": 22
+        "median": 508,
+        "min": 496,
+        "max": 517,
+        "q1": 506,
+        "q3": 510,
+        "mean": 507,
+        "stdev": 8
       }
     },
     {
       "module": "ms",
-      "tool": "yarn-nm",
-      "state": "warm",
-      "samplesMs": [
-        293,
-        300,
-        320,
-        311,
-        301
-      ],
-      "stats": {
-        "n": 5,
-        "median": 301,
-        "min": 293,
-        "max": 320,
-        "q1": 300,
-        "q3": 311,
-        "mean": 305,
-        "stdev": 11
-      }
-    },
-    {
-      "module": "ms",
-      "tool": "yarn-pnp",
-      "state": "cold",
-      "samplesMs": [
-        466,
-        477,
-        474,
-        2275,
-        495
-      ],
-      "stats": {
-        "n": 5,
-        "median": 477,
-        "min": 466,
-        "max": 2275,
-        "q1": 474,
-        "q3": 495,
-        "mean": 837,
-        "stdev": 804
-      }
-    },
-    {
-      "module": "ms",
-      "tool": "yarn-pnp",
-      "state": "warm",
-      "samplesMs": [
-        310,
-        307,
-        284,
-        310,
-        293
-      ],
-      "stats": {
-        "n": 5,
-        "median": 307,
-        "min": 284,
-        "max": 310,
-        "q1": 293,
-        "q3": 310,
-        "mean": 301,
-        "stdev": 12
-      }
-    },
-    {
-      "module": "lodash",
-      "tool": "npm",
-      "state": "cold",
-      "samplesMs": [
-        3819,
-        4339,
-        4057,
-        3941,
-        3734
-      ],
-      "stats": {
-        "n": 5,
-        "median": 3941,
-        "min": 3734,
-        "max": 4339,
-        "q1": 3819,
-        "q3": 4057,
-        "mean": 3978,
-        "stdev": 236
-      }
-    },
-    {
-      "module": "lodash",
-      "tool": "npm",
-      "state": "warm",
-      "samplesMs": [
-        2421,
-        2936,
-        2669,
-        2719,
-        2450
-      ],
-      "stats": {
-        "n": 5,
-        "median": 2669,
-        "min": 2421,
-        "max": 2936,
-        "q1": 2450,
-        "q3": 2719,
-        "mean": 2639,
-        "stdev": 211
-      }
-    },
-    {
-      "module": "lodash",
       "tool": "pnpm",
       "state": "cold",
       "samplesMs": [
-        1096,
-        1221,
-        1264,
-        1117,
-        1145
+        279,
+        304,
+        351,
+        310,
+        317
       ],
       "stats": {
         "n": 5,
-        "median": 1145,
-        "min": 1096,
-        "max": 1264,
-        "q1": 1117,
-        "q3": 1221,
-        "mean": 1169,
-        "stdev": 71
+        "median": 310,
+        "min": 279,
+        "max": 351,
+        "q1": 304,
+        "q3": 317,
+        "mean": 312,
+        "stdev": 26
       }
     },
     {
-      "module": "lodash",
+      "module": "ms",
       "tool": "pnpm",
       "state": "warm",
       "samplesMs": [
-        274,
-        266,
-        247,
-        307,
-        280
+        90,
+        84,
+        83,
+        91,
+        83
       ],
       "stats": {
         "n": 5,
-        "median": 274,
-        "min": 247,
-        "max": 307,
-        "q1": 266,
-        "q3": 280,
-        "mean": 275,
-        "stdev": 22
+        "median": 84,
+        "min": 83,
+        "max": 91,
+        "q1": 83,
+        "q3": 90,
+        "mean": 86,
+        "stdev": 4
       }
     },
     {
-      "module": "lodash",
+      "module": "ms",
       "tool": "yarn-nm",
       "state": "cold",
       "samplesMs": [
-        957,
-        1044,
-        1008,
-        1144,
-        1129
+        601,
+        610,
+        781,
+        1647,
+        627
       ],
       "stats": {
         "n": 5,
-        "median": 1044,
-        "min": 957,
-        "max": 1144,
-        "q1": 1008,
-        "q3": 1129,
-        "mean": 1056,
-        "stdev": 80
+        "median": 627,
+        "min": 601,
+        "max": 1647,
+        "q1": 610,
+        "q3": 781,
+        "mean": 853,
+        "stdev": 450
       }
     },
     {
-      "module": "lodash",
+      "module": "ms",
       "tool": "yarn-nm",
       "state": "warm",
       "samplesMs": [
-        960,
-        863,
-        697,
-        868,
-        976
+        399,
+        403,
+        400,
+        422,
+        401
       ],
       "stats": {
         "n": 5,
-        "median": 868,
-        "min": 697,
-        "max": 976,
-        "q1": 863,
-        "q3": 960,
-        "mean": 873,
-        "stdev": 111
+        "median": 401,
+        "min": 399,
+        "max": 422,
+        "q1": 400,
+        "q3": 403,
+        "mean": 405,
+        "stdev": 10
       }
     },
     {
-      "module": "lodash",
+      "module": "ms",
       "tool": "yarn-pnp",
       "state": "cold",
       "samplesMs": [
-        562,
-        581,
-        587,
-        576,
+        585,
+        597,
+        604,
+        680,
         615
       ],
       "stats": {
         "n": 5,
-        "median": 581,
-        "min": 562,
-        "max": 615,
-        "q1": 576,
-        "q3": 587,
-        "mean": 584,
-        "stdev": 20
+        "median": 604,
+        "min": 585,
+        "max": 680,
+        "q1": 597,
+        "q3": 615,
+        "mean": 616,
+        "stdev": 37
+      }
+    },
+    {
+      "module": "ms",
+      "tool": "yarn-pnp",
+      "state": "warm",
+      "samplesMs": [
+        386,
+        393,
+        397,
+        383,
+        395
+      ],
+      "stats": {
+        "n": 5,
+        "median": 393,
+        "min": 383,
+        "max": 397,
+        "q1": 386,
+        "q3": 395,
+        "mean": 391,
+        "stdev": 6
+      }
+    },
+    {
+      "module": "lodash",
+      "tool": "npm",
+      "state": "cold",
+      "samplesMs": [
+        4222,
+        4070,
+        4415,
+        4996,
+        4326
+      ],
+      "stats": {
+        "n": 5,
+        "median": 4326,
+        "min": 4070,
+        "max": 4996,
+        "q1": 4222,
+        "q3": 4415,
+        "mean": 4406,
+        "stdev": 354
+      }
+    },
+    {
+      "module": "lodash",
+      "tool": "npm",
+      "state": "warm",
+      "samplesMs": [
+        2756,
+        2735,
+        3164,
+        3447,
+        2853
+      ],
+      "stats": {
+        "n": 5,
+        "median": 2853,
+        "min": 2735,
+        "max": 3447,
+        "q1": 2756,
+        "q3": 3164,
+        "mean": 2991,
+        "stdev": 307
+      }
+    },
+    {
+      "module": "lodash",
+      "tool": "pnpm",
+      "state": "cold",
+      "samplesMs": [
+        1015,
+        973,
+        1385,
+        1056,
+        1024
+      ],
+      "stats": {
+        "n": 5,
+        "median": 1024,
+        "min": 973,
+        "max": 1385,
+        "q1": 1015,
+        "q3": 1056,
+        "mean": 1091,
+        "stdev": 167
+      }
+    },
+    {
+      "module": "lodash",
+      "tool": "pnpm",
+      "state": "warm",
+      "samplesMs": [
+        407,
+        676,
+        652,
+        389,
+        393
+      ],
+      "stats": {
+        "n": 5,
+        "median": 407,
+        "min": 389,
+        "max": 676,
+        "q1": 393,
+        "q3": 652,
+        "mean": 503,
+        "stdev": 147
+      }
+    },
+    {
+      "module": "lodash",
+      "tool": "yarn-nm",
+      "state": "cold",
+      "samplesMs": [
+        1565,
+        1486,
+        1454,
+        1403,
+        1489
+      ],
+      "stats": {
+        "n": 5,
+        "median": 1486,
+        "min": 1403,
+        "max": 1565,
+        "q1": 1454,
+        "q3": 1489,
+        "mean": 1479,
+        "stdev": 59
+      }
+    },
+    {
+      "module": "lodash",
+      "tool": "yarn-nm",
+      "state": "warm",
+      "samplesMs": [
+        1254,
+        1145,
+        1094,
+        1079,
+        1497
+      ],
+      "stats": {
+        "n": 5,
+        "median": 1145,
+        "min": 1079,
+        "max": 1497,
+        "q1": 1094,
+        "q3": 1254,
+        "mean": 1214,
+        "stdev": 173
+      }
+    },
+    {
+      "module": "lodash",
+      "tool": "yarn-pnp",
+      "state": "cold",
+      "samplesMs": [
+        739,
+        792,
+        747,
+        768,
+        763
+      ],
+      "stats": {
+        "n": 5,
+        "median": 763,
+        "min": 739,
+        "max": 792,
+        "q1": 747,
+        "q3": 768,
+        "mean": 762,
+        "stdev": 21
       }
     },
     {
@@ -2114,21 +2114,21 @@
       "tool": "yarn-pnp",
       "state": "warm",
       "samplesMs": [
-        303,
-        326,
-        280,
-        298,
-        292
+        413,
+        410,
+        428,
+        426,
+        413
       ],
       "stats": {
         "n": 5,
-        "median": 298,
-        "min": 280,
-        "max": 326,
-        "q1": 292,
-        "q3": 303,
-        "mean": 300,
-        "stdev": 17
+        "median": 413,
+        "min": 410,
+        "max": 428,
+        "q1": 413,
+        "q3": 426,
+        "mean": 418,
+        "stdev": 8
       }
     },
     {
@@ -2136,21 +2136,21 @@
       "tool": "npm",
       "state": "cold",
       "samplesMs": [
-        8117,
-        8161,
-        7656,
-        8192,
-        7894
+        6551,
+        6566,
+        7217,
+        7434,
+        7195
       ],
       "stats": {
         "n": 5,
-        "median": 8117,
-        "min": 7656,
-        "max": 8192,
-        "q1": 7894,
-        "q3": 8161,
-        "mean": 8004,
-        "stdev": 227
+        "median": 7195,
+        "min": 6551,
+        "max": 7434,
+        "q1": 6566,
+        "q3": 7217,
+        "mean": 6993,
+        "stdev": 407
       }
     },
     {
@@ -2158,21 +2158,21 @@
       "tool": "npm",
       "state": "warm",
       "samplesMs": [
-        4370,
-        4619,
-        4376,
-        4369,
-        4242
+        4418,
+        4442,
+        4578,
+        4571,
+        4305
       ],
       "stats": {
         "n": 5,
-        "median": 4370,
-        "min": 4242,
-        "max": 4619,
-        "q1": 4369,
-        "q3": 4376,
-        "mean": 4395,
-        "stdev": 137
+        "median": 4442,
+        "min": 4305,
+        "max": 4578,
+        "q1": 4418,
+        "q3": 4571,
+        "mean": 4463,
+        "stdev": 114
       }
     },
     {
@@ -2180,21 +2180,21 @@
       "tool": "pnpm",
       "state": "cold",
       "samplesMs": [
-        895,
-        1093,
-        1031,
-        1173,
-        890
+        966,
+        1154,
+        1170,
+        1361,
+        1288
       ],
       "stats": {
         "n": 5,
-        "median": 1031,
-        "min": 890,
-        "max": 1173,
-        "q1": 895,
-        "q3": 1093,
-        "mean": 1016,
-        "stdev": 124
+        "median": 1170,
+        "min": 966,
+        "max": 1361,
+        "q1": 1154,
+        "q3": 1288,
+        "mean": 1188,
+        "stdev": 151
       }
     },
     {
@@ -2202,175 +2202,175 @@
       "tool": "pnpm",
       "state": "warm",
       "samplesMs": [
-        538,
-        811,
-        893,
-        609,
-        549
-      ],
-      "stats": {
-        "n": 5,
-        "median": 609,
-        "min": 538,
-        "max": 893,
-        "q1": 549,
-        "q3": 811,
-        "mean": 680,
-        "stdev": 162
-      }
-    },
-    {
-      "module": "express",
-      "tool": "yarn-nm",
-      "state": "cold",
-      "samplesMs": [
-        1730,
-        1503,
-        1635,
-        1575,
-        1673
-      ],
-      "stats": {
-        "n": 5,
-        "median": 1635,
-        "min": 1503,
-        "max": 1730,
-        "q1": 1575,
-        "q3": 1673,
-        "mean": 1623,
-        "stdev": 88
-      }
-    },
-    {
-      "module": "express",
-      "tool": "yarn-nm",
-      "state": "warm",
-      "samplesMs": [
-        825,
-        849,
-        776,
-        824,
-        839
-      ],
-      "stats": {
-        "n": 5,
-        "median": 825,
-        "min": 776,
-        "max": 849,
-        "q1": 824,
-        "q3": 839,
-        "mean": 823,
-        "stdev": 28
-      }
-    },
-    {
-      "module": "express",
-      "tool": "yarn-pnp",
-      "state": "cold",
-      "samplesMs": [
-        1072,
-        1273,
-        1134,
-        1312,
-        1142
-      ],
-      "stats": {
-        "n": 5,
-        "median": 1142,
-        "min": 1072,
-        "max": 1312,
-        "q1": 1134,
-        "q3": 1273,
-        "mean": 1187,
-        "stdev": 101
-      }
-    },
-    {
-      "module": "express",
-      "tool": "yarn-pnp",
-      "state": "warm",
-      "samplesMs": [
-        605,
-        606,
-        618,
-        602,
-        587
-      ],
-      "stats": {
-        "n": 5,
-        "median": 605,
-        "min": 587,
-        "max": 618,
-        "q1": 602,
-        "q3": 606,
-        "mean": 604,
-        "stdev": 11
-      }
-    },
-    {
-      "module": "typescript",
-      "tool": "npm",
-      "state": "cold",
-      "samplesMs": [
-        6568,
-        6642,
-        6363,
-        6693,
-        6900
-      ],
-      "stats": {
-        "n": 5,
-        "median": 6642,
-        "min": 6363,
-        "max": 6900,
-        "q1": 6568,
-        "q3": 6693,
-        "mean": 6633,
-        "stdev": 195
-      }
-    },
-    {
-      "module": "typescript",
-      "tool": "npm",
-      "state": "warm",
-      "samplesMs": [
-        5184,
-        4239,
-        4229,
-        4224,
-        4744
-      ],
-      "stats": {
-        "n": 5,
-        "median": 4239,
-        "min": 4224,
-        "max": 5184,
-        "q1": 4229,
-        "q3": 4744,
-        "mean": 4524,
-        "stdev": 431
-      }
-    },
-    {
-      "module": "typescript",
-      "tool": "pnpm",
-      "state": "cold",
-      "samplesMs": [
+        658,
+        665,
+        741,
         821,
-        811,
-        1147,
-        1109,
-        814
+        750
       ],
       "stats": {
         "n": 5,
-        "median": 821,
-        "min": 811,
-        "max": 1147,
-        "q1": 814,
-        "q3": 1109,
-        "mean": 940,
-        "stdev": 172
+        "median": 741,
+        "min": 658,
+        "max": 821,
+        "q1": 665,
+        "q3": 750,
+        "mean": 727,
+        "stdev": 67
+      }
+    },
+    {
+      "module": "express",
+      "tool": "yarn-nm",
+      "state": "cold",
+      "samplesMs": [
+        1895,
+        1768,
+        1706,
+        1834,
+        2098
+      ],
+      "stats": {
+        "n": 5,
+        "median": 1834,
+        "min": 1706,
+        "max": 2098,
+        "q1": 1768,
+        "q3": 1895,
+        "mean": 1860,
+        "stdev": 151
+      }
+    },
+    {
+      "module": "express",
+      "tool": "yarn-nm",
+      "state": "warm",
+      "samplesMs": [
+        1013,
+        1161,
+        1019,
+        1089,
+        1072
+      ],
+      "stats": {
+        "n": 5,
+        "median": 1072,
+        "min": 1013,
+        "max": 1161,
+        "q1": 1019,
+        "q3": 1089,
+        "mean": 1071,
+        "stdev": 60
+      }
+    },
+    {
+      "module": "express",
+      "tool": "yarn-pnp",
+      "state": "cold",
+      "samplesMs": [
+        1412,
+        1378,
+        1392,
+        1409,
+        1397
+      ],
+      "stats": {
+        "n": 5,
+        "median": 1397,
+        "min": 1378,
+        "max": 1412,
+        "q1": 1392,
+        "q3": 1409,
+        "mean": 1398,
+        "stdev": 14
+      }
+    },
+    {
+      "module": "express",
+      "tool": "yarn-pnp",
+      "state": "warm",
+      "samplesMs": [
+        820,
+        752,
+        815,
+        770,
+        794
+      ],
+      "stats": {
+        "n": 5,
+        "median": 794,
+        "min": 752,
+        "max": 820,
+        "q1": 770,
+        "q3": 815,
+        "mean": 790,
+        "stdev": 29
+      }
+    },
+    {
+      "module": "typescript",
+      "tool": "npm",
+      "state": "cold",
+      "samplesMs": [
+        5668,
+        6331,
+        6399,
+        6849,
+        6245
+      ],
+      "stats": {
+        "n": 5,
+        "median": 6331,
+        "min": 5668,
+        "max": 6849,
+        "q1": 6245,
+        "q3": 6399,
+        "mean": 6298,
+        "stdev": 423
+      }
+    },
+    {
+      "module": "typescript",
+      "tool": "npm",
+      "state": "warm",
+      "samplesMs": [
+        3839,
+        3877,
+        4177,
+        4712,
+        4056
+      ],
+      "stats": {
+        "n": 5,
+        "median": 4056,
+        "min": 3839,
+        "max": 4712,
+        "q1": 3877,
+        "q3": 4177,
+        "mean": 4132,
+        "stdev": 352
+      }
+    },
+    {
+      "module": "typescript",
+      "tool": "pnpm",
+      "state": "cold",
+      "samplesMs": [
+        954,
+        1007,
+        1171,
+        1007,
+        984
+      ],
+      "stats": {
+        "n": 5,
+        "median": 1007,
+        "min": 954,
+        "max": 1171,
+        "q1": 984,
+        "q3": 1007,
+        "mean": 1025,
+        "stdev": 85
       }
     },
     {
@@ -2378,21 +2378,21 @@
       "tool": "pnpm",
       "state": "warm",
       "samplesMs": [
-        184,
-        327,
-        216,
-        318,
-        181
+        440,
+        212,
+        241,
+        250,
+        237
       ],
       "stats": {
         "n": 5,
-        "median": 216,
-        "min": 181,
-        "max": 327,
-        "q1": 184,
-        "q3": 318,
-        "mean": 245,
-        "stdev": 72
+        "median": 241,
+        "min": 212,
+        "max": 440,
+        "q1": 237,
+        "q3": 250,
+        "mean": 276,
+        "stdev": 93
       }
     },
     {
@@ -2400,21 +2400,21 @@
       "tool": "yarn-nm",
       "state": "cold",
       "samplesMs": [
-        2210,
-        2573,
-        2440,
-        2139,
-        2149
+        2247,
+        2460,
+        2692,
+        2235,
+        2329
       ],
       "stats": {
         "n": 5,
-        "median": 2210,
-        "min": 2139,
-        "max": 2573,
-        "q1": 2149,
-        "q3": 2440,
-        "mean": 2302,
-        "stdev": 194
+        "median": 2329,
+        "min": 2235,
+        "max": 2692,
+        "q1": 2247,
+        "q3": 2460,
+        "mean": 2393,
+        "stdev": 190
       }
     },
     {
@@ -2422,21 +2422,21 @@
       "tool": "yarn-nm",
       "state": "warm",
       "samplesMs": [
-        792,
-        869,
-        1163,
-        902,
-        848
+        961,
+        970,
+        979,
+        1016,
+        982
       ],
       "stats": {
         "n": 5,
-        "median": 869,
-        "min": 792,
-        "max": 1163,
-        "q1": 848,
-        "q3": 902,
-        "mean": 915,
-        "stdev": 144
+        "median": 979,
+        "min": 961,
+        "max": 1016,
+        "q1": 970,
+        "q3": 982,
+        "mean": 982,
+        "stdev": 21
       }
     },
     {
@@ -2444,21 +2444,21 @@
       "tool": "yarn-pnp",
       "state": "cold",
       "samplesMs": [
-        2532,
-        2029,
-        2017,
-        2427,
-        2083
+        2220,
+        2206,
+        2251,
+        2352,
+        2604
       ],
       "stats": {
         "n": 5,
-        "median": 2083,
-        "min": 2017,
-        "max": 2532,
-        "q1": 2029,
-        "q3": 2427,
-        "mean": 2218,
-        "stdev": 243
+        "median": 2251,
+        "min": 2206,
+        "max": 2604,
+        "q1": 2220,
+        "q3": 2352,
+        "mean": 2327,
+        "stdev": 165
       }
     },
     {
@@ -2466,21 +2466,21 @@
       "tool": "yarn-pnp",
       "state": "warm",
       "samplesMs": [
-        923,
-        817,
-        784,
-        847,
-        831
+        994,
+        977,
+        998,
+        1034,
+        1016
       ],
       "stats": {
         "n": 5,
-        "median": 831,
-        "min": 784,
-        "max": 923,
-        "q1": 817,
-        "q3": 847,
-        "mean": 840,
-        "stdev": 52
+        "median": 998,
+        "min": 977,
+        "max": 1034,
+        "q1": 994,
+        "q3": 1016,
+        "mean": 1004,
+        "stdev": 22
       }
     }
   ],
@@ -2490,8 +2490,8 @@
       "tool": "npm",
       "projectBytes": 10035703,
       "projectFiles": 1863,
-      "cacheBytes": 13855044,
-      "totalBytes": 23890747,
+      "cacheBytes": 13856316,
+      "totalBytes": 23892019,
       "lockfileBytes": 43959
     },
     {
@@ -2506,19 +2506,19 @@
     {
       "set": "express-api",
       "tool": "yarn-nm",
-      "projectBytes": 10084732,
+      "projectBytes": 10084303,
       "projectFiles": 1908,
       "cacheBytes": 12673866,
-      "totalBytes": 22758598,
+      "totalBytes": 22758169,
       "lockfileBytes": 29396
     },
     {
       "set": "express-api",
       "tool": "yarn-pnp",
-      "projectBytes": 639462,
+      "projectBytes": 639458,
       "projectFiles": 5,
       "cacheBytes": 12673866,
-      "totalBytes": 13313328,
+      "totalBytes": 13313324,
       "lockfileBytes": 29396
     },
     {
@@ -2526,8 +2526,8 @@
       "tool": "npm",
       "projectBytes": 126531108,
       "projectFiles": 8255,
-      "cacheBytes": 219908585,
-      "totalBytes": 346439693,
+      "cacheBytes": 219942166,
+      "totalBytes": 346473274,
       "lockfileBytes": 87536
     },
     {
@@ -2535,63 +2535,63 @@
       "tool": "pnpm",
       "projectBytes": 123099638,
       "projectFiles": 6084,
-      "cacheBytes": 219593819,
-      "totalBytes": 219811733,
+      "cacheBytes": 219605697,
+      "totalBytes": 219823611,
       "lockfileBytes": 43152
     },
     {
       "set": "react-app",
       "tool": "yarn-nm",
-      "projectBytes": 126929330,
+      "projectBytes": 126928658,
       "projectFiles": 8311,
-      "cacheBytes": 169711018,
-      "totalBytes": 296640348,
+      "cacheBytes": 169729970,
+      "totalBytes": 296658628,
       "lockfileBytes": 56398
     },
     {
       "set": "react-app",
       "tool": "yarn-pnp",
-      "projectBytes": 79882232,
+      "projectBytes": 79882127,
       "projectFiles": 648,
-      "cacheBytes": 169711018,
-      "totalBytes": 249593250,
+      "cacheBytes": 169729970,
+      "totalBytes": 249612097,
       "lockfileBytes": 56398
     },
     {
       "set": "web-tooling",
       "tool": "npm",
-      "projectBytes": 539941419,
-      "projectFiles": 33852,
-      "cacheBytes": 419730548,
-      "totalBytes": 959671967,
+      "projectBytes": 540003811,
+      "projectFiles": 33854,
+      "cacheBytes": 419797538,
+      "totalBytes": 959801349,
       "lockfileBytes": 471728
     },
     {
       "set": "web-tooling",
       "tool": "pnpm",
-      "projectBytes": 483664484,
-      "projectFiles": 27235,
-      "cacheBytes": 667765562,
-      "totalBytes": 669394671,
+      "projectBytes": 483713786,
+      "projectFiles": 27237,
+      "cacheBytes": 667926555,
+      "totalBytes": 669555664,
       "lockfileBytes": 224846
     },
     {
       "set": "web-tooling",
       "tool": "yarn-nm",
-      "projectBytes": 535558196,
-      "projectFiles": 35327,
-      "cacheBytes": 556281343,
-      "totalBytes": 1091839539,
-      "lockfileBytes": 259789
+      "projectBytes": 535614929,
+      "projectFiles": 35329,
+      "cacheBytes": 556390894,
+      "totalBytes": 1092005823,
+      "lockfileBytes": 259817
     },
     {
       "set": "web-tooling",
       "tool": "yarn-pnp",
-      "projectBytes": 170812168,
+      "projectBytes": 170809351,
       "projectFiles": 327,
-      "cacheBytes": 556281343,
-      "totalBytes": 727093511,
-      "lockfileBytes": 259789
+      "cacheBytes": 556390894,
+      "totalBytes": 727200245,
+      "lockfileBytes": 259817
     }
   ],
   "retries": []
