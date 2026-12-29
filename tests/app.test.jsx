@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import App from '../app/src/App.jsx';
 import { loadResults } from '../app/src/data/loadResults.js';
+import { summarize } from '../bench/lib/stats.js';
 import { fakeResult } from './results.fixture.js';
 
 afterEach(cleanup);
@@ -74,7 +75,41 @@ describe('App', () => {
     });
 
     it('renders every committed result file', () => {
-        for (const result of loadResults()) {
+        const results = loadResults();
+        expect(results.map((result) => result.meta.platform)).toEqual(['linux', 'win32']);
+        for (const result of results) {
+            const label = result.meta.platform;
+            const tools = result.meta.tools.map((tool) => tool.id);
+            const expectedInstalls = result.sets.length * tools.length * result.scenarios.length;
+            expect(result.installs, `${label} install count`).toHaveLength(expectedInstalls);
+            for (const set of result.sets) {
+                for (const tool of tools) {
+                    for (const scenario of result.scenarios) {
+                        const matches = result.installs.filter(
+                            (entry) => entry.set === set.id && entry.tool === tool && entry.scenario === scenario.id,
+                        );
+                        expect(matches, `${label} install ${set.id}/${tool}/${scenario.id}`).toHaveLength(1);
+                        expect(matches[0].samplesMs).toHaveLength(result.meta.runs);
+                        expect(matches[0].stats).toEqual(summarize(matches[0].samplesMs));
+                    }
+                    const sizes = result.sizes.filter((entry) => entry.set === set.id && entry.tool === tool);
+                    expect(sizes, `${label} size ${set.id}/${tool}`).toHaveLength(1);
+                }
+            }
+            const expectedFetches = result.modules.length * tools.length * 2;
+            expect(result.fetches, `${label} fetch count`).toHaveLength(expectedFetches);
+            for (const module of result.modules) {
+                for (const tool of tools) {
+                    for (const state of ['cold', 'warm']) {
+                        const matches = result.fetches.filter(
+                            (entry) => entry.module === module.name && entry.tool === tool && entry.state === state,
+                        );
+                        expect(matches, `${label} fetch ${module.name}/${tool}/${state}`).toHaveLength(1);
+                        expect(matches[0].samplesMs).toHaveLength(result.meta.runs);
+                        expect(matches[0].stats).toEqual(summarize(matches[0].samplesMs));
+                    }
+                }
+            }
             render(<App results={[result]} />);
             expect(installCharts()).toHaveLength(result.scenarios.length);
             cleanup();
