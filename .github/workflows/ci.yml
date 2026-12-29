@@ -4,6 +4,7 @@ on:
     push:
         branches: [main]
     pull_request:
+    workflow_call:
     workflow_dispatch:
     schedule:
         # Mondays, 12:17 UTC, after the benchmark has had time to commit its results.
