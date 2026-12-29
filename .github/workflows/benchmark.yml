@@ -54,18 +54,25 @@ jobs:
         # Keeps the results of one system when the other fails; the page shows each file with its own date.
         if: ${{ !cancelled() }}
         runs-on: ubuntu-latest
-        timeout-minutes: 10
+        timeout-minutes: 15
         permissions:
             contents: write
         steps:
             - uses: actions/checkout@v7
               with:
                   ref: ${{ github.ref_name }}
+            - uses: actions/setup-node@v7
+              with:
+                  node-version-file: .nvmrc
+                  cache: npm
+            - run: npm ci
             - uses: actions/download-artifact@v8
               with:
                   pattern: results-*
                   path: results
                   merge-multiple: true
+            - name: Check the results before committing
+              run: npm test
             - name: Commit the results
               run: |
                   git config user.name 'github-actions[bot]'

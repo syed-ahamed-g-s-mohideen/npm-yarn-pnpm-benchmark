@@ -58,8 +58,9 @@ npm run bench:smoke
 ignores. A full run is `npm run bench -- --runs 5 --out results/local/full.json` and takes a long time. Other options:
 `--sets`, `--tools`, `--modules` and `--work-dir`.
 
-Published results come from the Benchmark workflow (weekly on Monday, or started by hand), which commits
-`results/ubuntu.json` and `results/windows.json`. CI also runs weekly, a few hours later, to check the new files.
+Published results come from the Benchmark workflow (weekly on Monday, or started by hand), which runs `npm test` on
+the downloaded files before committing `results/ubuntu.json` and `results/windows.json`. The Deploy site workflow runs
+CI before building and publishing to GitHub Pages. CI also runs on pushes, pull requests and weekly.
 
 ```sh
 npm run dev      # the app on http://localhost:4390
