@@ -1,8 +1,10 @@
 /** @import { InstallEntry, Result, Timing, Tool } from '../types.js' */
 
+const PRACTICAL_RATIO = 1.05;
+
 /**
- * Where a value stands against the lowest one. A "tie" means the run ranges overlap, so the data does not
- * show which tool is quicker.
+ * Where a value stands against the lowest one. A "tie" means the difference is under 5% or the middle
+ * halves (interquartile ranges, q1 to q3) overlap, so one outlier cannot hide a clear gap.
  * @typedef {{kind: 'best' | 'tie' | 'slower', ratio: number}} Verdict
  */
 
@@ -26,14 +28,16 @@ export function findInstall(result, set, tool, scenario) {
 }
 
 /**
- * Compares timings by median. Any whose fastest run is no slower than the leader's slowest run counts as
- * level with the leader.
+ * Compares timings by median. Any within 5% of the leader, or whose middle half (q1 to q3) overlaps the
+ * leader's middle half, counts as level with the leader so a single outlier cannot hide a large gap.
  * @param {Timing[]} timings - Measurements of the same thing by different tools.
  * @returns {Verdict[]} One verdict per timing, in the same order.
  */
 export function compareTimings(timings) {
     const leader = timings.reduce((best, entry) => (entry.stats.median < best.stats.median ? entry : best));
-    const level = timings.filter((entry) => entry.stats.min <= leader.stats.max);
+    const level = timings.filter(
+        (entry) => entry.stats.median / leader.stats.median < PRACTICAL_RATIO || entry.stats.q1 <= leader.stats.q3,
+    );
     return timings.map((entry) => {
         const ratio = entry.stats.median / leader.stats.median;
         if (!level.includes(entry)) {

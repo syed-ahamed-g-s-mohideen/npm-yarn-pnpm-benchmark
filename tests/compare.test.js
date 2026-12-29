@@ -1,9 +1,22 @@
 import { describe, expect, it } from 'vitest';
 
+import { loadResults } from '../app/src/data/loadResults.js';
 import { compareTimings, compareValues, countWins, describeLeader } from '../app/src/lib/compare.js';
 import { toCsv } from '../app/src/lib/csv.js';
 import { formatBytes, formatMs, formatVerdict } from '../app/src/lib/format.js';
+import { summarize } from '../bench/lib/stats.js';
 import { fakeResult, timing } from './results.fixture.js';
+
+/** @import { FetchEntry, InstallEntry } from '../app/src/types.js' */
+
+/**
+ * Timing built from raw millisecond samples.
+ * @param {number[]} samplesMs - Sample durations.
+ * @returns {{samplesMs: number[], stats: ReturnType<typeof summarize>}} A measurement.
+ */
+function fromSamples(samplesMs) {
+    return { samplesMs, stats: summarize(samplesMs) };
+}
 
 describe('compareTimings', () => {
     it('names a winner only when its runs are clear of the others', () => {
@@ -14,9 +27,65 @@ describe('compareTimings', () => {
         ]);
     });
 
-    it('calls it level when the run ranges overlap', () => {
-        const verdicts = compareTimings([timing(1024, 180), timing(1034, 450), timing(1700, 20)]);
+    it('calls it level when the middle halves overlap', () => {
+        const verdicts = compareTimings([
+            fromSamples([1000, 1100, 1200, 1300, 1400]),
+            fromSamples([1100, 1200, 1250, 1350, 1500]),
+            fromSamples([1700, 1710, 1720, 1730, 1740]),
+        ]);
         expect(verdicts.map((verdict) => verdict.kind)).toEqual(['tie', 'tie', 'slower']);
+    });
+
+    it('calls a sub-5% gap a tie even when ranges are disjoint', () => {
+        const verdicts = compareTimings([
+            fromSamples([1000, 1000, 1000, 1000, 1000]),
+            fromSamples([1030, 1030, 1030, 1030, 1030]),
+        ]);
+        expect(verdicts.map((verdict) => verdict.kind)).toEqual(['tie', 'tie']);
+    });
+
+    it('does not let one slow outlier hide a 2.16x gap', () => {
+        const pnpm = fromSamples([1308, 2996, 1249, 1376, 1549]);
+        const npm = fromSamples([2934, 2843, 2976, 2991, 3339]);
+        const verdicts = compareTimings([pnpm, npm]);
+        expect(verdicts[0]).toEqual({ kind: 'best', ratio: 1 });
+        expect(verdicts[1].kind).toBe('slower');
+        expect(verdicts[1].ratio).toBeCloseTo(2976 / 1376, 2);
+    });
+
+    it('never marks a large clear gap in published results as a tie', () => {
+        for (const result of loadResults()) {
+            /** @type {Map<string, (InstallEntry | FetchEntry)[]>} */
+            const groups = new Map();
+            for (const entry of result.installs) {
+                const key = `install:${entry.set}:${entry.scenario}`;
+                const list = groups.get(key) ?? [];
+                list.push(entry);
+                groups.set(key, list);
+            }
+            for (const entry of result.fetches) {
+                const key = `fetch:${entry.module}:${entry.state}`;
+                const list = groups.get(key) ?? [];
+                list.push(entry);
+                groups.set(key, list);
+            }
+            for (const [key, entries] of groups) {
+                const leader = entries.reduce((best, entry) => (entry.stats.median < best.stats.median ? entry : best));
+                const sortedLeader = [...leader.samplesMs].sort((a, b) => a - b);
+                const verdicts = compareTimings(entries);
+                entries.forEach((entry, index) => {
+                    if (entry === leader) {
+                        return;
+                    }
+                    const ratio = entry.stats.median / leader.stats.median;
+                    const sortedEntry = [...entry.samplesMs].sort((a, b) => a - b);
+                    const fourOfFiveClear = sortedLeader[3] < sortedEntry[0];
+                    if (ratio > 1.5 && fourOfFiveClear) {
+                        expect(verdicts[index].kind, `${result.meta.platform} ${key} ${entry.tool}`).toBe('slower');
+                    }
+                });
+            }
+        }
     });
 });
 
