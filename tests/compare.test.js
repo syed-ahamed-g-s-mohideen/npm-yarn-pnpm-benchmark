@@ -127,6 +127,79 @@ describe('leader', () => {
     it('says nothing when there is nobody to compare with', () => {
         expect(describeLeader(result, 'small', tools.slice(0, 1))).toBe('');
     });
+
+    it('names all tools when two or three tie for the most wins', () => {
+        const twoTied = fakeResult();
+        twoTied.installs = [
+            { set: 'small', tool: 'npm', scenario: 'cold', ...timing(1000) },
+            { set: 'small', tool: 'pnpm', scenario: 'cold', ...timing(3000) },
+            { set: 'small', tool: 'npm', scenario: 'cold-lock', ...timing(3000) },
+            { set: 'small', tool: 'pnpm', scenario: 'cold-lock', ...timing(1000) },
+        ];
+        expect(describeLeader(twoTied, 'small', tools)).toBe(
+            'npm and pnpm are each clearly fastest in 1 of 2 scenarios.',
+        );
+
+        const twoTiedWithClose = fakeResult();
+        twoTiedWithClose.scenarios.push({
+            id: 'warm',
+            label: 'Third scenario',
+            description: 'three',
+            commands: { npm: 'npm c', pnpm: 'pnpm c' },
+        });
+        twoTiedWithClose.installs = [
+            ...twoTied.installs,
+            { set: 'small', tool: 'npm', scenario: 'warm', ...timing(1000) },
+            { set: 'small', tool: 'pnpm', scenario: 'warm', ...timing(1000) },
+        ];
+        expect(describeLeader(twoTiedWithClose, 'small', tools)).toBe(
+            'npm and pnpm are each clearly fastest in 1 of 3 scenarios; 1 is too close to call.',
+        );
+
+        const threeTools = [
+            { id: 'npm', label: 'npm', version: '0.0.1', linker: 'test' },
+            { id: 'pnpm', label: 'pnpm', version: '0.0.2', linker: 'test' },
+            { id: 'yarn', label: 'Yarn', version: '0.0.3', linker: 'test' },
+        ];
+        const threeTied = fakeResult();
+        threeTied.meta.tools = threeTools;
+        threeTied.scenarios = [
+            { id: 's1', label: 'One', description: 'one', commands: {} },
+            { id: 's2', label: 'Two', description: 'two', commands: {} },
+            { id: 's3', label: 'Three', description: 'three', commands: {} },
+        ];
+        threeTied.installs = [
+            { set: 'small', tool: 'npm', scenario: 's1', ...timing(1000) },
+            { set: 'small', tool: 'pnpm', scenario: 's1', ...timing(3000) },
+            { set: 'small', tool: 'yarn', scenario: 's1', ...timing(3000) },
+            { set: 'small', tool: 'npm', scenario: 's2', ...timing(3000) },
+            { set: 'small', tool: 'pnpm', scenario: 's2', ...timing(1000) },
+            { set: 'small', tool: 'yarn', scenario: 's2', ...timing(3000) },
+            { set: 'small', tool: 'npm', scenario: 's3', ...timing(3000) },
+            { set: 'small', tool: 'pnpm', scenario: 's3', ...timing(3000) },
+            { set: 'small', tool: 'yarn', scenario: 's3', ...timing(1000) },
+        ];
+        expect(describeLeader(threeTied, 'small', threeTools)).toBe(
+            'npm, pnpm, and Yarn are each clearly fastest in 1 of 3 scenarios.',
+        );
+
+        const threeTiedWithClose = structuredClone(threeTied);
+        threeTiedWithClose.scenarios.push(
+            { id: 's4', label: 'Four', description: 'four', commands: {} },
+            { id: 's5', label: 'Five', description: 'five', commands: {} },
+        );
+        threeTiedWithClose.installs.push(
+            { set: 'small', tool: 'npm', scenario: 's4', ...timing(1000) },
+            { set: 'small', tool: 'pnpm', scenario: 's4', ...timing(1000) },
+            { set: 'small', tool: 'yarn', scenario: 's4', ...timing(1000) },
+            { set: 'small', tool: 'npm', scenario: 's5', ...timing(1000) },
+            { set: 'small', tool: 'pnpm', scenario: 's5', ...timing(1000) },
+            { set: 'small', tool: 'yarn', scenario: 's5', ...timing(1000) },
+        );
+        expect(describeLeader(threeTiedWithClose, 'small', threeTools)).toBe(
+            'npm, pnpm, and Yarn are each clearly fastest in 1 of 5 scenarios; 2 are too close to call.',
+        );
+    });
 });
 
 describe('formatting', () => {

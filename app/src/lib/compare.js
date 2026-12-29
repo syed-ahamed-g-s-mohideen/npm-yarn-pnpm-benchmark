@@ -110,11 +110,18 @@ export function describeLeader(result, set, tools) {
     }
     const total = result.scenarios.length;
     const { wins, close } = countWins(result, set, tools);
-    const [leader] = [...tools].sort((a, b) => wins[b.id] - wins[a.id]);
-    if (wins[leader.id] === 0) {
+    const top = Math.max(...tools.map((tool) => wins[tool.id]));
+    if (top === 0) {
         return `No tool is clearly fastest in any of the ${total} scenarios.`;
     }
-    const sentence = `${leader.label} is clearly fastest in ${wins[leader.id]} of ${total} scenarios`;
+    const leaders = tools.filter((tool) => wins[tool.id] === top);
+    const names = new Intl.ListFormat('en', { style: 'long', type: 'conjunction' }).format(
+        leaders.map((tool) => tool.label),
+    );
+    const sentence =
+        leaders.length === 1
+            ? `${names} is clearly fastest in ${top} of ${total} scenarios`
+            : `${names} are each clearly fastest in ${top} of ${total} scenarios`;
     if (close === 0) {
         return `${sentence}.`;
     }
