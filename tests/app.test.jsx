@@ -59,6 +59,15 @@ describe('App', () => {
         expect(screen.getByText(/GitHub Actions Windows runner/)).toBeTruthy();
     });
 
+    it('warns about npm timings only when viewing Windows results', () => {
+        render(<App results={[fakeResult(), fakeResult('win32')]} />);
+        expect(screen.queryByText(/npm is unusually slow/i)).toBeNull();
+        fireEvent.click(screen.getByRole('radio', { name: 'Windows' }));
+        expect(screen.getByText(/npm is unusually slow/i)).toBeTruthy();
+        fireEvent.click(screen.getByRole('radio', { name: 'Ubuntu' }));
+        expect(screen.queryByText(/npm is unusually slow/i)).toBeNull();
+    });
+
     it('says so when nothing has been published', () => {
         render(<App results={[]} />);
         expect(screen.getByText(/No published results yet/)).toBeTruthy();
