@@ -47,6 +47,10 @@ export default defineConfig([
             'jsx-a11y-x/no-noninteractive-tabindex': ['error', { roles: ['region'] }],
         },
     },
+    {
+        files: ['tests/**/*.jsx'],
+        languageOptions: { globals: { ...globals.node, ...globals.browser } },
+    },
     prettier,
     { rules: { curly: ['error', 'all'] } },
 ]);

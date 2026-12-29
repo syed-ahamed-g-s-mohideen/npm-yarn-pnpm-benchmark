@@ -1,13 +1,18 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import App from '../app/src/App.jsx';
 import { loadResults } from '../app/src/data/loadResults.js';
 import { summarize } from '../bench/lib/stats.js';
 import { fakeResult } from './results.fixture.js';
 
-afterEach(cleanup);
+afterEach(() => {
+    cleanup();
+    delete document.documentElement.dataset.theme;
+    window.localStorage?.clear();
+    vi.restoreAllMocks();
+});
 
 /**
  * The lists of bars in the install time section.
@@ -24,12 +29,23 @@ describe('App', () => {
         expect(screen.getByText(/pnpm is clearly fastest in 2 of 2 scenarios/)).toBeTruthy();
     });
 
-    it('narrows the views to the chosen scenario', () => {
+    it('narrows the views to the chosen scenario and project', () => {
         render(<App results={[fakeResult()]} />);
+        const summary = screen.getByRole('region', { name: 'Summary' });
+        expect(within(summary).getByText('5.00 s')).toBeTruthy();
+        expect(within(summary).getByText('2.00 s')).toBeTruthy();
+        expect(within(summary).getByText('2.5x slower')).toBeTruthy();
+
         fireEvent.change(screen.getByRole('combobox', { name: 'Scenario' }), { target: { value: 'cold' } });
         expect(installCharts()).toEqual(['Install time: First scenario']);
-        const summary = screen.getByRole('region', { name: 'Summary' });
-        expect(within(summary).getByText('3.0x slower')).toBeTruthy();
+        expect(within(summary).getByText('4.00 s')).toBeTruthy();
+        expect(within(summary).getByText('1.00 s')).toBeTruthy();
+        expect(within(summary).getByText('4.0x slower')).toBeTruthy();
+
+        fireEvent.click(screen.getByRole('radio', { name: 'Large set' }));
+        expect(within(summary).getByText('8.00 s')).toBeTruthy();
+        expect(within(summary).getByText('2.50 s')).toBeTruthy();
+        expect(within(summary).getByText('3.2x slower')).toBeTruthy();
     });
 
     it('hides a tool that is switched off and will not switch off the last one', () => {
@@ -54,10 +70,88 @@ describe('App', () => {
         }
     });
 
-    it('switches between runners', () => {
+    it('switches between runners and updates displayed numbers', () => {
         render(<App results={[fakeResult(), fakeResult('win32')]} />);
+        const summary = screen.getByRole('region', { name: 'Summary' });
+        expect(within(summary).getByText('5.00 s')).toBeTruthy();
+
         fireEvent.click(screen.getByRole('radio', { name: 'Windows' }));
         expect(screen.getByText(/GitHub Actions Windows runner/)).toBeTruthy();
+        expect(within(summary).getByText('50.0 s')).toBeTruthy();
+        expect(within(summary).getByText('20.0 s')).toBeTruthy();
+        const chart = screen.getByRole('list', { name: 'Install time: First scenario' });
+        expect(within(chart).getByText('40.0 s')).toBeTruthy();
+        expect(within(chart).getByText('10.0 s')).toBeTruthy();
+    });
+
+    it('switches fetch cache state', () => {
+        render(<App results={[fakeResult()]} />);
+        const fetchList = screen.getByRole('list', { name: 'Fetch: left' });
+        expect(within(fetchList).getByText('1.20 s')).toBeTruthy();
+        expect(within(fetchList).getByText('400 ms')).toBeTruthy();
+
+        fireEvent.click(screen.getByRole('radio', { name: 'Filled cache' }));
+        expect(within(fetchList).getByText('600 ms')).toBeTruthy();
+        expect(within(fetchList).getByText('150 ms')).toBeTruthy();
+    });
+
+    it('sorts the numbers table, toggles every project, and exports CSV', async () => {
+        let exportedBlob = /** @type {Blob | undefined} */ (undefined);
+        const createObjectURL = vi.fn((blob) => {
+            exportedBlob = blob;
+            return 'blob:test';
+        });
+        const revokeObjectURL = vi.fn();
+        Object.defineProperty(URL, 'createObjectURL', { value: createObjectURL, configurable: true });
+        Object.defineProperty(URL, 'revokeObjectURL', { value: revokeObjectURL, configurable: true });
+        const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+
+        render(<App results={[fakeResult()]} />);
+        fireEvent.click(screen.getByText('All numbers'));
+        const region = screen.getByRole('region', { name: 'All install numbers' });
+        const dataRows = () => within(region).getAllByRole('row').slice(1);
+        expect(dataRows()).toHaveLength(4);
+
+        const medianHeader = within(region).getByRole('button', { name: 'Median' });
+        fireEvent.click(medianHeader);
+        expect(dataRows().map((row) => within(row).getAllByRole('cell')[3].textContent)).toEqual([
+            '1.00 s',
+            '2.00 s',
+            '4.00 s',
+            '5.00 s',
+        ]);
+
+        fireEvent.click(medianHeader);
+        expect(dataRows().map((row) => within(row).getAllByRole('cell')[3].textContent)).toEqual([
+            '5.00 s',
+            '4.00 s',
+            '2.00 s',
+            '1.00 s',
+        ]);
+
+        fireEvent.click(screen.getByRole('checkbox', { name: 'Every project' }));
+        expect(dataRows()).toHaveLength(8);
+        expect(within(region).getAllByText('Large set').length).toBeGreaterThan(0);
+
+        fireEvent.click(screen.getByRole('button', { name: 'Download CSV' }));
+        expect(createObjectURL).toHaveBeenCalledTimes(1);
+        expect(clickSpy).toHaveBeenCalledTimes(1);
+        expect(revokeObjectURL).toHaveBeenCalledWith('blob:test');
+        const csv = await exportedBlob?.text();
+        expect(csv).toContain('"Project","Scenario","Tool","Median","Fastest","Slowest","Std dev","Each run"');
+        expect(csv).toContain('"Large set","Second scenario","npm","9000"');
+        expect(csv).toContain('"Small set","First scenario","pnpm","1000"');
+    });
+
+    it('toggles between light and dark theme', () => {
+        render(<App results={[fakeResult()]} />);
+        fireEvent.click(screen.getByRole('button', { name: 'Use dark theme' }));
+        expect(document.documentElement.dataset.theme).toBe('dark');
+        expect(window.localStorage.getItem('theme')).toBe('dark');
+
+        fireEvent.click(screen.getByRole('button', { name: 'Use light theme' }));
+        expect(document.documentElement.dataset.theme).toBe('light');
+        expect(window.localStorage.getItem('theme')).toBe('light');
     });
 
     it('warns about npm timings only when viewing Windows results', () => {
