@@ -39,6 +39,7 @@ function Comparison({ results }) {
         }),
     );
     const result = results.find((entry) => entry.meta.platform === filters.platform) ?? results[0];
+    const repository = result.meta.runUrl?.split('/actions/')[0];
     const set = result.sets.some((entry) => entry.id === filters.set) ? filters.set : result.sets[0].id;
     const tools = result.meta.tools.filter((tool) => filters.tools.includes(tool.id));
     const scenarios = result.scenarios.filter((entry) => filters.scenario === 'all' || entry.id === filters.scenario);
@@ -64,6 +65,18 @@ function Comparison({ results }) {
             <Disk result={result} set={set} tools={tools} />
             <Section title="What these numbers cannot tell you">
                 <ul className={styles.limits}>
+                    {result.meta.platform === 'win32' && (
+                        <li>
+                            On this Windows runner, npm is unusually slow for full installs, including with a filled
+                            cache. The cause has not been investigated;{' '}
+                            {repository ? (
+                                <a href={`${repository}#what-the-numbers-can-and-cannot-show`}>see the README</a>
+                            ) : (
+                                'see the README'
+                            )}
+                            .
+                        </li>
+                    )}
                     <li>They come from shared cloud runners, so compare tools within one run, not across dates.</li>
                     <li>The public registry and network are part of every cold figure.</li>
                     <li>Install scripts are skipped, so native builds in postinstall are not counted.</li>
