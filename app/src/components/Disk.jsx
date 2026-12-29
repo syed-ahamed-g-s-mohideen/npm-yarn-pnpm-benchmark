@@ -51,7 +51,10 @@ export default function Disk({ result, set, tools }) {
                                     label: tool.label,
                                     value: sizes[index][key],
                                     text: formatBytes(sizes[index][key]),
-                                    note: formatVerdict(verdicts[index], { best: 'smallest', worse: 'larger' }),
+                                    note:
+                                        verdicts[index].kind === 'only'
+                                            ? undefined
+                                            : formatVerdict(verdicts[index], { best: 'smallest', worse: 'larger' }),
                                     isBest: verdicts[index].kind === 'best',
                                 }))}
                             />

@@ -53,6 +53,10 @@ describe('compareTimings', () => {
         expect(twoRuns.map((verdict) => verdict.kind)).toEqual(['tie', 'tie']);
     });
 
+    it('returns only when there is a single tool', () => {
+        expect(compareTimings([fromSamples([100, 110, 120])])).toEqual([{ kind: 'only', ratio: 1 }]);
+    });
+
     it('does not let one slow outlier hide a 2.16x gap', () => {
         const pnpm = fromSamples([1308, 2996, 1249, 1376, 1549]);
         const npm = fromSamples([2934, 2843, 2976, 2991, 3339]);
@@ -102,6 +106,7 @@ describe('compareValues', () => {
     it('marks the smallest, or a tie for smallest', () => {
         expect(compareValues([2, 1]).map((verdict) => verdict.kind)).toEqual(['slower', 'best']);
         expect(compareValues([1, 1]).map((verdict) => verdict.kind)).toEqual(['tie', 'tie']);
+        expect(compareValues([1])).toEqual([{ kind: 'only', ratio: 1 }]);
     });
 });
 
@@ -131,6 +136,7 @@ describe('formatting', () => {
         expect(formatVerdict({ kind: 'slower', ratio: 1.12 })).toBe('12% slower');
         expect(formatVerdict({ kind: 'slower', ratio: 14.6 })).toBe('15x slower');
         expect(formatVerdict({ kind: 'tie', ratio: 1.01 })).toBe('about the same');
+        expect(formatVerdict({ kind: 'only', ratio: 1 })).toBe('');
         expect(formatVerdict({ kind: 'best', ratio: 1 }, { best: 'smallest', worse: 'larger' })).toBe('smallest');
     });
 

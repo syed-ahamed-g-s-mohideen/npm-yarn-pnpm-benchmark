@@ -47,9 +47,11 @@ export default function Matrix({ result, set, scenario, tools }) {
                                         verdict.kind === 'slower' ? Math.log(verdict.ratio) / Math.log(widest) : 0;
                                     return (
                                         <td key={tool.id} style={{ '--heat': heat }}>
-                                            <span className={verdict.kind === 'best' ? styles.best : undefined}>
-                                                {formatVerdict(verdict)}
-                                            </span>
+                                            {verdict.kind !== 'only' && (
+                                                <span className={verdict.kind === 'best' ? styles.best : undefined}>
+                                                    {formatVerdict(verdict)}
+                                                </span>
+                                            )}
                                             <small>{formatMs(row.timings[index].stats.median)}</small>
                                         </td>
                                     );

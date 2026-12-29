@@ -39,6 +39,13 @@ describe('App', () => {
         expect(screen.getByRole('button', { name: 'pnpm' }).hasAttribute('disabled')).toBe(true);
     });
 
+    it('shows no fastest or smallest label when only one tool is shown', () => {
+        render(<App results={[fakeResult()]} />);
+        fireEvent.click(screen.getByRole('button', { name: 'pnpm' }));
+        expect(screen.queryAllByText(/^(fastest|smallest)$/)).toEqual([]);
+        expect(within(screen.getByRole('region', { name: 'Summary' })).queryByText(/fastest/i)).toBeNull();
+    });
+
     it('names each tool in every chart', () => {
         render(<App results={[fakeResult()]} />);
         for (const list of screen.getAllByRole('list', { name: /^(Install time|By project|Fetch|Disk use):/ })) {

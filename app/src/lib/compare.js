@@ -4,10 +4,10 @@ const PRACTICAL_RATIO = 1.05;
 const MIN_RUNS = 3;
 
 /**
- * Where a value stands against the lowest one. A "tie" means fewer than three runs were taken, the difference
- * is under 5%, or the middle halves (interquartile ranges, q1 to q3) overlap, so one outlier cannot hide a
- * clear gap.
- * @typedef {{kind: 'best' | 'tie' | 'slower', ratio: number}} Verdict
+ * Where a value stands against the lowest one. "only" means there is nothing to compare with. A "tie" means
+ * fewer than three runs were taken, the difference is under 5%, or the middle halves (interquartile ranges,
+ * q1 to q3) overlap, so one outlier cannot hide a clear gap.
+ * @typedef {{kind: 'best' | 'tie' | 'slower' | 'only', ratio: number}} Verdict
  */
 
 /**
@@ -37,6 +37,9 @@ export function findInstall(result, set, tool, scenario) {
  * @returns {Verdict[]} One verdict per timing, in the same order.
  */
 export function compareTimings(timings) {
+    if (timings.length === 1) {
+        return [{ kind: 'only', ratio: 1 }];
+    }
     const leader = timings.reduce((best, entry) => (entry.stats.median < best.stats.median ? entry : best));
     if (timings.some((entry) => entry.stats.n < MIN_RUNS)) {
         return timings.map((entry) => ({ kind: 'tie', ratio: entry.stats.median / leader.stats.median }));
@@ -59,6 +62,9 @@ export function compareTimings(timings) {
  * @returns {Verdict[]} Smallest marked "best", or "tie" when shared.
  */
 export function compareValues(values) {
+    if (values.length === 1) {
+        return [{ kind: 'only', ratio: 1 }];
+    }
     const least = Math.min(...values);
     const shared = values.filter((value) => value === least).length > 1;
     return values.map((value) => {
