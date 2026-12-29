@@ -2,12 +2,19 @@
     padding-block: var(--space-4) var(--space-6);
 }
 
+.top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    align-items: center;
+    justify-content: space-between;
+}
+
 .links {
     display: flex;
+    flex-shrink: 0;
     gap: var(--space-4);
     align-items: center;
-    justify-content: flex-end;
-    margin-bottom: var(--space-6);
     font-size: var(--text-sm);
 }
 
