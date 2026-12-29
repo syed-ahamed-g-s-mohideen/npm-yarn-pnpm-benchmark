@@ -27,7 +27,9 @@ export default function Summary({ result, set, scenario, tools }) {
                     <li key={tool.id} style={{ '--series': `var(--tool-${tool.id})` }}>
                         <span className={styles.name}>{tool.label}</span>
                         <strong className={styles.value}>{formatMs(timings[index].stats.median)}</strong>
-                        <span className={styles.note}>{formatVerdict(verdicts[index])}</span>
+                        {verdicts[index].kind !== 'only' && (
+                            <span className={styles.note}>{formatVerdict(verdicts[index])}</span>
+                        )}
                     </li>
                 ))}
             </ul>

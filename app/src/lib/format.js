@@ -40,6 +40,9 @@ export function formatBytes(bytes) {
  * @returns {string} For example "fastest", "about the same", "12% slower" or "3.4x slower".
  */
 export function formatVerdict(verdict, words = { best: 'fastest', worse: 'slower' }) {
+    if (verdict.kind === 'only') {
+        return '';
+    }
     if (verdict.kind === 'best') {
         return words.best;
     }

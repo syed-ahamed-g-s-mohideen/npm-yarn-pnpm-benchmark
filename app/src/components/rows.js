@@ -19,7 +19,7 @@ export function timingRows(tools, timings) {
         label: tool.label,
         value: timings[index].stats.median,
         text: formatMs(timings[index].stats.median),
-        note: formatVerdict(verdicts[index]),
+        note: verdicts[index].kind === 'only' ? undefined : formatVerdict(verdicts[index]),
         isBest: verdicts[index].kind === 'best',
         samples: timings[index].samplesMs,
     }));
