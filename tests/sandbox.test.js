@@ -18,15 +18,32 @@ const host = {
     SECRET_TOKEN: 'do-not-pass',
 };
 
+const SHARED_PATH_VARS = [
+    'HOME',
+    'USERPROFILE',
+    'APPDATA',
+    'LOCALAPPDATA',
+    'XDG_CACHE_HOME',
+    'XDG_CONFIG_HOME',
+    'XDG_DATA_HOME',
+    'XDG_STATE_HOME',
+    'TEMP',
+    'TMP',
+    'TMPDIR',
+];
+const TOOL_PATH_VARS = /** @type {Record<string, string[]>} */ ({
+    npm: ['npm_config_cache', 'npm_config_globalconfig', 'npm_config_userconfig'],
+    pnpm: ['PNPM_CONFIG_STORE_DIR', 'PNPM_CONFIG_CACHE_DIR', 'PNPM_CONFIG_STATE_DIR'],
+    yarn: ['YARN_GLOBAL_FOLDER'],
+});
+
 describe('buildEnv', () => {
     it.each(TOOLS)('keeps every $id cache and home inside the run directory', (tool) => {
         const env = buildEnv(sandbox, tool, false, host);
-        const paths = Object.entries(env).filter(([name]) =>
-            /HOME|CACHE|STORE|STATE|FOLDER|userconfig|DATA/.test(name),
-        );
-        expect(paths.length).toBeGreaterThan(5);
-        for (const [, value] of paths) {
-            expect(value.startsWith(at(''))).toBe(true);
+        const expected = [...SHARED_PATH_VARS, ...TOOL_PATH_VARS[tool.family]];
+        for (const name of expected) {
+            expect(env[name], name).toBeDefined();
+            expect(env[name].startsWith(at('') + path.sep) || env[name] === at(''), `${name}=${env[name]}`).toBe(true);
         }
     });
 
