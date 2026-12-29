@@ -71,5 +71,7 @@ JSDoc annotations, the tests and the build. TypeScript stays on 6.0 until the li
 
 ## In the app
 
-A tool is called fastest only when its slowest run beats the others' fastest. Where the run ranges overlap it says
-"about the same". Every run is drawn as a dot and listed in the full table, which can be downloaded as CSV.
+A tool is called fastest only when the gap is at least 5% and the middle halves (interquartile ranges, Q1 to Q3) do
+not overlap, so a single slow outlier cannot hide a clear gap. Where the difference is under 5% or the middle halves
+overlap it says "about the same". Every run, including outliers, is drawn as a dot and listed in the full table, which
+can be downloaded as CSV.
