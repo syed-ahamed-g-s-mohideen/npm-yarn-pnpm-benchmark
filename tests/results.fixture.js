@@ -7,9 +7,18 @@
  * @returns {Timing} A made-up measurement.
  */
 export function timing(value, spread = 100) {
+    const half = spread / 2;
     return {
-        samplesMs: [value, value + spread],
-        stats: { n: 2, median: value, min: value, max: value + spread, q1: value, q3: value + spread, stdev: 50 },
+        samplesMs: [value - half, value, value + half],
+        stats: {
+            n: 3,
+            median: value,
+            min: value - half,
+            max: value + half,
+            q1: value - half / 2,
+            q3: value + half / 2,
+            stdev: half,
+        },
     };
 }
 
@@ -39,7 +48,7 @@ export function fakeResult(platform = 'linux') {
             memoryGb: 1,
             node: '0.0.0',
             registry: 'https://example.invalid/',
-            runs: 2,
+            runs: 3,
             tools: tools.map(({ id, label, version, linker }) => ({ id, label, version, linker })),
         },
         scenarios,

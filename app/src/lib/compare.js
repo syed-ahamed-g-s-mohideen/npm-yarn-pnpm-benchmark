@@ -1,10 +1,12 @@
 /** @import { InstallEntry, Result, Timing, Tool } from '../types.js' */
 
 const PRACTICAL_RATIO = 1.05;
+const MIN_RUNS = 3;
 
 /**
- * Where a value stands against the lowest one. A "tie" means the difference is under 5% or the middle
- * halves (interquartile ranges, q1 to q3) overlap, so one outlier cannot hide a clear gap.
+ * Where a value stands against the lowest one. A "tie" means fewer than three runs were taken, the difference
+ * is under 5%, or the middle halves (interquartile ranges, q1 to q3) overlap, so one outlier cannot hide a
+ * clear gap.
  * @typedef {{kind: 'best' | 'tie' | 'slower', ratio: number}} Verdict
  */
 
@@ -28,13 +30,17 @@ export function findInstall(result, set, tool, scenario) {
 }
 
 /**
- * Compares timings by median. Any within 5% of the leader, or whose middle half (q1 to q3) overlaps the
- * leader's middle half, counts as level with the leader so a single outlier cannot hide a large gap.
+ * Compares timings by median. Requires at least three runs per measurement; any within 5% of the leader, or
+ * whose middle half (q1 to q3) overlaps the leader's middle half, counts as level with the leader so a single
+ * outlier cannot hide a large gap.
  * @param {Timing[]} timings - Measurements of the same thing by different tools.
  * @returns {Verdict[]} One verdict per timing, in the same order.
  */
 export function compareTimings(timings) {
     const leader = timings.reduce((best, entry) => (entry.stats.median < best.stats.median ? entry : best));
+    if (timings.some((entry) => entry.stats.n < MIN_RUNS)) {
+        return timings.map((entry) => ({ kind: 'tie', ratio: entry.stats.median / leader.stats.median }));
+    }
     const level = timings.filter(
         (entry) => entry.stats.median / leader.stats.median < PRACTICAL_RATIO || entry.stats.q1 <= leader.stats.q3,
     );

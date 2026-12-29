@@ -59,8 +59,9 @@ ignores. A full run is `npm run bench -- --runs 5 --out results/local/full.json`
 `--sets`, `--tools`, `--modules` and `--work-dir`.
 
 Published results come from the Benchmark workflow (weekly on Monday, or started by hand), which runs `npm test` on
-the downloaded files before committing `results/ubuntu.json` and `results/windows.json`. The Deploy site workflow runs
-CI before building and publishing to GitHub Pages. CI also runs on pushes, pull requests and weekly.
+the downloaded files before committing `results/ubuntu.json` and `results/windows.json` when run on `main` with at
+least 5 runs. Other runs stay as workflow artifacts. The Deploy site workflow runs CI before building and publishing
+to GitHub Pages. CI also runs on pushes, pull requests and weekly.
 
 ```sh
 npm run dev      # the app on http://localhost:4390
@@ -72,7 +73,7 @@ JSDoc annotations, the tests and the build. TypeScript stays on 6.0 until the li
 
 ## In the app
 
-A tool is called fastest only when the gap is at least 5% and the middle halves (interquartile ranges, Q1 to Q3) do
-not overlap, so a single slow outlier cannot hide a clear gap. Where the difference is under 5% or the middle halves
-overlap it says "about the same". Every run, including outliers, is drawn as a dot and listed in the full table, which
-can be downloaded as CSV.
+A tool is called fastest only when each measurement has at least 3 runs, the gap is at least 5% and the middle halves
+(interquartile ranges, Q1 to Q3) do not overlap, so a single slow outlier cannot hide a clear gap. Otherwise it says
+"about the same". Every run, including outliers, is drawn as a dot and listed in the full table, which can be
+downloaded as CSV.
