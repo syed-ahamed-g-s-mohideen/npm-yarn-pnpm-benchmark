@@ -51,8 +51,13 @@ jobs:
 
     publish:
         needs: measure
-        # Keeps the results of one system when the other fails; the page shows each file with its own date.
-        if: ${{ !cancelled() }}
+        # Only commit from main with at least 5 runs. Keeps one system's results when the other fails.
+        if: >-
+            ${{
+                !cancelled() &&
+                github.ref == 'refs/heads/main' &&
+                (github.event_name == 'schedule' || fromJSON(inputs.runs || '5') >= 5)
+            }}
         runs-on: ubuntu-latest
         timeout-minutes: 15
         permissions:

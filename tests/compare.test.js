@@ -44,6 +44,15 @@ describe('compareTimings', () => {
         expect(verdicts.map((verdict) => verdict.kind)).toEqual(['tie', 'tie']);
     });
 
+    it('never calls a winner with fewer than three runs', () => {
+        const single = compareTimings([fromSamples([100]), fromSamples([101])]);
+        expect(single.map((verdict) => verdict.kind)).toEqual(['tie', 'tie']);
+        const wideSingle = compareTimings([fromSamples([100]), fromSamples([500])]);
+        expect(wideSingle.map((verdict) => verdict.kind)).toEqual(['tie', 'tie']);
+        const twoRuns = compareTimings([fromSamples([100, 105]), fromSamples([500, 505])]);
+        expect(twoRuns.map((verdict) => verdict.kind)).toEqual(['tie', 'tie']);
+    });
+
     it('does not let one slow outlier hide a 2.16x gap', () => {
         const pnpm = fromSamples([1308, 2996, 1249, 1376, 1549]);
         const npm = fromSamples([2934, 2843, 2976, 2991, 3339]);
