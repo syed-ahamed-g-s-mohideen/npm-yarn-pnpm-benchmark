@@ -1,11 +1,12 @@
-import { writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
 import { TOOLS } from '../bench/config.js';
 import { commandArguments } from '../bench/lib/commands.js';
-import { buildEnv, createSandbox, remove, verifyInstalled } from '../bench/lib/sandbox.js';
+import { buildEnv, createSandbox, remove, removeCache, verifyInstalled } from '../bench/lib/sandbox.js';
 
 const at = (/** @type {string} */ name) => path.join(path.sep, 'run', name);
 const sandbox = { root: at(''), project: at('project'), cache: at('cache'), home: at('home'), temp: at('tmp') };
@@ -103,6 +104,29 @@ describe('verifyInstalled', () => {
             await expect(
                 verifyInstalled(dir, pnp, { react: '19.3.1', 'react-dom': '19.3.1' }),
             ).resolves.toBeUndefined();
+        } finally {
+            await remove(dir.root);
+        }
+    });
+});
+
+describe('removeCache', () => {
+    it('empties cache, home and temp folders and recreates home and temp', async () => {
+        const dir = await createSandbox();
+        try {
+            await mkdir(dir.cache, { recursive: true });
+            const cacheFile = path.join(dir.cache, 'c.txt');
+            const homeFile = path.join(dir.home, 'h.txt');
+            const tempFile = path.join(dir.temp, 't.txt');
+            await Promise.all([writeFile(cacheFile, '1'), writeFile(homeFile, '2'), writeFile(tempFile, '3')]);
+
+            await removeCache(dir);
+
+            expect(existsSync(cacheFile)).toBe(false);
+            expect(existsSync(homeFile)).toBe(false);
+            expect(existsSync(tempFile)).toBe(false);
+            expect(existsSync(dir.home)).toBe(true);
+            expect(existsSync(dir.temp)).toBe(true);
         } finally {
             await remove(dir.root);
         }
