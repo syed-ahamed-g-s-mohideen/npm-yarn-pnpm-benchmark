@@ -158,13 +158,13 @@ export async function removeLockfile(sandbox, tool) {
 }
 
 /**
- * Empties the cache, store and home folder.
+ * Empties the cache, store, home and temp folders.
  * @param {Sandbox} sandbox - The run's directories.
  * @returns {Promise<void>} Resolves once removed.
  */
 export async function removeCache(sandbox) {
-    await Promise.all([remove(sandbox.cache), remove(sandbox.home)]);
-    await mkdir(sandbox.home);
+    await Promise.all([remove(sandbox.cache), remove(sandbox.home), remove(sandbox.temp)]);
+    await Promise.all([mkdir(sandbox.home), mkdir(sandbox.temp)]);
 }
 
 /**
