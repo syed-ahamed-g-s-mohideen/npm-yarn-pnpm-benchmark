@@ -1,10 +1,11 @@
+import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
 import { TOOLS } from '../bench/config.js';
 import { commandArguments } from '../bench/lib/commands.js';
-import { buildEnv } from '../bench/lib/sandbox.js';
+import { buildEnv, createSandbox, remove, verifyInstalled } from '../bench/lib/sandbox.js';
 
 const at = (/** @type {string} */ name) => path.join(path.sep, 'run', name);
 const sandbox = { root: at(''), project: at('project'), cache: at('cache'), home: at('home'), temp: at('tmp') };
@@ -72,6 +73,38 @@ describe('commandArguments', () => {
         const skip = tool.family === 'yarn' ? '--mode=skip-build' : '--ignore-scripts';
         for (const action of /** @type {const} */ (['install', 'installLocked', 'reinstall', 'add'])) {
             expect(commandArguments(tool, action)).toContain(skip);
+        }
+    });
+});
+
+describe('verifyInstalled', () => {
+    const pnp = /** @type {import('../bench/types.js').ToolSpec} */ (TOOLS.find((tool) => tool.id === 'yarn-pnp'));
+
+    it('rejects a Yarn PnP manifest where the expected version belongs to a different package', async () => {
+        const dir = await createSandbox();
+        try {
+            await writeFile(
+                path.join(dir.project, '.pnp.cjs'),
+                '["react", [["npm:19.2.0", {}]]], ["react-dom", [["npm:19.3.1", {}]]]',
+            );
+            await expect(verifyInstalled(dir, pnp, { react: '19.3.1' })).rejects.toThrow('react@19.3.1');
+        } finally {
+            await remove(dir.root);
+        }
+    });
+
+    it('accepts a Yarn PnP manifest when each package entry matches its plain or virtual version', async () => {
+        const dir = await createSandbox();
+        try {
+            await writeFile(
+                path.join(dir.project, '.pnp.cjs'),
+                '["react", [["npm:19.3.1", {}]]], ["react-dom", [["virtual:abc123#npm:19.3.1", {}]]]',
+            );
+            await expect(
+                verifyInstalled(dir, pnp, { react: '19.3.1', 'react-dom': '19.3.1' }),
+            ).resolves.toBeUndefined();
+        } finally {
+            await remove(dir.root);
         }
     });
 });
