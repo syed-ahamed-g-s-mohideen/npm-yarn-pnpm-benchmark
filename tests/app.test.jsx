@@ -1,4 +1,7 @@
 // @vitest-environment jsdom
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -249,5 +252,63 @@ describe('loadResults', () => {
         local.meta.source = 'local';
         const published = loadResults({ a: local, b: fakeResult('win32'), c: fakeResult() });
         expect(published.map((result) => result.meta.platform)).toEqual(['linux', 'win32']);
+    });
+});
+
+/**
+ * Relative WCAG luminance of a 3- or 6-digit hex colour.
+ * @param {string} hex - CSS hex colour such as "#f4f4f4".
+ * @returns {number} Luminance between 0 and 1.
+ */
+function luminance(hex) {
+    const raw = hex.slice(1);
+    const full = raw.length === 3 ? [...raw].map((char) => char + char).join('') : raw;
+    const channels = [0, 2, 4].map((index) => {
+        const value = parseInt(full.slice(index, index + 2), 16) / 255;
+        return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+}
+
+/**
+ * WCAG contrast ratio between two hex colours.
+ * @param {string} a - First hex colour.
+ * @param {string} b - Second hex colour.
+ * @returns {number} Ratio from 1 to 21.
+ */
+function contrastRatio(a, b) {
+    const [lighter, darker] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+    return (lighter + 0.05) / (darker + 0.05);
+}
+
+describe('accessibility styles', () => {
+    it('gives light-mode pnpm bars at least 3:1 contrast against the track and background', () => {
+        const tokens = readFileSync(path.resolve(process.cwd(), 'app/src/styles/tokens.css'), 'utf8');
+        const lightOf = (/** @type {string} */ token) => {
+            const match = tokens.match(new RegExp(`${token}:\\s*light-dark\\((#[0-9a-fA-F]{3,6}),`));
+            expect(match, token).not.toBeNull();
+            return /** @type {RegExpMatchArray} */ (match)[1];
+        };
+        const pnpm = lightOf('--tool-pnpm');
+        const wash = lightOf('--wash');
+        const bg = lightOf('--bg');
+        expect(contrastRatio(pnpm, wash)).toBeGreaterThanOrEqual(3);
+        expect(contrastRatio(pnpm, bg)).toBeGreaterThanOrEqual(3);
+    });
+
+    it('keeps selected segmented options and bars visible in forced colors mode', () => {
+        const segmented = readFileSync(
+            path.resolve(process.cwd(), 'app/src/components/ui/SegmentedControl.module.css'),
+            'utf8',
+        );
+        expect(segmented).toContain('@media (forced-colors: active)');
+        expect(segmented).toMatch(/forced-colors:\s*active[\s\S]*outline:\s*2px solid highlight/);
+        expect(segmented).toMatch(/forced-colors:\s*active[\s\S]*forced-color-adjust:\s*none/);
+
+        const bars = readFileSync(path.resolve(process.cwd(), 'app/src/components/ui/Bars.module.css'), 'utf8');
+        expect(bars).toContain('@media (forced-colors: active)');
+        expect(bars).toMatch(/forced-colors:\s*active[\s\S]*border:\s*1px solid canvastext/);
+        expect(bars).toMatch(/forced-colors:\s*active[\s\S]*background:\s*highlight/);
+        expect(bars).toMatch(/forced-colors:\s*active[\s\S]*forced-color-adjust:\s*none/);
     });
 });

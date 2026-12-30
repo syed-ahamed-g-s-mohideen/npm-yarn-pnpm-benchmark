@@ -78,3 +78,19 @@
         row-gap: var(--space-1);
     }
 }
+
+@media (forced-colors: active) {
+    .track {
+        border: 1px solid canvastext;
+    }
+
+    .bar {
+        background: highlight;
+        forced-color-adjust: none;
+    }
+
+    .dot {
+        background: canvastext;
+        forced-color-adjust: none;
+    }
+}

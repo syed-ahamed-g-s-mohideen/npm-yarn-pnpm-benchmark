@@ -15,6 +15,7 @@
     font-size: var(--text-sm);
     color: var(--muted);
     cursor: pointer;
+    border: 1px solid transparent;
     border-radius: calc(var(--radius) - 3px);
     transition:
         color 0.15s,
@@ -28,9 +29,20 @@
 .option input:checked + span {
     color: var(--ink);
     background: var(--bg);
+    border-color: var(--muted);
     box-shadow: 0 1px 2px rgb(0 0 0 / 12%);
 }
 
 .option input:focus-visible + span {
     outline: 2px solid var(--ink);
+}
+
+@media (forced-colors: active) {
+    .option input:checked + span {
+        color: highlighttext;
+        background: highlight;
+        border-color: highlight;
+        outline: 2px solid highlight;
+        forced-color-adjust: none;
+    }
 }

@@ -8,7 +8,7 @@
     --line: light-dark(#ebebeb, #282828);
     --wash: light-dark(#f4f4f4, #1f1f1f);
     --tool-npm: light-dark(#dc3c3d, #e5555f);
-    --tool-pnpm: light-dark(#d98e00, #c29400);
+    --tool-pnpm: light-dark(#b46e00, #c29400);
     --tool-yarn-nm: light-dark(#1f7ac4, #338ced);
     --tool-yarn-pnp: light-dark(#00a383, #00a888);
     --space-1: 0.25rem;
