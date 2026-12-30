@@ -85,12 +85,12 @@
     }
 
     .bar {
-        background: highlight;
         forced-color-adjust: none;
+        background: highlight;
     }
 
     .dot {
-        background: canvastext;
         forced-color-adjust: none;
+        background: canvastext;
     }
 }

@@ -13,11 +13,17 @@ import styles from './Method.module.css';
  */
 export default function Method({ result }) {
     const { meta } = result;
+    const machineCount = meta.machines?.length ?? 1;
+    const processor =
+        meta.machines && meta.machines.length > 1
+            ? `${[...new Set(meta.machines.map((machine) => machine.cpu))].join('; ')} (${machineCount} machines)`
+            : `${meta.cpu}, ${meta.cores} threads`;
     const facts = [
         ['Measured', formatDate(meta.generatedAt)],
         ['Operating system', meta.os],
         ['Runner image', meta.runnerImage ?? 'unknown'],
-        ['Processor', `${meta.cpu}, ${meta.cores} threads`],
+        ['Machines', machineCount],
+        ['Processor', processor],
         ['Memory', `${meta.memoryGb} GB`],
         ['Node.js', meta.node],
         ['Registry', meta.registry],

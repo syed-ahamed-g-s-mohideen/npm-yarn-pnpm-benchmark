@@ -15,9 +15,18 @@
  */
 
 /**
+ * One machine replicate's samples inside a merged measurement.
+ * @typedef {object} ReplicateSamples
+ * @property {number} replicate - Replicate number (1-based).
+ * @property {string} cpu - Processor model for this replicate.
+ * @property {number[]} samplesMs - Samples taken on this machine.
+ */
+
+/**
  * @typedef {object} Timing
  * @property {number[]} samplesMs - Every run, in run order.
  * @property {Stats} stats - Summary of the samples.
+ * @property {ReplicateSamples[]} [replicates] - Per-machine sample groups when merged across runners.
  */
 
 /**
@@ -69,6 +78,16 @@
  */
 
 /**
+ * One runner machine that contributed benchmark samples.
+ * @typedef {object} MachineInfo
+ * @property {number} replicate - Replicate number (1-based).
+ * @property {string} cpu - Processor model.
+ * @property {number} cores - Threads available.
+ * @property {number} memoryGb - Installed memory.
+ * @property {string | null} [runnerImage] - Runner image and version.
+ */
+
+/**
  * @typedef {object} Meta
  * @property {string} generatedAt - ISO date of the run.
  * @property {string} source - "github-actions" or "local".
@@ -82,6 +101,7 @@
  * @property {string} node - Node.js version.
  * @property {string} registry - Registry URL.
  * @property {number} runs - Runs per number.
+ * @property {MachineInfo[]} [machines] - Machines that contributed samples.
  * @property {Tool[]} tools - Tools measured.
  */
 
