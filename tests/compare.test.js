@@ -57,6 +57,34 @@ describe('compareTimings', () => {
         expect(compareTimings([fromSamples([100, 110, 120])])).toEqual([{ kind: 'only', ratio: 1 }]);
     });
 
+    it('calls it a tie when machine replicates disagree on the winner', () => {
+        const toolA = {
+            ...fromSamples([100, 101, 102, 200, 201, 202]),
+            replicates: [
+                { replicate: 1, cpu: 'AMD EPYC 9V74', samplesMs: [100, 101, 102] },
+                { replicate: 2, cpu: 'Intel 8370C', samplesMs: [200, 201, 202] },
+            ],
+        };
+        const toolB = {
+            ...fromSamples([300, 301, 302, 150, 151, 152]),
+            replicates: [
+                { replicate: 1, cpu: 'AMD EPYC 9V74', samplesMs: [300, 301, 302] },
+                { replicate: 2, cpu: 'Intel 8370C', samplesMs: [150, 151, 152] },
+            ],
+        };
+        const verdicts = compareTimings([toolA, toolB]);
+        expect(verdicts.map((verdict) => verdict.kind)).toEqual(['tie', 'tie']);
+
+        const multi = fakeResult();
+        multi.installs = multi.installs.map((entry) => ({
+            ...entry,
+            ...(entry.tool === 'npm' ? toolA : toolB),
+        }));
+        expect(describeLeader(multi, 'small', multi.meta.tools)).toBe(
+            'No tool is clearly fastest in any of the 2 scenarios.',
+        );
+    });
+
     it('does not let one slow outlier hide a 2.16x gap', () => {
         const pnpm = fromSamples([1308, 2996, 1249, 1376, 1549]);
         const npm = fromSamples([2934, 2843, 2976, 2991, 3339]);

@@ -40,6 +40,7 @@ function Comparison({ results }) {
     );
     const result = results.find((entry) => entry.meta.platform === filters.platform) ?? results[0];
     const repository = result.meta.runUrl?.split('/actions/')[0];
+    const machineCount = result.meta.machines?.length ?? 1;
     const set = result.sets.some((entry) => entry.id === filters.set) ? filters.set : result.sets[0].id;
     const tools = result.meta.tools.filter((tool) => filters.tools.includes(tool.id));
     const scenarios = result.scenarios.filter((entry) => filters.scenario === 'all' || entry.id === filters.scenario);
@@ -77,6 +78,12 @@ function Comparison({ results }) {
                             .
                         </li>
                     )}
+                    <li>
+                        Measured on {machineCount} {machineCount === 1 ? 'runner machine' : 'runner machines'}. Close
+                        tools have changed order from one machine or week to the next (for example, on Ubuntu, npm and
+                        Yarn node-modules swapped places on Full web tooling cold-with-lockfile between an AMD EPYC 9V74
+                        and an Intel 8370C runner).
+                    </li>
                     <li>They come from shared cloud runners, so compare tools within one run, not across dates.</li>
                     <li>The public registry and network are part of every cold figure.</li>
                     <li>Install scripts are skipped, so native builds in postinstall are not counted.</li>

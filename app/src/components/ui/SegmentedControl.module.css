@@ -40,9 +40,9 @@
 @media (forced-colors: active) {
     .option input:checked + span {
         color: highlighttext;
-        background: highlight;
-        border-color: highlight;
         outline: 2px solid highlight;
         forced-color-adjust: none;
+        background: highlight;
+        border-color: highlight;
     }
 }

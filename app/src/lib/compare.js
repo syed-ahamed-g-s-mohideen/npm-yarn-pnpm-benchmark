@@ -30,9 +30,42 @@ export function findInstall(result, set, tool, scenario) {
 }
 
 /**
- * Compares timings by median. Requires at least three runs per measurement; any within 5% of the leader, or
- * whose middle half (q1 to q3) overlaps the leader's middle half, counts as level with the leader so a single
- * outlier cannot hide a large gap.
+ * True when measurements span multiple machine replicates whose per-replicate winners differ.
+ * @param {Timing[]} timings - Measurements of the same thing by different tools.
+ * @returns {boolean} Whether replicates disagree on the fastest tool.
+ */
+function replicatesDisagree(timings) {
+    if (!timings.every((entry) => entry.replicates && entry.replicates.length > 1)) {
+        return false;
+    }
+    const ids = (timings[0].replicates ?? []).map((rep) => rep.replicate);
+    /** @type {Set<number>} */
+    const winners = new Set();
+    for (const replicateId of ids) {
+        let bestIndex = -1;
+        let bestMedian = Number.POSITIVE_INFINITY;
+        for (let index = 0; index < timings.length; index += 1) {
+            const match = timings[index].replicates?.find((rep) => rep.replicate === replicateId);
+            if (!match || match.samplesMs.length === 0) {
+                return false;
+            }
+            const sorted = [...match.samplesMs].sort((a, b) => a - b);
+            const mid = Math.floor(sorted.length / 2);
+            const median = sorted.length % 2 === 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+            if (median < bestMedian) {
+                bestMedian = median;
+                bestIndex = index;
+            }
+        }
+        winners.add(bestIndex);
+    }
+    return winners.size > 1;
+}
+
+/**
+ * Compares timings by median. Requires at least three runs per measurement and consistent winners across
+ * machine replicates when present; any within 5% of the leader, or whose middle half (q1 to q3) overlaps the
+ * leader's middle half, counts as level with the leader so a single outlier cannot hide a large gap.
  * @param {Timing[]} timings - Measurements of the same thing by different tools.
  * @returns {Verdict[]} One verdict per timing, in the same order.
  */
@@ -41,7 +74,7 @@ export function compareTimings(timings) {
         return [{ kind: 'only', ratio: 1 }];
     }
     const leader = timings.reduce((best, entry) => (entry.stats.median < best.stats.median ? entry : best));
-    if (timings.some((entry) => entry.stats.n < MIN_RUNS)) {
+    if (timings.some((entry) => entry.stats.n < MIN_RUNS) || replicatesDisagree(timings)) {
         return timings.map((entry) => ({ kind: 'tie', ratio: entry.stats.median / leader.stats.median }));
     }
     const level = timings.filter(

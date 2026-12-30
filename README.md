@@ -32,16 +32,21 @@ an empty cache and again with a filled one. Disk use is measured after the first
 - One untimed pass primes the registry cache, then the four tools run in a balanced Latin-square order (`ABDC`, `BCAD`,
   `CDBA`, `DACB`) so each tool takes every position and follows every other tool once across four rounds. The exact
   order for each round is recorded in the result metadata.
-- The median of five runs is shown with the fastest and slowest run. A failed run is repeated and counted in the
-  results, never dropped silently.
+- The median of runs across separate runner machines is shown with the fastest and slowest run (the Benchmark workflow
+  runs 3 machines per operating system × 3 runs each by default). A failed run is repeated and counted in the results,
+  never dropped silently.
 - npm and Yarn are started with Node, pnpm 12 with its native binary, without npx, Corepack or shell shims.
 
 ## What the numbers can and cannot show
 
 They show how the tools behave on the same runner, for these dependency sets, on that day. They are not a promise for
-your project. Cloud runners vary from one job to the next, the public registry is part of every cold figure, skipped
-install scripts hide native build time, and antivirus, disk type or a private registry can change the order. Compare
-tools within one result file, not across operating systems or dates.
+your project. Cloud runners vary from one job to the next: close tools have changed order between machines and weeks
+(for example, on Ubuntu with identical versions, Full web tooling cold-with-lockfile had npm at 10.7 s vs Yarn
+node-modules at 16.5 s on an AMD EPYC 9V74 runner, then npm at 11.2 s vs Yarn node-modules at 10.3 s on an Intel 8370C
+runner). When merged samples come from multiple machines whose winners disagree, the app treats the scenario as a tie
+instead of calling a tool "clearly fastest". The public registry is part of every cold figure, skipped install scripts
+hide native build time, and antivirus, disk type or a private registry can change the order. Compare tools within one
+result file, not across operating systems or dates.
 
 On the Windows runner npm is far behind the other tools in every scenario that installs the full tree, including
 with a filled cache. The cause has not been investigated. "Warm cache" means the cache was just filled in the same

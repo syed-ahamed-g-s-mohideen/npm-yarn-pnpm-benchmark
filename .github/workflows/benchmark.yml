@@ -4,8 +4,8 @@ on:
     workflow_dispatch:
         inputs:
             runs:
-                description: Runs per measurement
-                default: '5'
+                description: Runs per measurement per machine
+                default: '3'
     schedule:
         # Mondays, 03:17 UTC.
         - cron: '17 3 * * 1'
@@ -27,8 +27,9 @@ jobs:
                       name: ubuntu
                     - os: windows-latest
                       name: windows
+                replicate: [1, 2, 3]
         runs-on: ${{ matrix.os }}
-        # The Windows job has taken just under three hours, almost all of it npm.
+        # The Windows job has taken just under three hours for 5 runs, almost all of it npm.
         timeout-minutes: 300
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -40,23 +41,36 @@ jobs:
               run: npm run bench:setup
             - name: Measure
               env:
-                  RUNS: ${{ inputs.runs || '5' }}
+                  RUNS: ${{ inputs.runs || '3' }}
+                  REPLICATE: ${{ matrix.replicate }}
               shell: bash
-              run: node bench/run.js --runs "$RUNS" --out "results/${{ matrix.name }}.json"
+              run: |
+                  if ! [[ "$RUNS" =~ ^[0-9]+$ ]] || (( RUNS < 1 || RUNS > 10 )); then
+                      echo "::error::runs must be a whole number between 1 and 10 (got '$RUNS')"
+                      exit 1
+                  fi
+                  node bench/run.js --runs "$RUNS" --replicate "$REPLICATE" --out "results/${{ matrix.name }}-r${REPLICATE}.json" --partial "results/local/partial-${{ matrix.name }}-r${REPLICATE}.json"
+            - name: Upload partial results
+              if: always()
+              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+              with:
+                  name: partial-results-${{ matrix.name }}-r${{ matrix.replicate }}
+                  path: results/local/partial-${{ matrix.name }}-r${{ matrix.replicate }}.json
+                  if-no-files-found: ignore
             - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
               with:
-                  name: results-${{ matrix.name }}
-                  path: results/${{ matrix.name }}.json
+                  name: results-${{ matrix.name }}-r${{ matrix.replicate }}
+                  path: results/${{ matrix.name }}-r${{ matrix.replicate }}.json
                   if-no-files-found: error
 
     publish:
         needs: measure
-        # Only commit from main with at least 5 runs. Keeps one system's results when the other fails.
+        # Only commit from main with at least 3 runs per machine (9 total across 3 replicates).
         if: >-
             ${{
                 !cancelled() &&
                 github.ref == 'refs/heads/main' &&
-                (github.event_name == 'schedule' || fromJSON(inputs.runs || '5') >= 5)
+                (github.event_name == 'schedule' || fromJSON(inputs.runs || '3') >= 3)
             }}
         runs-on: ubuntu-latest
         timeout-minutes: 15
@@ -76,6 +90,25 @@ jobs:
                   pattern: results-*
                   path: results
                   merge-multiple: true
+            - name: Merge replicates
+              run: |
+                  node --input-type=module -e "
+                      import { readdirSync, readFileSync, rmSync } from 'node:fs';
+                      import { mergeReplicates, writeJson } from './bench/lib/runner.js';
+                      for (const name of ['ubuntu', 'windows']) {
+                          const matched = readdirSync('results')
+                              .filter((file) => file.startsWith(name + '-r') && file.endsWith('.json'))
+                              .sort();
+                          if (matched.length === 0) {
+                              continue;
+                          }
+                          const files = matched.map((file) => JSON.parse(readFileSync('results/' + file, 'utf8')));
+                          await writeJson('results/' + name + '.json', mergeReplicates(files));
+                          for (const file of matched) {
+                              rmSync('results/' + file);
+                          }
+                      }
+                  "
             - name: Check the results before committing
               run: npm test
             - name: Commit the results

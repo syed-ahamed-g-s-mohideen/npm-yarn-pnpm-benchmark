@@ -1,10 +1,10 @@
 /**
  * Times installs and single package fetches with npm, pnpm and Yarn, and writes the results as JSON.
  *
- * node bench/run.js [--runs 5] [--sets a,b] [--tools a,b] [--modules a,b] [--out file] [--work-dir dir]
+ * node bench/run.js [--runs 5] [--replicate 1] [--sets a,b] [--tools a,b] [--modules a,b] [--out file] [--partial file] [--work-dir dir]
  */
 import { existsSync } from 'node:fs';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -13,7 +13,7 @@ import { parseArgs } from 'node:util';
 import { ADDED_PACKAGE, DEPENDENCY_SETS, FETCH_MODULES, REGISTRY, SCENARIOS, TOOLS } from './config.js';
 import { commandArguments, executable, toolVersions } from './lib/commands.js';
 import { timeCommand } from './lib/measure.js';
-import { fetchModule, inSandbox, installScenarios, pick, rotate, roundOrders } from './lib/runner.js';
+import { inSandbox, parseRuns, pick, roundOrders, runRounds, writeJson } from './lib/runner.js';
 import { buildEnv, verifyInstalled, writeProject } from './lib/sandbox.js';
 import { summarize } from './lib/stats.js';
 
@@ -47,30 +47,36 @@ async function step(sandbox, tool, action, expected, spec) {
  * The machine and versions a result file belongs to. Host and user names are left out on purpose.
  * @param {number} runs - Runs per measurement.
  * @param {ToolSpec[]} tools - Tools under test.
+ * @param {number} replicate - Replicate number (1-based).
  * @returns {object} The metadata block.
  */
-function describeRun(runs, tools) {
+function describeRun(runs, tools, replicate) {
     const env = process.env;
     const versions = toolVersions();
     const inActions = env.GITHUB_ACTIONS === 'true';
     const runUrl = inActions
         ? `${env.GITHUB_SERVER_URL}/${env.GITHUB_REPOSITORY}/actions/runs/${env.GITHUB_RUN_ID}`
         : null;
+    const cpu = os.cpus()[0].model.trim();
+    const cores = os.availableParallelism();
+    const memoryGb = Math.round(os.totalmem() / 1024 ** 3);
+    const runnerImage = env.ImageOS ? `${env.ImageOS} ${env.ImageVersion}` : null;
     return {
         generatedAt: new Date().toISOString(),
         source: inActions ? 'github-actions' : 'local',
         runUrl,
         commit: env.GITHUB_SHA ?? null,
-        runnerImage: env.ImageOS ? `${env.ImageOS} ${env.ImageVersion}` : null,
+        runnerImage,
         platform: process.platform,
         os: `${os.version()} (${os.release()})`,
         arch: process.arch,
-        cpu: os.cpus()[0].model.trim(),
-        cores: os.availableParallelism(),
-        memoryGb: Math.round(os.totalmem() / 1024 ** 3),
+        cpu,
+        cores,
+        memoryGb,
         node: process.versions.node,
         registry: REGISTRY,
         runs,
+        machines: [{ replicate, cpu, cores, memoryGb, runnerImage }],
         orders: roundOrders(tools, runs),
         tools: tools.map(({ id, label, packageName, linker }) => ({
             id,
@@ -89,17 +95,16 @@ async function main() {
     const { values } = parseArgs({
         options: {
             runs: { type: 'string', default: '5' },
+            replicate: { type: 'string', default: '1' },
             sets: { type: 'string' },
             tools: { type: 'string' },
             modules: { type: 'string' },
             out: { type: 'string', default: path.join('results', 'local', `${process.platform}.json`) },
+            partial: { type: 'string', default: path.join('results', 'local', `partial-${process.platform}.json`) },
             'work-dir': { type: 'string' },
         },
     });
-    const runs = Number(values.runs);
-    if (!Number.isInteger(runs) || runs < 1) {
-        throw new Error('--runs must be a whole number of at least 1');
-    }
+    const runs = parseRuns(values.runs);
     const tools = pick(TOOLS, values.tools, 'id');
     const sets = pick(DEPENDENCY_SETS, values.sets, 'id');
     const modules = pick(FETCH_MODULES, values.modules, 'name');
@@ -109,12 +114,6 @@ async function main() {
     }
     /** @type {Array<{label: string, reason: string}>} */
     const retries = [];
-    /** @type {Map<string, number[]>} */
-    const samples = new Map();
-    const record = (/** @type {string} */ key, /** @type {number} */ value) =>
-        samples.set(key, [...(samples.get(key) ?? []), Math.round(value)]);
-    /** @type {object[]} */
-    const sizes = [];
     /** @type {Map<string, Manifest>} */
     const manifests = new Map();
     const manifestOf = (/** @type {string} */ id) => /** @type {Manifest} */ (manifests.get(id));
@@ -134,88 +133,80 @@ async function main() {
         }
     }
 
-    for (let run = 0; run < runs; run += 1) {
-        for (const set of sets) {
-            for (const tool of rotate(tools, run)) {
-                const label = `run ${run + 1}/${runs} ${set.id} ${tool.id}`;
-                const { times, size } = await inSandbox(label, workDir, retries, (sandbox) =>
-                    installScenarios(sandbox, tool, manifestOf(set.id), step),
-                );
-                for (const [scenario, value] of Object.entries(times)) {
-                    record(`install|${set.id}|${tool.id}|${scenario}`, value);
-                }
-                if (run === 0) {
-                    sizes.push({ set: set.id, tool: tool.id, ...size });
-                }
-                const line = Object.entries(times).map(([name, value]) => `${name} ${(value / 1000).toFixed(1)}s`);
-                console.log(`${label}: ${line.join(', ')}`);
-            }
-        }
-        for (const module of modules) {
-            for (const tool of rotate(tools, run)) {
-                const label = `run ${run + 1}/${runs} fetch ${module.name} ${tool.id}`;
-                const times = await inSandbox(label, workDir, retries, (sandbox) =>
-                    fetchModule(sandbox, tool, module, step),
-                );
-                record(`fetch|${module.name}|${tool.id}|cold`, times.cold);
-                record(`fetch|${module.name}|${tool.id}|warm`, times.warm);
-                console.log(
-                    `${label}: cold ${(times.cold / 1000).toFixed(1)}s, warm ${(times.warm / 1000).toFixed(1)}s`,
-                );
-            }
-        }
-    }
+    const meta = describeRun(runs, tools, Number(values.replicate));
+    const buildResults = (
+        /** @type {Map<string, number[]>} */ samples,
+        /** @type {object[]} */ sizes,
+        /** @type {number} */ completed,
+    ) => {
+        const timing = (/** @type {string} */ key) => {
+            const samplesMs = samples.get(key) ?? [];
+            return { samplesMs, stats: summarize(samplesMs) };
+        };
+        return {
+            schema: 1,
+            meta: {
+                ...meta,
+                runs: completed,
+                orders: roundOrders(tools, completed),
+                ...(completed < runs ? { partial: true, plannedRuns: runs } : {}),
+            },
+            scenarios: SCENARIOS.map(({ id, label, description, action }) => ({
+                id,
+                label,
+                description,
+                commands: Object.fromEntries(
+                    tools.map((tool) => {
+                        const spec = action === 'add' ? `${ADDED_PACKAGE.name}@${ADDED_PACKAGE.version}` : undefined;
+                        return [tool.id, `${tool.family} ${commandArguments(tool, action, spec).join(' ')}`];
+                    }),
+                ),
+            })),
+            sets: sets.map(({ id, label, description }) => ({
+                id,
+                label,
+                description,
+                dependencies: { ...manifestOf(id).dependencies, ...manifestOf(id).devDependencies },
+            })),
+            modules,
+            installs: sets.flatMap((set) =>
+                tools.flatMap((tool) =>
+                    SCENARIOS.map((scenario) => ({
+                        set: set.id,
+                        tool: tool.id,
+                        scenario: scenario.id,
+                        ...timing(`install|${set.id}|${tool.id}|${scenario.id}`),
+                    })),
+                ),
+            ),
+            fetches: modules.flatMap((module) =>
+                tools.flatMap((tool) =>
+                    ['cold', 'warm'].map((state) => ({
+                        module: module.name,
+                        tool: tool.id,
+                        state,
+                        ...timing(`fetch|${module.name}|${tool.id}|${state}`),
+                    })),
+                ),
+            ),
+            sizes,
+            retries,
+        };
+    };
 
-    const timing = (/** @type {string} */ key) => {
-        const samplesMs = samples.get(key) ?? [];
-        return { samplesMs, stats: summarize(samplesMs) };
-    };
-    const results = {
-        schema: 1,
-        meta: describeRun(runs, tools),
-        scenarios: SCENARIOS.map(({ id, label, description, action }) => ({
-            id,
-            label,
-            description,
-            commands: Object.fromEntries(
-                tools.map((tool) => {
-                    const spec = action === 'add' ? `${ADDED_PACKAGE.name}@${ADDED_PACKAGE.version}` : undefined;
-                    return [tool.id, `${tool.family} ${commandArguments(tool, action, spec).join(' ')}`];
-                }),
-            ),
-        })),
-        sets: sets.map(({ id, label, description }) => ({
-            id,
-            label,
-            description,
-            dependencies: { ...manifestOf(id).dependencies, ...manifestOf(id).devDependencies },
-        })),
+    const { samples, sizes } = await runRounds({
+        runs,
+        tools,
+        sets,
         modules,
-        installs: sets.flatMap((set) =>
-            tools.flatMap((tool) =>
-                SCENARIOS.map((scenario) => ({
-                    set: set.id,
-                    tool: tool.id,
-                    scenario: scenario.id,
-                    ...timing(`install|${set.id}|${tool.id}|${scenario.id}`),
-                })),
-            ),
-        ),
-        fetches: modules.flatMap((module) =>
-            tools.flatMap((tool) =>
-                ['cold', 'warm'].map((state) => ({
-                    module: module.name,
-                    tool: tool.id,
-                    state,
-                    ...timing(`fetch|${module.name}|${tool.id}|${state}`),
-                })),
-            ),
-        ),
-        sizes,
+        workDir,
         retries,
-    };
-    await mkdir(path.dirname(path.resolve(values.out)), { recursive: true });
-    await writeFile(values.out, `${JSON.stringify(results, null, 2)}\n`);
+        manifestOf,
+        runStep: step,
+        buildResults,
+        partialPath: values.partial,
+    });
+    await writeJson(values.out, buildResults(samples, sizes, runs));
     console.log(`Wrote ${values.out}`);
 }
 

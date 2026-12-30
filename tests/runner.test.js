@@ -6,8 +6,18 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { TOOLS } from '../bench/config.js';
 import { timeCommand } from '../bench/lib/measure.js';
-import { fetchModule, inSandbox, installScenarios, pick, roundOrders } from '../bench/lib/runner.js';
+import {
+    fetchModule,
+    inSandbox,
+    installScenarios,
+    mergeReplicates,
+    parseRuns,
+    pick,
+    roundOrders,
+    runRounds,
+} from '../bench/lib/runner.js';
 import { createSandbox, remove, removeCache, removeInstalled, removeLockfile } from '../bench/lib/sandbox.js';
+import { summarize } from '../bench/lib/stats.js';
 
 const npm = /** @type {import('../bench/types.js').ToolSpec} */ (TOOLS.find((tool) => tool.id === 'npm'));
 const yarn = /** @type {import('../bench/types.js').ToolSpec} */ (TOOLS.find((tool) => tool.id === 'yarn-nm'));
@@ -20,6 +30,120 @@ describe('pick', () => {
 
     it('throws a readable error on unknown values', () => {
         expect(() => pick(TOOLS, 'bogus', 'id')).toThrow(/Unknown value "bogus"/);
+    });
+});
+
+describe('parseRuns', () => {
+    it('accepts whole numbers from 1 to 10', () => {
+        expect(parseRuns('1')).toBe(1);
+        expect(parseRuns(5)).toBe(5);
+        expect(parseRuns('10')).toBe(10);
+    });
+
+    it('rejects non-positive, fractional, non-numeric, and excessive values', () => {
+        for (const bad of ['0', '-1', '1.5', 'abc', '11']) {
+            expect(() => parseRuns(bad), bad).toThrow(/between 1 and 10/);
+        }
+    });
+});
+
+describe('runRounds', () => {
+    it('writes a valid partial file after round 2 when round 3 fails', async () => {
+        vi.spyOn(console, 'log').mockImplementation(() => {});
+        vi.spyOn(console, 'warn').mockImplementation(() => {});
+        const dir = await createSandbox();
+        const partialPath = path.join(dir.root, 'partial.json');
+        const sets = [{ id: 'small', label: 'Small', description: 'test' }];
+        const modules = [{ name: 'ms', version: '2.1.3', note: 'test' }];
+        const manifest = { name: 'fixture', version: '1.0.0', private: true, dependencies: { ms: '2.1.3' } };
+        const scenarioIds = ['cold', 'warm-lock', 'repeat', 'warm', 'cold-lock', 'add'];
+        let calls = 0;
+
+        try {
+            await expect(
+                runRounds({
+                    runs: 3,
+                    tools: [npm],
+                    sets,
+                    modules,
+                    workDir: dir.root,
+                    retries: [],
+                    manifestOf: () => manifest,
+                    partialPath,
+                    runStep: async (box, _tool, action) => {
+                        calls += 1;
+                        if (calls > 16) {
+                            throw new Error('boom in round 3');
+                        }
+                        if (action === 'install') {
+                            await mkdir(box.cache, { recursive: true });
+                            await writeFile(path.join(box.cache, 'entry'), 'cached');
+                            await writeFile(path.join(box.project, 'package-lock.json'), '{}');
+                        }
+                        await mkdir(path.join(box.project, 'node_modules'), { recursive: true });
+                        return calls * 10;
+                    },
+                    buildResults: (samples, sizes, completed) => ({
+                        schema: 1,
+                        meta: { runs: completed, partial: completed < 3 },
+                        installs: scenarioIds.map((scenario) => {
+                            const samplesMs = samples.get(`install|small|npm|${scenario}`) ?? [];
+                            return { set: 'small', tool: 'npm', scenario, samplesMs, stats: summarize(samplesMs) };
+                        }),
+                        fetches: ['cold', 'warm'].map((state) => {
+                            const samplesMs = samples.get(`fetch|ms|npm|${state}`) ?? [];
+                            return { module: 'ms', tool: 'npm', state, samplesMs, stats: summarize(samplesMs) };
+                        }),
+                        sizes,
+                    }),
+                }),
+            ).rejects.toThrow('boom in round 3');
+
+            const partial = JSON.parse(await readFile(partialPath, 'utf8'));
+            expect(partial.meta).toEqual({ runs: 2, partial: true });
+            expect(partial.installs).toHaveLength(6);
+            for (const entry of partial.installs) {
+                expect(entry.samplesMs).toHaveLength(2);
+                expect(entry.stats).toEqual(summarize(entry.samplesMs));
+            }
+            expect(partial.fetches).toHaveLength(2);
+            for (const entry of partial.fetches) {
+                expect(entry.samplesMs).toHaveLength(2);
+                expect(entry.stats).toEqual(summarize(entry.samplesMs));
+            }
+        } finally {
+            await remove(dir.root);
+        }
+    });
+});
+
+describe('mergeReplicates', () => {
+    it('combines samples and machine metadata across replicates', () => {
+        const make = (/** @type {number} */ replicate, /** @type {string} */ cpu, /** @type {number[]} */ ms) => ({
+            schema: 1,
+            meta: {
+                cpu,
+                cores: 4,
+                memoryGb: 16,
+                runs: ms.length,
+                orders: [['npm']],
+                machines: [{ replicate, cpu, cores: 4, memoryGb: 16, runnerImage: null }],
+            },
+            installs: [{ set: 'small', tool: 'npm', scenario: 'cold', samplesMs: ms, stats: summarize(ms) }],
+            fetches: [{ module: 'ms', tool: 'npm', state: 'cold', samplesMs: ms, stats: summarize(ms) }],
+            sizes: [],
+            retries: [{ label: `r${replicate}`, reason: 'retry' }],
+        });
+        const merged = mergeReplicates([make(1, 'AMD EPYC 9V74', [100, 110]), make(2, 'Intel 8370C', [200, 210])]);
+        expect(merged.meta.runs).toBe(4);
+        expect(merged.meta.machines).toHaveLength(2);
+        expect(merged.installs[0].samplesMs).toEqual([100, 110, 200, 210]);
+        expect(merged.installs[0].stats).toEqual(summarize([100, 110, 200, 210]));
+        expect(merged.installs[0].replicates).toEqual([
+            { replicate: 1, cpu: 'AMD EPYC 9V74', samplesMs: [100, 110] },
+            { replicate: 2, cpu: 'Intel 8370C', samplesMs: [200, 210] },
+        ]);
+        expect(merged.retries).toHaveLength(2);
     });
 });
 
