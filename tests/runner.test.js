@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { TOOLS } from '../bench/config.js';
 import { timeCommand } from '../bench/lib/measure.js';
-import { fetchModule, inSandbox, installScenarios, pick, rotate } from '../bench/lib/runner.js';
+import { fetchModule, inSandbox, installScenarios, pick, roundOrders } from '../bench/lib/runner.js';
 import { createSandbox, remove, removeCache, removeInstalled, removeLockfile } from '../bench/lib/sandbox.js';
 
 const npm = /** @type {import('../bench/types.js').ToolSpec} */ (TOOLS.find((tool) => tool.id === 'npm'));
@@ -24,11 +24,36 @@ describe('pick', () => {
 });
 
 describe('rotate', () => {
-    it('starts each run at a different tool without mutating the input', () => {
-        const ids = (/** @type {number} */ run) => rotate(TOOLS, run).map((tool) => tool.id);
-        expect(ids(0)).toEqual(['npm', 'pnpm', 'yarn-nm', 'yarn-pnp']);
-        expect(ids(1)).toEqual(['pnpm', 'yarn-nm', 'yarn-pnp', 'npm']);
+    it('gives each of four tools every position and every predecessor once across four rounds', () => {
+        const orders = roundOrders(TOOLS, 4);
+        expect(orders).toEqual([
+            ['npm', 'pnpm', 'yarn-pnp', 'yarn-nm'],
+            ['pnpm', 'yarn-nm', 'npm', 'yarn-pnp'],
+            ['yarn-nm', 'yarn-pnp', 'pnpm', 'npm'],
+            ['yarn-pnp', 'npm', 'yarn-nm', 'pnpm'],
+        ]);
         expect(TOOLS[0].id).toBe('npm');
+
+        const toolIds = TOOLS.map((tool) => tool.id);
+        for (let pos = 0; pos < 4; pos += 1) {
+            expect(new Set(orders.map((order) => order[pos]))).toEqual(new Set(toolIds));
+        }
+
+        const transitions = new Set();
+        for (const order of orders) {
+            for (let i = 1; i < order.length; i += 1) {
+                transitions.add(`${order[i - 1]}->${order[i]}`);
+            }
+        }
+        expect(transitions.size).toBe(12);
+    });
+
+    it('falls back to cyclic rotation when fewer than four tools are selected', () => {
+        const two = [npm, yarn];
+        expect(roundOrders(two, 2)).toEqual([
+            ['npm', 'yarn-nm'],
+            ['yarn-nm', 'npm'],
+        ]);
     });
 });
 
