@@ -6,18 +6,18 @@ const TIMEOUT_MS = 10 * 60 * 1000;
  * Runs a command and returns how long it took from start to exit.
  * @param {string} file - Executable.
  * @param {string[]} args - Arguments.
- * @param {{cwd: string, env: Record<string, string>}} options - Working directory and environment.
+ * @param {{cwd: string, env: Record<string, string>, timeoutMs?: number}} options - Working directory, environment, and timeout.
  * @returns {Promise<number>} Wall-clock milliseconds.
  * @throws {Error} With the end of the output when the command fails or runs too long.
  */
-export function timeCommand(file, args, { cwd, env }) {
+export function timeCommand(file, args, { cwd, env, timeoutMs = TIMEOUT_MS }) {
     return new Promise((resolve, reject) => {
         let output = '';
         const keep = (/** @type {Buffer} */ chunk) => {
             output = (output + chunk).slice(-4000);
         };
         const started = performance.now();
-        const child = spawn(file, args, { cwd, env, stdio: ['ignore', 'pipe', 'pipe'], timeout: TIMEOUT_MS });
+        const child = spawn(file, args, { cwd, env, stdio: ['ignore', 'pipe', 'pipe'], timeout: timeoutMs });
         child.stdout.on('data', keep);
         child.stderr.on('data', keep);
         child.on('error', reject);
