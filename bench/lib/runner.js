@@ -48,14 +48,40 @@ export function pick(all, wanted, key) {
 }
 
 /**
- * Starts the order at a different tool every run, so no tool always goes first or last.
+ * Williams balanced Latin square for 4 tools (ABDC, BCAD, CDBA, DACB): over four
+ * rounds each tool takes every position once and follows every other tool once.
+ */
+const BALANCED_FOUR = [
+    [0, 1, 3, 2],
+    [1, 2, 0, 3],
+    [2, 3, 1, 0],
+    [3, 0, 2, 1],
+];
+
+/**
+ * Returns the tool order for one run. Uses a balanced Latin square for four tools so
+ * no tool consistently follows the same neighbour, and falls back to cyclic rotation
+ * for other tool counts.
  * @param {ToolSpec[]} tools - Tools under test.
- * @param {number} run - Run number.
- * @returns {ToolSpec[]} Rotated copy.
+ * @param {number} run - Zero-based run number.
+ * @returns {ToolSpec[]} Ordered copy of the tools.
  */
 export function rotate(tools, run) {
+    if (tools.length === BALANCED_FOUR.length) {
+        return BALANCED_FOUR[run % BALANCED_FOUR.length].map((index) => tools[index]);
+    }
     const start = run % tools.length;
     return [...tools.slice(start), ...tools.slice(0, start)];
+}
+
+/**
+ * Lists the tool ids in execution order for every round of a benchmark run.
+ * @param {ToolSpec[]} tools - Tools under test.
+ * @param {number} runs - Number of rounds.
+ * @returns {string[][]} Tool id order per round.
+ */
+export function roundOrders(tools, runs) {
+    return Array.from({ length: runs }, (_, run) => rotate(tools, run).map((tool) => tool.id));
 }
 
 /**

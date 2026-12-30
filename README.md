@@ -29,7 +29,9 @@ an empty cache and again with a filled one. Disk use is measured after the first
 - The child environment is built from scratch, so user and CI configuration does not leak in.
 - All tools use the same registry, with no minimum release age. Direct dependencies are pinned to exact versions.
 - Install scripts are off, and npm's audit and funding checks are off.
-- One untimed pass primes the registry cache, then the order of the tools rotates on every run.
+- One untimed pass primes the registry cache, then the four tools run in a balanced Latin-square order (`ABDC`, `BCAD`,
+  `CDBA`, `DACB`) so each tool takes every position and follows every other tool once across four rounds. The exact
+  order for each round is recorded in the result metadata.
 - The median of five runs is shown with the fastest and slowest run. A failed run is repeated and counted in the
   results, never dropped silently.
 - npm and Yarn are started with Node, pnpm 12 with its native binary, without npx, Corepack or shell shims.

@@ -13,7 +13,7 @@ import { parseArgs } from 'node:util';
 import { ADDED_PACKAGE, DEPENDENCY_SETS, FETCH_MODULES, REGISTRY, SCENARIOS, TOOLS } from './config.js';
 import { commandArguments, executable, toolVersions } from './lib/commands.js';
 import { timeCommand } from './lib/measure.js';
-import { fetchModule, inSandbox, installScenarios, pick, rotate } from './lib/runner.js';
+import { fetchModule, inSandbox, installScenarios, pick, rotate, roundOrders } from './lib/runner.js';
 import { buildEnv, verifyInstalled, writeProject } from './lib/sandbox.js';
 import { summarize } from './lib/stats.js';
 
@@ -71,6 +71,7 @@ function describeRun(runs, tools) {
         node: process.versions.node,
         registry: REGISTRY,
         runs,
+        orders: roundOrders(tools, runs),
         tools: tools.map(({ id, label, packageName, linker }) => ({
             id,
             label,
