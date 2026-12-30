@@ -177,6 +177,34 @@ export async function remove(target) {
 }
 
 /**
+ * Checks whether a package's own entry block in Yarn's .pnp.cjs contains the exact version.
+ * @param {string} map - Contents of .pnp.cjs.
+ * @param {string} name - Package name.
+ * @param {string} version - Expected exact version.
+ * @returns {boolean} True when the package entry itself resolves to that version.
+ */
+function hasPnpVersion(map, name, version) {
+    const marker = `["${name}", [`;
+    const start = map.indexOf(marker);
+    if (start === -1) {
+        return false;
+    }
+    const bodyStart = start + marker.length;
+    let depth = 1;
+    let index = bodyStart;
+    while (index < map.length && depth > 0) {
+        if (map[index] === '[') {
+            depth += 1;
+        } else if (map[index] === ']') {
+            depth -= 1;
+        }
+        index += 1;
+    }
+    const block = map.slice(bodyStart, index);
+    return block.includes(`"npm:${version}"`) || block.includes(`#npm:${version}"`);
+}
+
+/**
  * Checks that an install really put the expected packages in place, so a silent no-op is never timed.
  * @param {Sandbox} sandbox - The run's directories.
  * @param {ToolSpec} tool - The tool under test.
@@ -188,7 +216,7 @@ export async function verifyInstalled(sandbox, tool, expected) {
     if (tool.linker === 'pnp') {
         const map = await readFile(path.join(sandbox.project, '.pnp.cjs'), 'utf8');
         for (const [name, version] of Object.entries(expected)) {
-            if (!map.includes(`["${name}", [`) || !map.includes(`npm:${version}`)) {
+            if (!hasPnpVersion(map, name, version)) {
                 throw new Error(`${name}@${version} is not in .pnp.cjs`);
             }
         }
