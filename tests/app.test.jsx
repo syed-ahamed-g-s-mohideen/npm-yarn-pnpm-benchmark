@@ -108,29 +108,37 @@ describe('App', () => {
 
         render(<App results={[fakeResult()]} />);
         fireEvent.click(screen.getByText('All numbers'));
-        const region = screen.getByRole('region', { name: 'All install numbers' });
+        const region = screen.getByRole('region', { name: 'All timing numbers' });
         const dataRows = () => within(region).getAllByRole('row').slice(1);
-        expect(dataRows()).toHaveLength(4);
+        expect(dataRows()).toHaveLength(8);
 
         const medianHeader = within(region).getByRole('button', { name: 'Median' });
         fireEvent.click(medianHeader);
-        expect(dataRows().map((row) => within(row).getAllByRole('cell')[3].textContent)).toEqual([
+        expect(dataRows().map((row) => within(row).getAllByRole('cell')[4].textContent)).toEqual([
+            '150 ms',
+            '400 ms',
+            '600 ms',
             '1.00 s',
+            '1.20 s',
             '2.00 s',
             '4.00 s',
             '5.00 s',
         ]);
 
         fireEvent.click(medianHeader);
-        expect(dataRows().map((row) => within(row).getAllByRole('cell')[3].textContent)).toEqual([
+        expect(dataRows().map((row) => within(row).getAllByRole('cell')[4].textContent)).toEqual([
             '5.00 s',
             '4.00 s',
             '2.00 s',
+            '1.20 s',
             '1.00 s',
+            '600 ms',
+            '400 ms',
+            '150 ms',
         ]);
 
         fireEvent.click(screen.getByRole('checkbox', { name: 'Every project' }));
-        expect(dataRows()).toHaveLength(8);
+        expect(dataRows()).toHaveLength(12);
         expect(within(region).getAllByText('Large set').length).toBeGreaterThan(0);
 
         fireEvent.click(screen.getByRole('button', { name: 'Download CSV' }));
@@ -138,9 +146,33 @@ describe('App', () => {
         expect(clickSpy).toHaveBeenCalledTimes(1);
         expect(revokeObjectURL).toHaveBeenCalledWith('blob:test');
         const csv = await exportedBlob?.text();
-        expect(csv).toContain('"Project","Scenario","Tool","Median","Fastest","Slowest","Std dev","Each run"');
-        expect(csv).toContain('"Large set","Second scenario","npm","9000"');
-        expect(csv).toContain('"Small set","First scenario","pnpm","1000"');
+        expect(csv).toContain('"Type","Project","Scenario","Tool","Median","Fastest","Slowest","Std dev","Each run"');
+        expect(csv).toContain('"Install","Large set","Second scenario","npm","9000"');
+        expect(csv).toContain('"Install","Small set","First scenario","pnpm","1000"');
+        expect(csv).toContain('"Fetch","left","Empty cache","npm","1200"');
+        expect(csv).toContain('"Fetch","left","Filled cache","pnpm","150"');
+
+        fireEvent.change(screen.getByRole('combobox', { name: 'Scenario' }), { target: { value: 'cold' } });
+        expect(within(region).queryByText('Fetch')).toBeNull();
+    });
+
+    it('includes lodash with an empty cache in the CSV for committed results', async () => {
+        let exportedBlob = /** @type {Blob | undefined} */ (undefined);
+        Object.defineProperty(URL, 'createObjectURL', {
+            value: vi.fn((blob) => {
+                exportedBlob = blob;
+                return 'blob:test';
+            }),
+            configurable: true,
+        });
+        Object.defineProperty(URL, 'revokeObjectURL', { value: vi.fn(), configurable: true });
+        vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+
+        render(<App results={[loadResults()[0]]} />);
+        fireEvent.click(screen.getByText('All numbers'));
+        fireEvent.click(screen.getByRole('button', { name: 'Download CSV' }));
+        const csv = await exportedBlob?.text();
+        expect(csv).toContain('"Fetch","lodash","Empty cache","npm"');
     });
 
     it('toggles between light and dark theme', () => {

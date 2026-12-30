@@ -12,8 +12,9 @@ import styles from './Numbers.module.css';
  * One table row.
  * @typedef {object} Row
  * @property {string} id - Unique key.
- * @property {string} project - Dependency set label.
- * @property {string} scenario - Scenario label.
+ * @property {string} type - "Install" or "Fetch".
+ * @property {string} project - Dependency set label, or package name for fetches.
+ * @property {string} scenario - Scenario label, or cache state for fetches.
  * @property {string} tool - Tool label.
  * @property {number} median - Median milliseconds.
  * @property {number} min - Fastest run.
@@ -22,8 +23,14 @@ import styles from './Numbers.module.css';
  * @property {number[]} samples - Every run.
  */
 
+const FETCH_STATES = /** @type {Record<string, string>} */ ({
+    cold: 'Empty cache',
+    warm: 'Filled cache',
+});
+
 /** @type {Array<{key: Exclude<keyof Row, 'id' | 'samples'>, label: string, numeric?: boolean}>} */
 const COLUMNS = [
+    { key: 'type', label: 'Type' },
     { key: 'project', label: 'Project' },
     { key: 'scenario', label: 'Scenario' },
     { key: 'tool', label: 'Tool' },
@@ -34,7 +41,7 @@ const COLUMNS = [
 ];
 
 /**
- * Sortable table of every install measurement that matches the filters, with each run and a CSV download.
+ * Sortable table of install and fetch measurements matching the filters, with each run and a CSV download.
  * @param {object} props - Component props.
  * @param {Result} props.result - The result file in view.
  * @param {string} props.set - Dependency set id.
@@ -51,12 +58,13 @@ export default function Numbers({ result, set, scenario, tools }) {
         list.find((entry) => entry.id === id)?.label ?? id;
 
     /** @type {Row[]} */
-    const rows = result.installs
+    const installRows = result.installs
         .filter((entry) => everyProject || entry.set === set)
         .filter((entry) => scenario === 'all' || entry.scenario === scenario)
         .filter((entry) => tools.some((tool) => tool.id === entry.tool))
         .map((entry) => ({
-            id: `${entry.set}-${entry.scenario}-${entry.tool}`,
+            id: `install-${entry.set}-${entry.scenario}-${entry.tool}`,
+            type: 'Install',
             project: label(result.sets, entry.set),
             scenario: label(result.scenarios, entry.scenario),
             tool: label(result.meta.tools, entry.tool),
@@ -66,6 +74,25 @@ export default function Numbers({ result, set, scenario, tools }) {
             stdev: entry.stats.stdev,
             samples: entry.samplesMs,
         }));
+    /** @type {Row[]} */
+    const fetchRows =
+        scenario === 'all'
+            ? result.fetches
+                  .filter((entry) => tools.some((tool) => tool.id === entry.tool))
+                  .map((entry) => ({
+                      id: `fetch-${entry.module}-${entry.state}-${entry.tool}`,
+                      type: 'Fetch',
+                      project: entry.module,
+                      scenario: FETCH_STATES[entry.state] ?? entry.state,
+                      tool: label(result.meta.tools, entry.tool),
+                      median: entry.stats.median,
+                      min: entry.stats.min,
+                      max: entry.stats.max,
+                      stdev: entry.stats.stdev,
+                      samples: entry.samplesMs,
+                  }))
+            : [];
+    const rows = [...installRows, ...fetchRows];
     const { key } = sort;
     if (key) {
         rows.sort((a, b) => {
@@ -80,7 +107,7 @@ export default function Numbers({ result, set, scenario, tools }) {
             [...COLUMNS.map((column) => column.label), 'Each run'],
             ...rows.map((row) => [...COLUMNS.map((column) => row[column.key]), row.samples.join(' ')]),
         ]);
-        downloadCsv(`install-times-${platformName(result.meta.platform).toLowerCase()}.csv`, csv);
+        downloadCsv(`timings-${platformName(result.meta.platform).toLowerCase()}.csv`, csv);
     }
 
     return (
@@ -98,7 +125,7 @@ export default function Numbers({ result, set, scenario, tools }) {
                     Download CSV
                 </button>
             </div>
-            <div className={styles.scroll} role="region" aria-label="All install numbers" tabIndex={0}>
+            <div className={styles.scroll} role="region" aria-label="All timing numbers" tabIndex={0}>
                 <table className={styles.table}>
                     <thead>
                         <tr>

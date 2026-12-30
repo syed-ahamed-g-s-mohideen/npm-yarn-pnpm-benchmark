@@ -79,5 +79,7 @@ JSDoc annotations, the tests and the build. TypeScript stays on 6.0 until the li
 
 A tool is called fastest only when each measurement has at least 3 runs, the gap is at least 5% and the middle halves
 (interquartile ranges, Q1 to Q3) do not overlap, so a single slow outlier cannot hide a clear gap. Otherwise it says
-"about the same". Every run, including outliers, is drawn as a dot and listed in the full table, which can be
-downloaded as CSV.
+"about the same". Every install and single-package fetch run, including outliers, is drawn as a dot and listed in the
+full table (with a `Type` column), which can be downloaded as CSV when all scenarios are shown. Disk sizes are
+measured once per project and tool and are stored in [results/ubuntu.json](results/ubuntu.json) and
+[results/windows.json](results/windows.json).
