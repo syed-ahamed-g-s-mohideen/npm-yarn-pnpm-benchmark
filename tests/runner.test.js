@@ -8,6 +8,7 @@ import { TOOLS } from '../bench/config.js';
 import { timeCommand } from '../bench/lib/measure.js';
 import {
     fetchModule,
+    firstRound,
     inSandbox,
     installScenarios,
     mergeReplicates,
@@ -34,15 +35,15 @@ describe('pick', () => {
 });
 
 describe('parseRuns', () => {
-    it('accepts whole numbers from 1 to 10', () => {
+    it('accepts whole numbers from 1 to 7', () => {
         expect(parseRuns('1')).toBe(1);
         expect(parseRuns(5)).toBe(5);
-        expect(parseRuns('10')).toBe(10);
+        expect(parseRuns('7')).toBe(7);
     });
 
     it('rejects non-positive, fractional, non-numeric, and excessive values', () => {
-        for (const bad of ['0', '-1', '1.5', 'abc', '11']) {
-            expect(() => parseRuns(bad), bad).toThrow(/between 1 and 10/);
+        for (const bad of ['0', '-1', '1.5', 'abc', '8']) {
+            expect(() => parseRuns(bad), bad).toThrow(/between 1 and 7/);
         }
     });
 });
@@ -117,6 +118,30 @@ describe('runRounds', () => {
     });
 });
 
+describe('runRounds order', () => {
+    it('starts at the given round, so a second machine continues the order of the first', async () => {
+        vi.spyOn(console, 'log').mockImplementation(() => {});
+        /** @type {string[]} */
+        const used = [];
+        await runRounds({
+            runs: 1,
+            startRound: 3,
+            tools: TOOLS,
+            sets: [],
+            modules: [{ name: 'ms', version: '2.1.3', note: 'test' }],
+            workDir: undefined,
+            retries: [],
+            manifestOf: () => ({ name: 'fixture', version: '1.0.0', private: true }),
+            runStep: async (_box, tool) => {
+                used.push(tool.id);
+                return 10;
+            },
+            buildResults: () => ({}),
+        });
+        expect([...new Set(used)]).toEqual(roundOrders(TOOLS, 1, 3)[0]);
+    });
+});
+
 describe('mergeReplicates', () => {
     it('combines samples and machine metadata across replicates', () => {
         const make = (/** @type {number} */ replicate, /** @type {string} */ cpu, /** @type {number[]} */ ms) => ({
@@ -170,6 +195,17 @@ describe('rotate', () => {
             }
         }
         expect(transitions.size).toBe(12);
+    });
+
+    it('gives every tool every position at least twice over the default of 3 machines with 3 runs', () => {
+        const orders = [1, 2, 3].flatMap((replicate) => roundOrders(TOOLS, 3, firstRound(replicate, 3)));
+        expect(orders).toHaveLength(9);
+        for (const tool of TOOLS) {
+            for (let position = 0; position < TOOLS.length; position += 1) {
+                const times = orders.filter((order) => order[position] === tool.id).length;
+                expect(times, `${tool.id} at position ${position + 1}`).toBeGreaterThanOrEqual(2);
+            }
+        }
     });
 
     it('falls back to cyclic rotation when fewer than four tools are selected', () => {

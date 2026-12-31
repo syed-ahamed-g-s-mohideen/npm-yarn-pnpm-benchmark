@@ -200,8 +200,9 @@ function hasPnpVersion(map, name, version) {
         }
         index += 1;
     }
-    const block = map.slice(bodyStart, index);
-    return block.includes(`"npm:${version}"`) || block.includes(`#npm:${version}"`);
+    // Only a version that opens an entry counts. The same text further inside is a dependency of that entry.
+    const opensEntry = /\["(?:virtual:[^"]*#)?npm:([^"]+)",\s*\{/g;
+    return [...map.slice(bodyStart, index).matchAll(opensEntry)].some((match) => match[1] === version);
 }
 
 /**

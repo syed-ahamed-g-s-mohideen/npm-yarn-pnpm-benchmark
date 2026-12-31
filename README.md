@@ -30,11 +30,12 @@ an empty cache and again with a filled one. Disk use is measured after the first
 - All tools use the same registry, with no minimum release age. Direct dependencies are pinned to exact versions.
 - Install scripts are off, and npm's audit and funding checks are off.
 - One untimed pass primes the registry cache, then the four tools run in a balanced Latin-square order (`ABDC`, `BCAD`,
-  `CDBA`, `DACB`) so each tool takes every position and follows every other tool once across four rounds. The exact
-  order for each round is recorded in the result metadata.
-- The median of runs across separate runner machines is shown with the fastest and slowest run (the Benchmark workflow
-  runs 3 machines per operating system × 3 runs each by default). A failed run is repeated and counted in the results,
-  never dropped silently.
+  `CDBA`, `DACB`) so each tool takes every position and follows every other tool once across four rounds. Each machine
+  goes on where the one before it stops, so in the default of 3 machines with 3 runs every tool takes every position at
+  least twice. The exact order for each round is recorded in the result metadata.
+- The median of all runs is shown with the fastest and slowest run. The Benchmark workflow runs 3 machines per operating
+  system × 3 runs each by default. The results of 28 December 2026 are older than that and come from one machine per
+  system with 5 runs. A failed run is repeated and counted in the results, never dropped silently.
 - npm and Yarn are started with Node, pnpm 12 with its native binary, without npx, Corepack or shell shims.
 
 ## What the numbers can and cannot show

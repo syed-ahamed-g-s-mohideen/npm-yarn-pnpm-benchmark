@@ -94,6 +94,24 @@ describe('verifyInstalled', () => {
         }
     });
 
+    it('rejects a wrong version of a package that depends on another package at the expected version', async () => {
+        const dir = await createSandbox();
+        try {
+            await writeFile(
+                path.join(dir.project, '.pnp.cjs'),
+                [
+                    '["react", [["npm:19.3.1", {"packageDependencies": [["react", "npm:19.3.1"]]}]]],',
+                    '["react-dom", [["virtual:abc#npm:19.2.0", {"packageDependencies": [["react", "npm:19.3.1"]]}]]]',
+                ].join('\n'),
+            );
+            await expect(verifyInstalled(dir, pnp, { 'react-dom': '19.3.1' })).rejects.toThrow(
+                'react-dom@19.3.1 is not in .pnp.cjs',
+            );
+        } finally {
+            await remove(dir.root);
+        }
+    });
+
     it('accepts a Yarn PnP manifest when each package entry matches its plain or virtual version', async () => {
         const dir = await createSandbox();
         try {

@@ -45,8 +45,8 @@ jobs:
                   REPLICATE: ${{ matrix.replicate }}
               shell: bash
               run: |
-                  if ! [[ "$RUNS" =~ ^[0-9]+$ ]] || (( RUNS < 1 || RUNS > 10 )); then
-                      echo "::error::runs must be a whole number between 1 and 10 (got '$RUNS')"
+                  if ! [[ "$RUNS" =~ ^[0-9]+$ ]] || (( RUNS < 1 || RUNS > 7 )); then
+                      echo "::error::runs must be a whole number between 1 and 7 (got '$RUNS')"
                       exit 1
                   fi
                   node bench/run.js --runs "$RUNS" --replicate "$REPLICATE" --out "results/${{ matrix.name }}-r${REPLICATE}.json" --partial "results/local/partial-${{ matrix.name }}-r${REPLICATE}.json"
