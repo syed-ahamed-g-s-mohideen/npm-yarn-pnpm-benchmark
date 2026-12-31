@@ -11,7 +11,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
-import { TOOLS } from '../config.js';
+import { toolById } from '../config.js';
 import { commandArguments, executable } from '../lib/commands.js';
 import { timeCommand } from '../lib/measure.js';
 import { buildEnv, createSandbox, remove, removeInstalled, writeProject } from '../lib/sandbox.js';
@@ -32,15 +32,6 @@ import { summarize } from '../lib/stats.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const FILES = 2000;
-
-/**
- * Finds a tool.
- * @param {string} id - Its id.
- * @returns {ToolSpec} The tool.
- */
-function toolById(id) {
-    return /** @type {ToolSpec} */ (TOOLS.find((tool) => tool.id === id));
-}
 
 /**
  * Installs once.
@@ -81,7 +72,12 @@ async function compareInstalls(set, runs, cases) {
         const sandbox = await createSandbox(entry.parent);
         await writeProject(sandbox, entry.tool, manifest);
         await install(sandbox, entry, 'install'); // fills the cache and writes the lockfile
-        prepared.push({ entry, sandbox, samples: /** @type {number[]} */ ([]) });
+        /**
+         * Time of each round.
+         * @type {number[]}
+         */
+        const samples = [];
+        prepared.push({ entry, sandbox, samples });
     }
     for (let round = 0; round < runs; round += 1) {
         // Each round starts with another case, so none always comes first.
@@ -127,7 +123,9 @@ async function writeFiles(folder, extraFlag) {
  */
 async function compareWrites(runs) {
     const sandbox = await createSandbox();
-    /** @type {number[][]} */
+    /**
+     * @type {number[][]}
+     */
     const samples = [[], []];
     for (let round = 0; round < runs; round += 1) {
         samples[0].push(await writeFiles(path.join(sandbox.temp, 'map'), constants.UV_FS_O_FILEMAP));
@@ -153,7 +151,9 @@ const drive = values['other-drive'];
 const npm = toolById('npm');
 const noFileMap = path.join(HERE, 'no-file-map.cjs').replaceAll('\\', '/');
 
-/** @type {Case[]} */
+/**
+ * @type {Case[]}
+ */
 const cases = [
     { label: 'npm', tool: npm },
     { label: 'npm, files written without a memory map', tool: npm, env: { NODE_OPTIONS: `--require "${noFileMap}"` } },

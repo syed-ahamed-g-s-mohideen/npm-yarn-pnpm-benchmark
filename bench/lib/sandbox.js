@@ -9,7 +9,9 @@ import { REGISTRY } from '../config.js';
  * @import { Manifest, Sandbox, ToolSpec } from '../types.js'
  */
 
-/** Host variables that are safe and needed to start a process or reach the network. */
+/**
+ * Host variables that are safe and needed to start a process or reach the network.
+ */
 const PASSED_THROUGH = [
     'SystemRoot',
     'SystemDrive',
@@ -54,7 +56,9 @@ export async function createSandbox(parent = tmpdir()) {
  * @returns {Record<string, string>} The child environment.
  */
 export function buildEnv(sandbox, tool, immutable, host = process.env) {
-    /** @type {Record<string, string>} */
+    /**
+     * @type {Record<string, string>}
+     */
     const env = {};
     for (const name of PASSED_THROUGH) {
         if (host[name] !== undefined) {
@@ -67,13 +71,13 @@ export function buildEnv(sandbox, tool, immutable, host = process.env) {
      * @param {string} name - Entry name.
      * @returns {string} Full path.
      */
-    const inHome = (/** @type {string} */ name) => path.join(sandbox.home, name);
+    const inHome = (name) => path.join(sandbox.home, name);
     /**
      * A path inside the run's cache directory.
      * @param {string} name - Entry name.
      * @returns {string} Full path.
      */
-    const inCache = (/** @type {string} */ name) => path.join(sandbox.cache, name);
+    const inCache = (name) => path.join(sandbox.cache, name);
     Object.assign(env, {
         PATH: [path.dirname(process.execPath), ...system].join(path.delimiter),
         HOME: sandbox.home,
@@ -238,9 +242,13 @@ export async function verifyInstalled(sandbox, tool, expected) {
         if (!existsSync(file)) {
             throw new Error(`${name} was not installed`);
         }
-        const found = /** @type {Manifest} */ (JSON.parse(await readFile(file, 'utf8'))).version;
-        if (found !== version) {
-            throw new Error(`Expected ${name}@${version}, found ${found}`);
+        /**
+         * The manifest of the installed package.
+         * @type {Manifest}
+         */
+        const installed = JSON.parse(await readFile(file, 'utf8'));
+        if (installed.version !== version) {
+            throw new Error(`Expected ${name}@${version}, found ${installed.version}`);
         }
     }
 }

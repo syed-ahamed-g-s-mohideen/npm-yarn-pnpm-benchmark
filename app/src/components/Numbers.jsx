@@ -23,12 +23,18 @@ import styles from './Numbers.module.css';
  * @property {number[]} samples - Every run.
  */
 
-const FETCH_STATES = /** @type {Record<string, string>} */ ({
+/**
+ * The words for each cache state of a fetch.
+ * @type {Record<string, string>}
+ */
+const FETCH_STATES = {
     cold: 'Empty cache',
     warm: 'Filled cache',
-});
+};
 
-/** @type {Array<{key: Exclude<keyof Row, 'id' | 'samples'>, label: string, numeric?: boolean}>} */
+/**
+ * @type {Array<{key: Exclude<keyof Row, 'id' | 'samples'>, label: string, numeric?: boolean}>}
+ */
 const COLUMNS = [
     { key: 'type', label: 'Type' },
     { key: 'project', label: 'Project' },
@@ -41,6 +47,12 @@ const COLUMNS = [
 ];
 
 /**
+ * The column sorted by, none at first, and whether upwards (1) or downwards (-1).
+ * @type {{key: (typeof COLUMNS)[number]['key'] | null, direction: number}}
+ */
+const UNSORTED = { key: null, direction: 1 };
+
+/**
  * Sortable table of install and fetch measurements matching the filters, with each run and a CSV download.
  * @param {object} props - Component props.
  * @param {Result} props.result - The result file in view.
@@ -50,9 +62,7 @@ const COLUMNS = [
  * @returns {import('react').ReactElement} The table.
  */
 export default function Numbers({ result, set, scenario, tools }) {
-    const [sort, setSort] = useState(
-        /** @type {{key: (typeof COLUMNS)[number]['key'] | null, direction: number}} */ ({ key: null, direction: 1 }),
-    );
+    const [sort, setSort] = useState(UNSORTED);
     const [everyProject, setEveryProject] = useState(false);
     /**
      * The name a reader knows an entry by.
@@ -60,10 +70,11 @@ export default function Numbers({ result, set, scenario, tools }) {
      * @param {string} id - Id to look up.
      * @returns {string} Its label, or the id when the list does not have it.
      */
-    const label = (/** @type {Array<{id: string, label: string}>} */ list, /** @type {string} */ id) =>
-        list.find((entry) => entry.id === id)?.label ?? id;
+    const label = (list, id) => list.find((entry) => entry.id === id)?.label ?? id;
 
-    /** @type {Row[]} */
+    /**
+     * @type {Row[]}
+     */
     const installRows = result.installs
         .filter((entry) => everyProject || entry.set === set)
         .filter((entry) => scenario === 'all' || entry.scenario === scenario)
@@ -80,7 +91,9 @@ export default function Numbers({ result, set, scenario, tools }) {
             stdev: entry.stats.stdev,
             samples: entry.samplesMs,
         }));
-    /** @type {Row[]} */
+    /**
+     * @type {Row[]}
+     */
     const fetchRows =
         scenario === 'all'
             ? result.fetches
@@ -107,7 +120,9 @@ export default function Numbers({ result, set, scenario, tools }) {
         });
     }
 
-    /** Saves the rows in view, with times in milliseconds. */
+    /**
+     * Saves the rows in view, with times in milliseconds.
+     */
     function download() {
         const csv = toCsv([
             [...COLUMNS.map((column) => column.label), 'Each run'],

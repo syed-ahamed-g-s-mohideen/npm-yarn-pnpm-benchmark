@@ -26,7 +26,7 @@ export default function Fetches({ result, tools }) {
      * @returns {Result['fetches'][number]} The measurement.
      * @throws {Error} When the file has none.
      */
-    const find = (/** @type {string} */ module, /** @type {string} */ tool) => {
+    const find = (module, tool) => {
         const found = result.fetches.find(
             (entry) => entry.module === module && entry.tool === tool && entry.state === state,
         );

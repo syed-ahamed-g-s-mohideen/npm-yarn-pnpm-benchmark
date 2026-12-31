@@ -43,7 +43,9 @@ import { must, requireOneOf } from './options.js';
  */
 
 export const ALL_SCENARIOS = 'All scenarios';
-/** Shown in the summary and by project while every scenario is selected. */
+/**
+ * Shown in the summary and by project while every scenario is selected.
+ */
 const HEADLINE_SCENARIO = 'cold-lock';
 
 /**
@@ -85,7 +87,9 @@ function read(name) {
     return JSON.parse(readFileSync(new URL(`../../../results/${name}.json`, import.meta.url), 'utf8'));
 }
 
-/** The published numbers. The tests compare the page with them, so new results need no new tests. */
+/**
+ * The published numbers. The tests compare the page with them, so new results need no new tests.
+ */
 export const published = { linux: read('ubuntu'), windows: read('windows') };
 
 /**

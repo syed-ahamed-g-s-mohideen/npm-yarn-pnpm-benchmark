@@ -117,16 +117,27 @@ async function main() {
     if (workDir && !existsSync(workDir)) {
         throw new Error(`--work-dir ${workDir} does not exist`);
     }
-    /** @type {Array<{label: string, reason: string}>} */
+    /**
+     * @type {Array<{label: string, reason: string}>}
+     */
     const retries = [];
-    /** @type {Map<string, Manifest>} */
+    /**
+     * @type {Map<string, Manifest>}
+     */
     const manifests = new Map();
     /**
      * The manifest of a dependency set, loaded above.
      * @param {string} id - Set id.
      * @returns {Manifest} Its package.json.
+     * @throws {Error} When the set was not loaded.
      */
-    const manifestOf = (/** @type {string} */ id) => /** @type {Manifest} */ (manifests.get(id));
+    const manifestOf = (id) => {
+        const manifest = manifests.get(id);
+        if (!manifest) {
+            throw new Error(`No manifest was loaded for ${id}`);
+        }
+        return manifest;
+    };
     for (const set of sets) {
         const file = path.join(HERE, 'fixtures', set.id, 'package.json');
         manifests.set(set.id, JSON.parse(await readFile(file, 'utf8')));
@@ -151,17 +162,13 @@ async function main() {
      * @param {number} completed - Rounds finished.
      * @returns {object} The result file.
      */
-    const buildResults = (
-        /** @type {Map<string, number[]>} */ samples,
-        /** @type {object[]} */ sizes,
-        /** @type {number} */ completed,
-    ) => {
+    const buildResults = (samples, sizes, completed) => {
         /**
          * The runs of one measurement and their summary.
          * @param {string} key - Which measurement.
          * @returns {{samplesMs: number[], stats: ReturnType<typeof summarize>}} Samples and statistics.
          */
-        const timing = (/** @type {string} */ key) => {
+        const timing = (key) => {
             const samplesMs = samples.get(key) ?? [];
             return { samplesMs, stats: summarize(samplesMs) };
         };

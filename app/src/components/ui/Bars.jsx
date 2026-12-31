@@ -28,7 +28,7 @@ export default function Bars({ label, rows, scale }) {
      * @param {number} value - Value in the unit of the rows.
      * @returns {string} Distance from the start as a CSS percentage.
      */
-    const percent = (/** @type {number} */ value) => `${(value / full) * 100}%`;
+    const percent = (value) => `${(value / full) * 100}%`;
     return (
         <div className={styles.container}>
             <ul className={styles.list} aria-label={label}>

@@ -62,7 +62,9 @@ export function toolVersions() {
 export function executable(tool) {
     const modules = path.join(TOOLS_DIR, 'node_modules');
     let file;
-    /** @type {string[]} */
+    /**
+     * @type {string[]}
+     */
     let prefix = [];
     if (tool.family === 'pnpm') {
         const suffix = process.platform === 'win32' ? '.exe' : '';

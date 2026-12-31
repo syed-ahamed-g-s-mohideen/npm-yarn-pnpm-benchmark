@@ -23,7 +23,9 @@ import { summarize } from './stats.js';
  * @typedef {(sandbox: Sandbox, tool: ToolSpec, action: Action, expected: Record<string, string>, spec?: string) => Promise<number>} StepFn
  */
 
-/** How many times a failed run is repeated before the whole benchmark fails. Every retry is recorded. */
+/**
+ * How many times a failed run is repeated before the whole benchmark fails. Every retry is recorded.
+ */
 export const RETRIES = 2;
 
 /**
@@ -146,7 +148,7 @@ export async function inSandbox(label, workDir, retries, task) {
             if (attempt >= RETRIES) {
                 throw error;
             }
-            const { message } = /** @type {Error} */ (error);
+            const message = error instanceof Error ? error.message : String(error);
             const reason = message.split('\n')[0];
             console.warn(`Retrying ${label}: ${message}`);
             retries.push({ label, reason });
@@ -167,7 +169,9 @@ export async function inSandbox(label, workDir, retries, task) {
 export async function installScenarios(sandbox, tool, manifest, runStep) {
     const direct = { ...manifest.dependencies, ...manifest.devDependencies };
     const added = { ...direct, [ADDED_PACKAGE.name]: ADDED_PACKAGE.version };
-    /** @type {Record<string, number>} */
+    /**
+     * @type {Record<string, number>}
+     */
     const times = {};
     await writeProject(sandbox, tool, manifest);
 
@@ -254,7 +258,9 @@ export async function runRounds({
     buildResults,
     partialPath,
 }) {
-    /** @type {Map<string, number[]>} */
+    /**
+     * @type {Map<string, number[]>}
+     */
     const samples = new Map();
     /**
      * Adds one timed run to the samples of a measurement, in whole milliseconds.
@@ -262,9 +268,10 @@ export async function runRounds({
      * @param {number} value - Milliseconds of the run.
      * @returns {Map<string, number[]>} All samples so far.
      */
-    const record = (/** @type {string} */ key, /** @type {number} */ value) =>
-        samples.set(key, [...(samples.get(key) ?? []), Math.round(value)]);
-    /** @type {object[]} */
+    const record = (key, value) => samples.set(key, [...(samples.get(key) ?? []), Math.round(value)]);
+    /**
+     * @type {object[]}
+     */
     const sizes = [];
 
     for (let run = 0; run < runs; run += 1) {
@@ -375,15 +382,16 @@ export function mergeReplicates(files) {
      * @returns {ReturnType<typeof mergeReplicates>['installs']} The merged entries, in the order of the first file.
      * @throws {Error} When a replicate lacks one of them.
      */
-    const mergeEntries = (
-        /** @type {'installs' | 'fetches'} */ field,
-        /** @type {(entry: ReplicateEntry) => string} */ keyOf,
-    ) =>
+    const mergeEntries = (field, keyOf) =>
         first[field].map((entry) => {
             const key = keyOf(entry);
-            /** @type {Array<{replicate: number, cpu: string, samplesMs: number[]}>} */
+            /**
+             * @type {Array<{replicate: number, cpu: string, samplesMs: number[]}>}
+             */
             const replicates = [];
-            /** @type {number[]} */
+            /**
+             * @type {number[]}
+             */
             const samplesMs = [];
             for (let index = 0; index < files.length; index += 1) {
                 const file = files[index];

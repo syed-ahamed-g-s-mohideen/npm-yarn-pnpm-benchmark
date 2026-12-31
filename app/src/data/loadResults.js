@@ -1,8 +1,12 @@
-/** @import { Result } from '../types.js' */
+/**
+ * @import { Result } from '../types.js'
+ */
 
-const FILES = /** @type {Record<string, Result>} */ (
-    import.meta.glob('../../../results/*.json', { eager: true, import: 'default' })
-);
+/**
+ * Each committed result file by its path. The build tool cannot tell what is in them.
+ * @type {Record<string, any>}
+ */
+const FILES = import.meta.glob('../../../results/*.json', { eager: true, import: 'default' });
 
 /**
  * The result files committed by the benchmark workflow. Local smoke runs are never shown.

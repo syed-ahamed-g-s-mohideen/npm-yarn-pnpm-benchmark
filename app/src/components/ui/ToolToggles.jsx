@@ -18,7 +18,7 @@ export default function ToolToggles({ tools, selected, onChange }) {
      * @param {string} id - Tool id.
      * @returns {void}
      */
-    const toggle = (/** @type {string} */ id) =>
+    const toggle = (id) =>
         onChange(selected.includes(id) ? selected.filter((other) => other !== id) : [...selected, id]);
     return (
         <div className={styles.group} role="group" aria-label="Tools shown">

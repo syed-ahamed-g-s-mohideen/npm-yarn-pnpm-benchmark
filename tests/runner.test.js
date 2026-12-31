@@ -4,7 +4,7 @@ import path from 'node:path';
 
 import { describe, expect, it, vi } from 'vitest';
 
-import { TOOLS } from '../bench/config.js';
+import { toolById, TOOLS } from '../bench/config.js';
 import { timeCommand } from '../bench/lib/measure.js';
 import {
     fetchModule,
@@ -20,8 +20,18 @@ import {
 import { createSandbox, remove, removeCache, removeInstalled, removeLockfile } from '../bench/lib/sandbox.js';
 import { summarize } from '../bench/lib/stats.js';
 
-const npm = /** @type {import('../bench/types.js').ToolSpec} */ (TOOLS.find((tool) => tool.id === 'npm'));
-const yarn = /** @type {import('../bench/types.js').ToolSpec} */ (TOOLS.find((tool) => tool.id === 'yarn-nm'));
+const npm = toolById('npm');
+const yarn = toolById('yarn-nm');
+
+describe('toolById', () => {
+    it.each(TOOLS)('finds $id', (tool) => {
+        expect(toolById(tool.id)).toBe(tool);
+    });
+
+    it('names the tools it knows when asked for another', () => {
+        expect(() => toolById('yarn')).toThrow('Unknown tool "yarn". Use one of: npm, pnpm, yarn-nm, yarn-pnp.');
+    });
+});
 
 describe('pick', () => {
     it('returns all entries when nothing is specified and filters by key', () => {
@@ -139,7 +149,9 @@ describe('runRounds', () => {
 describe('runRounds order', () => {
     it('starts at the given round, so a second machine continues the order of the first', async () => {
         vi.spyOn(console, 'log').mockImplementation(() => {});
-        /** @type {string[]} */
+        /**
+         * @type {string[]}
+         */
         const used = [];
         await runRounds({
             runs: 1,
@@ -184,7 +196,7 @@ describe('mergeReplicates', () => {
          * @returns {import('../bench/lib/runner.js').ReplicateFile & Record<string, unknown> & Record<'installs' | 'fetches',
          * Array<Record<string, unknown>>>} The result file.
          */
-        const make = (/** @type {number} */ replicate, /** @type {string} */ cpu, /** @type {number[]} */ ms) => ({
+        const make = (replicate, cpu, ms) => ({
             schema: 1,
             meta: {
                 cpu,
@@ -260,7 +272,9 @@ describe('rotate', () => {
 describe('inSandbox', () => {
     it('records failed attempts and returns when a retry succeeds', async () => {
         vi.spyOn(console, 'warn').mockImplementation(() => {});
-        /** @type {Array<{label: string, reason: string}>} */
+        /**
+         * @type {Array<{label: string, reason: string}>}
+         */
         const retries = [];
         let calls = 0;
         const result = await inSandbox('test task', undefined, retries, async () => {
@@ -279,7 +293,9 @@ describe('inSandbox', () => {
 
     it('throws on the third failure', async () => {
         vi.spyOn(console, 'warn').mockImplementation(() => {});
-        /** @type {Array<{label: string, reason: string}>} */
+        /**
+         * @type {Array<{label: string, reason: string}>}
+         */
         const retries = [];
         let calls = 0;
         await expect(
@@ -299,7 +315,9 @@ describe('installScenarios', () => {
     it('runs actions in order and clears the cache before cold-lock', async () => {
         const sandbox = await createSandbox();
         try {
-            /** @type {Array<{action: string, cacheExists: boolean, lockExists: boolean, installedExists: boolean}>} */
+            /**
+             * @type {Array<{action: string, cacheExists: boolean, lockExists: boolean, installedExists: boolean}>}
+             */
             const calls = [];
             /**
              * Stands in for a timed command: records what was on disk and leaves what the action would.
@@ -308,11 +326,7 @@ describe('installScenarios', () => {
              * @param {string} action - What the step would run.
              * @returns {Promise<number>} A time.
              */
-            const fakeStep = async (
-                /** @type {import('../bench/types.js').Sandbox} */ box,
-                /** @type {import('../bench/types.js').ToolSpec} */ _tool,
-                /** @type {string} */ action,
-            ) => {
+            const fakeStep = async (box, _tool, action) => {
                 const cacheExists = existsSync(path.join(box.cache, 'entry'));
                 const lockExists = existsSync(path.join(box.project, 'package-lock.json'));
                 const installedExists = existsSync(path.join(box.project, 'node_modules'));
@@ -357,7 +371,9 @@ describe('fetchModule', () => {
     it('removes installed packages and lockfile between cold and warm fetches', async () => {
         const sandbox = await createSandbox();
         try {
-            /** @type {boolean[]} */
+            /**
+             * @type {boolean[]}
+             */
             const lockStates = [];
             const times = await fetchModule(sandbox, npm, { name: 'ms', version: '2.1.3' }, async (box) => {
                 lockStates.push(existsSync(path.join(box.project, 'package-lock.json')));

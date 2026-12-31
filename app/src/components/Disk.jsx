@@ -8,11 +8,15 @@ import Section from './ui/Section.jsx';
  * @import { Result, Tool } from '../types.js'
  */
 
-const MEASURES = /** @type {const} */ ([
+/**
+ * The size each bar chart draws, its title and its explanation.
+ * @type {Array<['projectBytes' | 'cacheBytes' | 'totalBytes', string, string]>}
+ */
+const MEASURES = [
     ['projectBytes', 'Project folder', 'What sits next to your code.'],
     ['cacheBytes', 'Cache or store', 'What is kept for next time.'],
     ['totalBytes', 'Both together', 'Files shared by hard link are counted once.'],
-]);
+];
 
 /**
  * Disk use after a first install, all three measures on one scale.

@@ -35,9 +35,13 @@ function machineFile(replicate, samplesMs) {
 }
 
 describe('mergeMachineFiles', () => {
-    /** @type {string} */
+    /**
+     * @type {string}
+     */
     let dir;
-    /** @type {string[]} */
+    /**
+     * @type {string[]}
+     */
     let log;
 
     beforeEach(async () => {

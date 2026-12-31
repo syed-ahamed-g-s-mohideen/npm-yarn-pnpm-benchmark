@@ -17,7 +17,7 @@ export function timeCommand(file, args, { cwd, env, timeoutMs = TIMEOUT_MS }) {
          * Keeps the end of what the command printed, for the error message.
          * @param {Buffer} chunk - New output.
          */
-        const keep = (/** @type {Buffer} */ chunk) => {
+        const keep = (chunk) => {
             output = (output + chunk).slice(-4000);
         };
         const started = performance.now();

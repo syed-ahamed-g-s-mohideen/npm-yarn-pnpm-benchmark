@@ -1,6 +1,12 @@
-/** @import { Verdict } from './compare.js' */
+/**
+ * @import { Verdict } from './compare.js'
+ */
 
-const PLATFORMS = /** @type {Record<string, string>} */ ({ linux: 'Ubuntu', win32: 'Windows', darwin: 'macOS' });
+/**
+ * The name of each platform a result file can give.
+ * @type {Record<string, string>}
+ */
+const PLATFORMS = { linux: 'Ubuntu', win32: 'Windows', darwin: 'macOS' };
 
 /**
  * A duration in the unit that reads best.
@@ -8,7 +14,8 @@ const PLATFORMS = /** @type {Record<string, string>} */ ({ linux: 'Ubuntu', win3
  * @returns {string} For example "840 ms", "12.3 s" or "2 min 05 s".
  */
 export function formatMs(ms) {
-    if (ms < 1000) {
+    // Each limit is where rounding would reach the next unit
+    if (ms < 999.5) {
         return `${Math.round(ms)} ms`;
     }
     if (ms < 59_950) {
@@ -24,10 +31,10 @@ export function formatMs(ms) {
  * @returns {string} For example "512 kB", "84.2 MB" or "1.07 GB".
  */
 export function formatBytes(bytes) {
-    if (bytes < 1e6) {
+    if (bytes < 999_500) {
         return `${Math.round(bytes / 1e3)} kB`;
     }
-    if (bytes >= 1e9) {
+    if (bytes >= 999_500_000) {
         return `${(bytes / 1e9).toFixed(2)} GB`;
     }
     return `${(bytes / 1e6).toFixed(bytes < 1e8 ? 1 : 0)} MB`;

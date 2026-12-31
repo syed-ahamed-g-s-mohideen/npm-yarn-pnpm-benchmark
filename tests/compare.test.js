@@ -8,7 +8,9 @@ import { mergeReplicates } from '../bench/lib/runner.js';
 import { summarize } from '../bench/lib/stats.js';
 import { fakeResult, timing } from './results.fixture.js';
 
-/** @import { FetchEntry, InstallEntry, Result, Timing } from '../app/src/types.js' */
+/**
+ * @import { FetchEntry, InstallEntry, Result, Timing } from '../app/src/types.js'
+ */
 
 /**
  * Timing built from raw millisecond samples.
@@ -62,7 +64,9 @@ function isLargeClearGap(leader, entry) {
  * @returns {string[]} One line per wrong verdict.
  */
 function hiddenGaps(result) {
-    /** @type {Map<string, (InstallEntry | FetchEntry)[]>} */
+    /**
+     * @type {Map<string, (InstallEntry | FetchEntry)[]>}
+     */
     const groups = new Map();
     for (const entry of result.installs) {
         const key = `install:${entry.set}:${entry.scenario}`;
@@ -201,7 +205,7 @@ describe('compareTimings', () => {
          * @param {number[]} medians - Middle run of each tool.
          * @returns {import('../bench/lib/runner.js').ReplicateFile} Its result file.
          */
-        const machine = (/** @type {number} */ replicate, /** @type {number[]} */ medians) => {
+        const machine = (replicate, medians) => {
             const base = fakeResult();
             return {
                 ...base,
@@ -223,9 +227,11 @@ describe('compareTimings', () => {
                 })),
             };
         };
-        const merged = /** @type {Result} */ (
-            /** @type {unknown} */ (mergeReplicates([machine(1, [9000, 1000, 1500]), machine(2, [8000, 2000, 1200])]))
-        );
+        /**
+         * The merged file, which the page reads as a published result.
+         * @type {any}
+         */
+        const merged = mergeReplicates([machine(1, [9000, 1000, 1500]), machine(2, [8000, 2000, 1200])]);
         expect(hiddenGaps(merged)).toEqual([]);
         expect(compareTimings(merged.installs).map((verdict) => verdict.kind)).toEqual(['slower', 'tie', 'tie']);
     });

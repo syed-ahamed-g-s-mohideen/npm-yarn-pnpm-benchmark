@@ -20,14 +20,20 @@ function subscribe(onChange) {
  */
 export function useTheme() {
     const system = useSyncExternalStore(subscribe, () => (window.matchMedia?.(QUERY).matches ? 'dark' : 'light'));
-    const [chosen, setChosen] = useState(() => /** @type {'light' | 'dark' | undefined} */ (readChoice()));
+    const [chosen, setChosen] = useState(readChoice);
     const theme = chosen ?? system;
 
-    /** Switches to the other theme and remembers it. */
+    /**
+     * Switches to the other theme and remembers it.
+     */
     function toggle() {
         const next = theme === 'dark' ? 'light' : 'dark';
         document.documentElement.dataset.theme = next;
-        window.localStorage?.setItem('theme', next);
+        try {
+            window.localStorage?.setItem('theme', next);
+        } catch {
+            // Site data is blocked: the pick lasts for this visit
+        }
         setChosen(next);
     }
 
@@ -36,8 +42,9 @@ export function useTheme() {
 
 /**
  * The theme already set on the page, if any.
- * @returns {string | undefined} "light", "dark" or nothing.
+ * @returns {'light' | 'dark' | undefined} The theme, or nothing while the page follows the system.
  */
 function readChoice() {
-    return document.documentElement.dataset.theme;
+    const { theme } = document.documentElement.dataset;
+    return theme === 'light' || theme === 'dark' ? theme : undefined;
 }

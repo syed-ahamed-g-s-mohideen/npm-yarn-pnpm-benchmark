@@ -99,9 +99,13 @@ describe('App', () => {
     });
 
     it('sorts the numbers table, toggles every project, and exports CSV', async () => {
-        let exportedBlob = /** @type {Blob | undefined} */ (undefined);
+        /**
+         * Every file the page asked to save.
+         * @type {Blob[]}
+         */
+        const exported = [];
         const createObjectURL = vi.fn((blob) => {
-            exportedBlob = blob;
+            exported.push(blob);
             return 'blob:test';
         });
         const revokeObjectURL = vi.fn();
@@ -152,7 +156,7 @@ describe('App', () => {
         expect(createObjectURL).toHaveBeenCalledTimes(1);
         expect(clickSpy).toHaveBeenCalledTimes(1);
         expect(revokeObjectURL).toHaveBeenCalledWith('blob:test');
-        const csv = await exportedBlob?.text();
+        const csv = await exported.at(-1)?.text();
         expect(csv).toContain('"Type","Project","Scenario","Tool","Median","Fastest","Slowest","Std dev","Each run"');
         expect(csv).toContain('"Install","Large set","Second scenario","npm","9000"');
         expect(csv).toContain('"Install","Small set","First scenario","pnpm","1000"');
@@ -164,10 +168,14 @@ describe('App', () => {
     });
 
     it('includes lodash with an empty cache in the CSV for committed results', async () => {
-        let exportedBlob = /** @type {Blob | undefined} */ (undefined);
+        /**
+         * Every file the page asked to save.
+         * @type {Blob[]}
+         */
+        const exported = [];
         Object.defineProperty(URL, 'createObjectURL', {
             value: vi.fn((blob) => {
-                exportedBlob = blob;
+                exported.push(blob);
                 return 'blob:test';
             }),
             configurable: true,
@@ -178,7 +186,7 @@ describe('App', () => {
         render(<App results={[loadResults()[0]]} />);
         fireEvent.click(screen.getByText('All numbers'));
         fireEvent.click(screen.getByRole('button', { name: 'Download CSV' }));
-        const csv = await exportedBlob?.text();
+        const csv = await exported.at(-1)?.text();
         expect(csv).toContain('"Fetch","lodash","Empty cache","npm"');
     });
 
@@ -308,10 +316,10 @@ describe('accessibility styles', () => {
          * @param {string} token - Custom property name.
          * @returns {string} Its hex colour.
          */
-        const lightOf = (/** @type {string} */ token) => {
+        const lightOf = (token) => {
             const match = tokens.match(new RegExp(`${token}:\\s*light-dark\\((#[0-9a-fA-F]{3,6}),`));
             expect(match, token).not.toBeNull();
-            return /** @type {RegExpMatchArray} */ (match)[1];
+            return match?.[1] ?? '';
         };
         const pnpm = lightOf('--tool-pnpm');
         const wash = lightOf('--wash');

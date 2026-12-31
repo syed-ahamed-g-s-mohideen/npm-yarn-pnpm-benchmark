@@ -1,4 +1,6 @@
-/** @import { InstallEntry, Result, Timing, Tool } from '../types.js' */
+/**
+ * @import { InstallEntry, Result, Timing, Tool } from '../types.js'
+ */
 
 const PRACTICAL_RATIO = 1.05;
 const MIN_RUNS = 3;

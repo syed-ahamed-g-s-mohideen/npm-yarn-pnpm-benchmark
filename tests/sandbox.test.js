@@ -4,7 +4,7 @@ import path from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { TOOLS } from '../bench/config.js';
+import { toolById, TOOLS } from '../bench/config.js';
 import { commandArguments } from '../bench/lib/commands.js';
 import { buildEnv, createSandbox, remove, removeCache, verifyInstalled } from '../bench/lib/sandbox.js';
 
@@ -13,7 +13,7 @@ import { buildEnv, createSandbox, remove, removeCache, verifyInstalled } from '.
  * @param {string} name - Entry name.
  * @returns {string} Full path.
  */
-const at = (/** @type {string} */ name) => path.join(path.sep, 'run', name);
+const at = (name) => path.join(path.sep, 'run', name);
 const sandbox = { root: at(''), project: at('project'), cache: at('cache'), home: at('home'), temp: at('tmp') };
 const host = {
     HOME: '/home/someone',
@@ -38,11 +38,21 @@ const SHARED_PATH_VARS = [
     'TMP',
     'TMPDIR',
 ];
-const TOOL_PATH_VARS = /** @type {Record<string, string[]>} */ ({
+/**
+ * The variables that keep each family of tools inside the run directory.
+ * @type {Record<string, string[]>}
+ */
+const TOOL_PATH_VARS = {
     npm: ['npm_config_cache', 'npm_config_globalconfig', 'npm_config_userconfig'],
     pnpm: ['PNPM_CONFIG_STORE_DIR', 'PNPM_CONFIG_CACHE_DIR', 'PNPM_CONFIG_STATE_DIR'],
     yarn: ['YARN_GLOBAL_FOLDER'],
-});
+};
+
+/**
+ * Every action the runner can ask a tool for.
+ * @type {import('../bench/types.js').Action[]}
+ */
+const ACTIONS = ['install', 'installLocked', 'reinstall', 'add'];
 
 describe('buildEnv', () => {
     it.each(TOOLS)('keeps every $id cache and home inside the run directory', (tool) => {
@@ -62,29 +72,26 @@ describe('buildEnv', () => {
     });
 
     it('sets the Yarn linker and only freezes the lockfile when asked', () => {
-        const pnp = TOOLS.find((tool) => tool.id === 'yarn-pnp');
-        expect(buildEnv(sandbox, /** @type {import('../bench/types.js').ToolSpec} */ (pnp), true, host)).toMatchObject({
+        const pnp = toolById('yarn-pnp');
+        expect(buildEnv(sandbox, pnp, true, host)).toMatchObject({
             YARN_NODE_LINKER: 'pnp',
             YARN_ENABLE_IMMUTABLE_INSTALLS: 'true',
         });
-        expect(
-            buildEnv(sandbox, /** @type {import('../bench/types.js').ToolSpec} */ (pnp), false, host)
-                .YARN_ENABLE_IMMUTABLE_INSTALLS,
-        ).toBe('false');
+        expect(buildEnv(sandbox, pnp, false, host).YARN_ENABLE_IMMUTABLE_INSTALLS).toBe('false');
     });
 });
 
 describe('commandArguments', () => {
     it.each(TOOLS)('never lets $id run install scripts', (tool) => {
         const skip = tool.family === 'yarn' ? '--mode=skip-build' : '--ignore-scripts';
-        for (const action of /** @type {const} */ (['install', 'installLocked', 'reinstall', 'add'])) {
+        for (const action of ACTIONS) {
             expect(commandArguments(tool, action)).toContain(skip);
         }
     });
 });
 
 describe('verifyInstalled', () => {
-    const pnp = /** @type {import('../bench/types.js').ToolSpec} */ (TOOLS.find((tool) => tool.id === 'yarn-pnp'));
+    const pnp = toolById('yarn-pnp');
 
     it('rejects a Yarn PnP manifest where the expected version belongs to a different package', async () => {
         const dir = await createSandbox();

@@ -19,7 +19,9 @@ import Section from './components/ui/Section.jsx';
  * @import { Result } from './types.js'
  */
 
-/** Shown in the summary and project comparison while every scenario is selected: the usual CI install. */
+/**
+ * Shown in the summary and project comparison while every scenario is selected: the usual CI install.
+ */
 const HEADLINE_SCENARIO = 'cold-lock';
 
 /**

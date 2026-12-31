@@ -13,7 +13,9 @@ import { mergeReplicates, writeJson } from './runner.js';
  * @returns {Promise<string[]>} Systems whose results were replaced.
  */
 export async function mergeMachineFiles(dir, names, machines) {
-    /** @type {string[]} */
+    /**
+     * @type {string[]}
+     */
     const merged = [];
     for (const name of names) {
         const expected = Array.from({ length: machines }, (_, index) => ({

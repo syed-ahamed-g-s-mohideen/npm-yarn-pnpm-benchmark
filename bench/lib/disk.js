@@ -11,13 +11,12 @@ export async function diskUsage(roots) {
     const seen = new Set();
     let bytes = 0;
     const pending = [...roots];
-    while (pending.length > 0) {
-        const current = /** @type {string} */ (pending.pop());
+    for (let current = pending.pop(); current !== undefined; current = pending.pop()) {
         let info;
         try {
             info = await lstat(current, { bigint: true });
         } catch (error) {
-            if (/** @type {NodeJS.ErrnoException} */ (error).code === 'ENOENT') {
+            if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
                 continue;
             }
             throw error;
