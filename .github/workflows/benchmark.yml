@@ -22,12 +22,13 @@ jobs:
         strategy:
             fail-fast: false
             matrix:
+                os: [ubuntu-latest, windows-latest]
+                replicate: [1, 2, 3]
                 include:
                     - os: ubuntu-latest
                       name: ubuntu
                     - os: windows-latest
                       name: windows
-                replicate: [1, 2, 3]
         runs-on: ${{ matrix.os }}
         # The Windows job has taken just under three hours for 5 runs, almost all of it npm.
         timeout-minutes: 300
@@ -65,7 +66,7 @@ jobs:
 
     publish:
         needs: measure
-        # Only commit from main with at least 3 runs per machine (9 total across 3 replicates).
+        # Only commit from main, with at least 3 runs on each of the 3 machines per system.
         if: >-
             ${{
                 !cancelled() &&
@@ -90,25 +91,9 @@ jobs:
                   pattern: results-*
                   path: results
                   merge-multiple: true
-            - name: Merge replicates
-              run: |
-                  node --input-type=module -e "
-                      import { readdirSync, readFileSync, rmSync } from 'node:fs';
-                      import { mergeReplicates, writeJson } from './bench/lib/runner.js';
-                      for (const name of ['ubuntu', 'windows']) {
-                          const matched = readdirSync('results')
-                              .filter((file) => file.startsWith(name + '-r') && file.endsWith('.json'))
-                              .sort();
-                          if (matched.length === 0) {
-                              continue;
-                          }
-                          const files = matched.map((file) => JSON.parse(readFileSync('results/' + file, 'utf8')));
-                          await writeJson('results/' + name + '.json', mergeReplicates(files));
-                          for (const file of matched) {
-                              rmSync('results/' + file);
-                          }
-                      }
-                  "
+            # A system with a missing machine keeps its old results.
+            - name: Merge the results of all machines
+              run: node bench/publish.js --machines 3
             - name: Check the results before committing
               run: npm test
             - name: Commit the results
