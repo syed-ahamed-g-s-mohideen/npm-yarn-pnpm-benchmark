@@ -41,7 +41,6 @@ export class ComparisonPage {
         this.matrix = page.getByRole('region', { name: 'Comparison matrix' });
         this.scenario = page.getByRole('combobox', { name: 'Scenario' });
         this.installCharts = page.getByRole('list', { name: /^Install time:/ });
-        this.toolButtons = page.getByRole('group', { name: 'Tools shown' }).getByRole('button');
         this.themeButton = page.getByRole('button', { name: /^Use (light|dark) theme$/ });
         this.numbers = page.getByRole('region', { name: 'All timing numbers' });
         this.numberRows = this.numbers.locator('tbody tr');
@@ -71,6 +70,15 @@ export class ComparisonPage {
     async choose(group, name) {
         await this.page.getByRole('group', { name: group }).getByText(name, { exact: true }).click();
         await expect(this.choice(group, name)).toBeChecked();
+    }
+
+    /**
+     * The button that switches a tool on and off.
+     * @param {string} name - Label of the tool.
+     * @returns {import('@playwright/test').Locator} The button.
+     */
+    tool(name) {
+        return this.page.getByRole('group', { name: 'Tools shown' }).getByRole('button', { name, exact: true });
     }
 
     /**

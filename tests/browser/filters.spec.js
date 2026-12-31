@@ -48,11 +48,11 @@ test('leaves out a tool that is switched off, and keeps the last one', async ({ 
     const [last, ...others] = linux.meta.tools;
 
     for (const { label } of others) {
-        await comparison.toolButtons.filter({ hasText: label }).click();
+        await comparison.tool(label).click();
     }
 
     await comparison.verifyMatrix(linux, linux.sets[0].id, [last.id]);
-    await expect(comparison.toolButtons.filter({ hasText: last.label })).toBeDisabled();
+    await expect(comparison.tool(last.label)).toBeDisabled();
 });
 
 test('saves the numbers in view as a CSV file', async ({ page }) => {
