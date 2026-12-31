@@ -193,8 +193,8 @@ describe('mergeReplicates', () => {
          * @param {number} replicate - Number of the machine.
          * @param {string} cpu - Its processor.
          * @param {number[]} ms - Times of its runs.
-         * @returns {import('../bench/lib/runner.js').ReplicateFile & Record<string, unknown> & Record<'installs' | 'fetches',
-         * Array<Record<string, unknown>>>} The result file.
+         * @returns {import('../bench/lib/runner.js').ReplicateFile & Record<string, unknown>
+         *     & Record<'installs' | 'fetches', Array<Record<string, unknown>>>} The result file.
          */
         const make = (replicate, cpu, ms) => ({
             schema: 1,

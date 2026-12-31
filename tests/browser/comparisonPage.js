@@ -222,11 +222,9 @@ export class ComparisonPage {
             await expect(leader).toHaveText('');
         } else {
             const total = result.scenarios.length;
-            await expect(leader).toHaveText(
-                new RegExp(
-                    `(clearly fastest in \\d+ of ${total} scenarios|^No tool is clearly fastest in any of the ${total})`,
-                ),
-            );
+            const clear = `clearly fastest in \\d+ of ${total} scenarios`;
+            const unclear = `^No tool is clearly fastest in any of the ${total}`;
+            await expect(leader).toHaveText(new RegExp(`(${clear}|${unclear})`));
         }
     }
 
