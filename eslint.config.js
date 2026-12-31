@@ -70,7 +70,7 @@ export default defineConfig([
         },
     },
     {
-        files: ['tests/**/*.jsx', 'tests/browser/*.js'],
+        files: ['tests/**/*.jsx', 'tests/browser/**/*.js'],
         languageOptions: { globals: { ...globals.node, ...globals.browser } },
     },
     prettier,

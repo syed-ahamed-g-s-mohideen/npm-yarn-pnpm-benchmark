@@ -227,11 +227,10 @@ describe('compareTimings', () => {
                 })),
             };
         };
-        /**
-         * The merged file, which the page reads as a published result.
-         * @type {any}
-         */
-        const merged = mergeReplicates([machine(1, [9000, 1000, 1500]), machine(2, [8000, 2000, 1200])]);
+        // The page reads the merged file back from disk, so the test does too
+        const merged = JSON.parse(
+            JSON.stringify(mergeReplicates([machine(1, [9000, 1000, 1500]), machine(2, [8000, 2000, 1200])])),
+        );
         expect(hiddenGaps(merged)).toEqual([]);
         expect(compareTimings(merged.installs).map((verdict) => verdict.kind)).toEqual(['slower', 'tie', 'tie']);
     });
