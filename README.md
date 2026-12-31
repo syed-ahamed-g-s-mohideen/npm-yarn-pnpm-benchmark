@@ -77,11 +77,15 @@ to GitHub Pages. CI also runs on pushes, pull requests and weekly.
 
 ```sh
 npm run dev      # the app on http://localhost:4390
-npm run check    # everything CI runs
+npm run check    # the checks that need no browser
+npm run test:browser
 ```
 
 `check` runs Prettier, ESLint (with JSDoc, accessibility and import order rules), Stylelint, a type check of the
-JSDoc annotations, the tests and the build. TypeScript stays on 6.0 until the lint tools support 7.
+JSDoc annotations, the unit tests and the build. `test:browser` runs Playwright on the built page in Chromium, Firefox,
+WebKit and a phone size: the filters against the published result files, the CSV download, the themes, the keyboard, axe
+(WCAG 2.2 A and AA) and sideways scrolling. It needs `npx playwright install` once. The site is not published unless all
+of them pass. TypeScript stays on 6.0 until the lint tools support 7.
 
 ## In the app
 
