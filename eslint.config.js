@@ -9,7 +9,7 @@ import simpleImportSort from 'eslint-plugin-simple-import-sort';
 import globals from 'globals';
 
 export default defineConfig([
-    globalIgnores(['dist', 'bench/tools/node_modules']),
+    globalIgnores(['dist', 'playwright-report', 'test-results', 'bench/tools/node_modules']),
     js.configs.recommended,
     jsdoc.configs['flat/recommended-typescript-flavor-error'],
     {
@@ -48,7 +48,7 @@ export default defineConfig([
         },
     },
     {
-        files: ['tests/**/*.jsx'],
+        files: ['tests/**/*.jsx', 'tests/browser/*.js'],
         languageOptions: { globals: { ...globals.node, ...globals.browser } },
     },
     prettier,
