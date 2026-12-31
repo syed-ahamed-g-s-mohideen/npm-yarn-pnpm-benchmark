@@ -111,11 +111,11 @@
  * @property {Meta} meta - Machine and versions.
  * @property {Scenario[]} scenarios - Install scenarios.
  * @property {DependencySet[]} sets - Dependency sets.
- * @property {FetchModule[]} modules - Repeated runs.
+ * @property {FetchModule[]} modules - Single packages fetched.
  * @property {InstallEntry[]} installs - Install timings.
  * @property {FetchEntry[]} fetches - Single package timings.
  * @property {SizeEntry[]} sizes - Disk use.
- * @property {Array<{label: string, reason: string}>} retries - Runs that failed and were repeated.
+ * @property {Array<{label: string, reason: string}>} retries - Repeated runs.
  */
 
 export {};

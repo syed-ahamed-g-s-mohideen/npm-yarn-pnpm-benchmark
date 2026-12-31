@@ -81,19 +81,19 @@ export const MEASURES = [
 /**
  * Reads a published result file.
  * @param {string} name - File name without its ending.
- * @returns {Result} The published numbers.
+ * @returns {Result} The numbers.
  */
 function read(name) {
     return JSON.parse(readFileSync(new URL(`../../../results/${name}.json`, import.meta.url), 'utf8'));
 }
 
 /**
- * Median of all runs, recomputed.
+ * The published numbers.
  */
 export const published = { linux: read('ubuntu'), windows: read('windows') };
 
 /**
- * Entries for a view's labels.
+ * Median of all runs, recomputed.
  * @param {number[]} runs - Milliseconds of each run.
  * @returns {number} Their median.
  */
@@ -104,7 +104,7 @@ export function median(runs) {
 }
 
 /**
- * Turns the labels of a view into the entries of its result file.
+ * Entries for a view's labels.
  * @param {View} view - The filters in force.
  * @returns {Shown} What the page should draw.
  * @throws {Error} When a label is not in the file.
