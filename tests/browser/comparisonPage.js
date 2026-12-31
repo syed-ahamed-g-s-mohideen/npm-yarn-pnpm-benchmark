@@ -641,7 +641,7 @@ export class ComparisonPage {
      */
     async #checkHeader(result) {
         const runner = RUNNERS[result.meta.platform];
-        await expect(this.page.getByRole('banner').locator('p')).toHaveText(
+        await expect(this.page.locator('header p')).toHaveText(
             `Install and fetch times from a GitHub Actions ${runner} runner on ${formatDate(result.meta.generatedAt)}.`,
         );
         await expect(this.page.getByRole('link', { name: 'Source' })).toHaveAttribute(
@@ -685,12 +685,13 @@ export class ComparisonPage {
     }
 
     /**
-     * A heading of the table of all numbers.
+     * A heading of the table of all numbers. Found by its place, because the arrow drawn on a sorted heading becomes
+     * part of its accessible name.
      * @param {string} name - Its text.
      * @returns {Locator} The header cell.
      */
     #columnHeading(name) {
-        return this.numbers.locator('thead th').filter({ has: this.page.getByRole('button', { name, exact: true }) });
+        return this.numbers.locator('thead th').nth(COLUMNS.indexOf(name));
     }
 
     /**
