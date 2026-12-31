@@ -8,6 +8,11 @@ import { TOOLS } from '../bench/config.js';
 import { commandArguments } from '../bench/lib/commands.js';
 import { buildEnv, createSandbox, remove, removeCache, verifyInstalled } from '../bench/lib/sandbox.js';
 
+/**
+ * A path under the pretend run directory.
+ * @param {string} name - Entry name.
+ * @returns {string} Full path.
+ */
 const at = (/** @type {string} */ name) => path.join(path.sep, 'run', name);
 const sandbox = { root: at(''), project: at('project'), cache: at('cache'), home: at('home'), temp: at('tmp') };
 const host = {

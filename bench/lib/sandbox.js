@@ -62,7 +62,17 @@ export function buildEnv(sandbox, tool, immutable, host = process.env) {
         }
     }
     const system = process.platform === 'win32' ? [`${host.SystemRoot}\\System32`] : ['/usr/bin', '/bin'];
+    /**
+     * A path inside the run's home directory.
+     * @param {string} name - Entry name.
+     * @returns {string} Full path.
+     */
     const inHome = (/** @type {string} */ name) => path.join(sandbox.home, name);
+    /**
+     * A path inside the run's cache directory.
+     * @param {string} name - Entry name.
+     * @returns {string} Full path.
+     */
     const inCache = (/** @type {string} */ name) => path.join(sandbox.cache, name);
     Object.assign(env, {
         PATH: [path.dirname(process.execPath), ...system].join(path.delimiter),

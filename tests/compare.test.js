@@ -195,6 +195,12 @@ describe('compareTimings', () => {
 
     it('never marks a large clear gap as a tie after a merge in which two leading tools swap places', () => {
         const tools = ['npm', 'pnpm', 'yarn'];
+        /**
+         * One replicate in which each tool has its own three runs.
+         * @param {number} replicate - Number of the machine.
+         * @param {number[]} medians - Middle run of each tool.
+         * @returns {import('../bench/lib/runner.js').ReplicateFile} Its result file.
+         */
         const machine = (/** @type {number} */ replicate, /** @type {number[]} */ medians) => {
             const base = fakeResult();
             return {
@@ -334,6 +340,12 @@ describe('formatting', () => {
         expect(formatVerdict({ kind: 'tie', ratio: 1.01 })).toBe('about the same');
         expect(formatVerdict({ kind: 'only', ratio: 1 })).toBe('');
         expect(formatVerdict({ kind: 'best', ratio: 1 }, { best: 'smallest', worse: 'larger' })).toBe('smallest');
+    });
+
+    it('moves to the next unit instead of writing a thousand of the smaller one', () => {
+        expect([999.4, 999.5, 999.9].map(formatMs)).toEqual(['999 ms', '1.00 s', '1.00 s']);
+        expect([999_499, 999_500].map(formatBytes)).toEqual(['999 kB', '1.0 MB']);
+        expect([999_499_999, 999_500_000].map(formatBytes)).toEqual(['999 MB', '1.00 GB']);
     });
 
     it('quotes CSV cells', () => {

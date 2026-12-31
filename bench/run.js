@@ -121,6 +121,11 @@ async function main() {
     const retries = [];
     /** @type {Map<string, Manifest>} */
     const manifests = new Map();
+    /**
+     * The manifest of a dependency set, loaded above.
+     * @param {string} id - Set id.
+     * @returns {Manifest} Its package.json.
+     */
     const manifestOf = (/** @type {string} */ id) => /** @type {Manifest} */ (manifests.get(id));
     for (const set of sets) {
         const file = path.join(HERE, 'fixtures', set.id, 'package.json');
@@ -139,11 +144,23 @@ async function main() {
     }
 
     const meta = describeRun(runs, tools, replicate);
+    /**
+     * Shapes the samples gathered so far into a result file.
+     * @param {Map<string, number[]>} samples - Milliseconds of each run, by measurement.
+     * @param {object[]} sizes - Disk use of each tool and set.
+     * @param {number} completed - Rounds finished.
+     * @returns {object} The result file.
+     */
     const buildResults = (
         /** @type {Map<string, number[]>} */ samples,
         /** @type {object[]} */ sizes,
         /** @type {number} */ completed,
     ) => {
+        /**
+         * The runs of one measurement and their summary.
+         * @param {string} key - Which measurement.
+         * @returns {{samplesMs: number[], stats: ReturnType<typeof summarize>}} Samples and statistics.
+         */
         const timing = (/** @type {string} */ key) => {
             const samplesMs = samples.get(key) ?? [];
             return { samplesMs, stats: summarize(samplesMs) };

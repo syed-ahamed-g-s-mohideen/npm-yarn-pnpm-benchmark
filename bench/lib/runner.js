@@ -256,6 +256,12 @@ export async function runRounds({
 }) {
     /** @type {Map<string, number[]>} */
     const samples = new Map();
+    /**
+     * Adds one timed run to the samples of a measurement, in whole milliseconds.
+     * @param {string} key - Which measurement.
+     * @param {number} value - Milliseconds of the run.
+     * @returns {Map<string, number[]>} All samples so far.
+     */
     const record = (/** @type {string} */ key, /** @type {number} */ value) =>
         samples.set(key, [...(samples.get(key) ?? []), Math.round(value)]);
     /** @type {object[]} */
@@ -362,6 +368,13 @@ export function mergeReplicates(files) {
                   },
               ],
     );
+    /**
+     * Joins the entries of one kind across replicates and summarizes all their samples.
+     * @param {'installs' | 'fetches'} field - Which list of the result files.
+     * @param {(entry: ReplicateEntry) => string} keyOf - What makes two entries the same measurement.
+     * @returns {ReturnType<typeof mergeReplicates>['installs']} The merged entries, in the order of the first file.
+     * @throws {Error} When a replicate lacks one of them.
+     */
     const mergeEntries = (
         /** @type {'installs' | 'fetches'} */ field,
         /** @type {(entry: ReplicateEntry) => string} */ keyOf,

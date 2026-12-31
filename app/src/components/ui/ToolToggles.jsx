@@ -13,6 +13,11 @@ import styles from './ToolToggles.module.css';
  * @returns {import('react').ReactElement} The toggles.
  */
 export default function ToolToggles({ tools, selected, onChange }) {
+    /**
+     * Switches one tool on or off and reports the new selection.
+     * @param {string} id - Tool id.
+     * @returns {void}
+     */
     const toggle = (/** @type {string} */ id) =>
         onChange(selected.includes(id) ? selected.filter((other) => other !== id) : [...selected, id]);
     return (

@@ -112,6 +112,10 @@ describe('App', () => {
         render(<App results={[fakeResult()]} />);
         fireEvent.click(screen.getByText('All numbers'));
         const region = screen.getByRole('region', { name: 'All timing numbers' });
+        /**
+         * The rows of the table below its headings, as they are now.
+         * @returns {HTMLElement[]} One element a row.
+         */
         const dataRows = () => within(region).getAllByRole('row').slice(1);
         expect(dataRows()).toHaveLength(8);
 
@@ -187,6 +191,21 @@ describe('App', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Use light theme' }));
         expect(document.documentElement.dataset.theme).toBe('light');
         expect(window.localStorage.getItem('theme')).toBe('light');
+    });
+
+    it('still switches the theme when the browser will not save the choice', () => {
+        const save = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+            throw new DOMException('Site data is blocked', 'SecurityError');
+        });
+        render(<App results={[fakeResult()]} />);
+
+        fireEvent.click(screen.getByRole('button', { name: 'Use dark theme' }));
+        expect(document.documentElement.dataset.theme).toBe('dark');
+
+        fireEvent.click(screen.getByRole('button', { name: 'Use light theme' }));
+        expect(document.documentElement.dataset.theme).toBe('light');
+        expect(screen.getByRole('button', { name: 'Use dark theme' })).toBeTruthy();
+        expect(save).toHaveBeenCalledTimes(2);
     });
 
     it('warns about npm timings only when viewing Windows results', () => {
@@ -284,6 +303,11 @@ function contrastRatio(a, b) {
 describe('accessibility styles', () => {
     it('gives light-mode pnpm bars at least 3:1 contrast against the track and background', () => {
         const tokens = readFileSync(path.resolve(process.cwd(), 'app/src/styles/tokens.css'), 'utf8');
+        /**
+         * The light theme value of a colour token.
+         * @param {string} token - Custom property name.
+         * @returns {string} Its hex colour.
+         */
         const lightOf = (/** @type {string} */ token) => {
             const match = tokens.match(new RegExp(`${token}:\\s*light-dark\\((#[0-9a-fA-F]{3,6}),`));
             expect(match, token).not.toBeNull();

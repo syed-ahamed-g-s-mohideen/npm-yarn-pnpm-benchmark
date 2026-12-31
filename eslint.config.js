@@ -13,6 +13,33 @@ export default defineConfig([
     js.configs.recommended,
     jsdoc.configs['flat/recommended-typescript-flavor-error'],
     {
+        // Every function and class is documented: what it does, what it takes and what it gives back.
+        settings: { jsdoc: { mode: 'typescript' } },
+        rules: {
+            'jsdoc/require-jsdoc': [
+                'error',
+                {
+                    require: {
+                        ArrowFunctionExpression: true,
+                        ClassDeclaration: true,
+                        ClassExpression: true,
+                        FunctionDeclaration: true,
+                        FunctionExpression: true,
+                        MethodDefinition: true,
+                    },
+                    checkConstructors: true,
+                    exemptEmptyConstructors: false,
+                },
+            ],
+            'jsdoc/require-description': 'error',
+            'jsdoc/require-param': ['error', { checkConstructors: true, checkDestructured: true }],
+            'jsdoc/require-param-description': 'error',
+            'jsdoc/require-returns': 'error',
+            'jsdoc/require-returns-description': 'error',
+            'jsdoc/check-param-names': ['error', { checkDestructured: true }],
+        },
+    },
+    {
         files: ['**/*.{js,jsx}'],
         plugins: { 'simple-import-sort': simpleImportSort },
         languageOptions: {
@@ -21,7 +48,6 @@ export default defineConfig([
             parserOptions: { ecmaFeatures: { jsx: true } },
             globals: globals.node,
         },
-        settings: { jsdoc: { mode: 'typescript' } },
         rules: {
             'simple-import-sort/imports': 'error',
             'simple-import-sort/exports': 'error',
@@ -30,11 +56,6 @@ export default defineConfig([
             'no-var': 'error',
             'object-shorthand': 'error',
             'prefer-const': 'error',
-            'jsdoc/require-jsdoc': [
-                'error',
-                { require: { ClassDeclaration: true, FunctionDeclaration: true, MethodDefinition: true } },
-            ],
-            'jsdoc/require-description': 'off',
         },
     },
     {

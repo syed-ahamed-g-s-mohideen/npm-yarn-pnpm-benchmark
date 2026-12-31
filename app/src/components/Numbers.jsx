@@ -54,6 +54,12 @@ export default function Numbers({ result, set, scenario, tools }) {
         /** @type {{key: (typeof COLUMNS)[number]['key'] | null, direction: number}} */ ({ key: null, direction: 1 }),
     );
     const [everyProject, setEveryProject] = useState(false);
+    /**
+     * The name a reader knows an entry by.
+     * @param {Array<{id: string, label: string}>} list - Entries with their names.
+     * @param {string} id - Id to look up.
+     * @returns {string} Its label, or the id when the list does not have it.
+     */
     const label = (/** @type {Array<{id: string, label: string}>} */ list, /** @type {string} */ id) =>
         list.find((entry) => entry.id === id)?.label ?? id;
 

@@ -13,6 +13,10 @@ const TIMEOUT_MS = 10 * 60 * 1000;
 export function timeCommand(file, args, { cwd, env, timeoutMs = TIMEOUT_MS }) {
     return new Promise((resolve, reject) => {
         let output = '';
+        /**
+         * Keeps the end of what the command printed, for the error message.
+         * @param {Buffer} chunk - New output.
+         */
         const keep = (/** @type {Buffer} */ chunk) => {
             output = (output + chunk).slice(-4000);
         };

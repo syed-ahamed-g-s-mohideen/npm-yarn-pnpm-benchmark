@@ -19,6 +19,13 @@ import SegmentedControl from './ui/SegmentedControl.jsx';
  */
 export default function Fetches({ result, tools }) {
     const [state, setState] = useState('cold');
+    /**
+     * The measurement of one package and tool in the chosen cache state.
+     * @param {string} module - Package name.
+     * @param {string} tool - Tool id.
+     * @returns {Result['fetches'][number]} The measurement.
+     * @throws {Error} When the file has none.
+     */
     const find = (/** @type {string} */ module, /** @type {string} */ tool) => {
         const found = result.fetches.find(
             (entry) => entry.module === module && entry.tool === tool && entry.state === state,

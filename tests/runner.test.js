@@ -69,8 +69,19 @@ describe('runRounds', () => {
                     modules,
                     workDir: dir.root,
                     retries: [],
+                    /**
+                     * Hands every set the same manifest.
+                     * @returns {typeof manifest} The fixture package.json.
+                     */
                     manifestOf: () => manifest,
                     partialPath,
+                    /**
+                     * Stands in for a timed command, leaves what an install would and fails in the third round.
+                     * @param {import('../bench/types.js').Sandbox} box - Directories of the run.
+                     * @param {unknown} _tool - Not needed.
+                     * @param {string} action - What the step would run.
+                     * @returns {Promise<number>} A time that grows with each call.
+                     */
                     runStep: async (box, _tool, action) => {
                         calls += 1;
                         if (calls > 16) {
@@ -84,6 +95,13 @@ describe('runRounds', () => {
                         await mkdir(path.join(box.project, 'node_modules'), { recursive: true });
                         return calls * 10;
                     },
+                    /**
+                     * A small result file made from what was gathered.
+                     * @param {Map<string, number[]>} samples - Times by measurement.
+                     * @param {object[]} sizes - Disk use.
+                     * @param {number} completed - Rounds finished.
+                     * @returns {object} The result file.
+                     */
                     buildResults: (samples, sizes, completed) => ({
                         schema: 1,
                         meta: { runs: completed, partial: completed < 3 },
@@ -131,11 +149,25 @@ describe('runRounds order', () => {
             modules: [{ name: 'ms', version: '2.1.3', note: 'test' }],
             workDir: undefined,
             retries: [],
+            /**
+             * A manifest without dependencies.
+             * @returns {{name: string, version: string, private: boolean}} The package.json.
+             */
             manifestOf: () => ({ name: 'fixture', version: '1.0.0', private: true }),
+            /**
+             * Notes which tool was asked to run.
+             * @param {unknown} _box - Not needed.
+             * @param {import('../bench/types.js').ToolSpec} tool - The tool.
+             * @returns {Promise<number>} A fixed time.
+             */
             runStep: async (_box, tool) => {
                 used.push(tool.id);
                 return 10;
             },
+            /**
+             * An empty result file.
+             * @returns {object} Nothing in it.
+             */
             buildResults: () => ({}),
         });
         expect([...new Set(used)]).toEqual(roundOrders(TOOLS, 1, 3)[0]);
@@ -144,6 +176,14 @@ describe('runRounds order', () => {
 
 describe('mergeReplicates', () => {
     it('combines samples and machine metadata across replicates', () => {
+        /**
+         * A result file of one replicate with a single measurement of each kind.
+         * @param {number} replicate - Number of the machine.
+         * @param {string} cpu - Its processor.
+         * @param {number[]} ms - Times of its runs.
+         * @returns {import('../bench/lib/runner.js').ReplicateFile & Record<string, unknown> & Record<'installs' | 'fetches',
+         * Array<Record<string, unknown>>>} The result file.
+         */
         const make = (/** @type {number} */ replicate, /** @type {string} */ cpu, /** @type {number[]} */ ms) => ({
             schema: 1,
             meta: {
@@ -261,6 +301,13 @@ describe('installScenarios', () => {
         try {
             /** @type {Array<{action: string, cacheExists: boolean, lockExists: boolean, installedExists: boolean}>} */
             const calls = [];
+            /**
+             * Stands in for a timed command: records what was on disk and leaves what the action would.
+             * @param {import('../bench/types.js').Sandbox} box - Directories of the run.
+             * @param {import('../bench/types.js').ToolSpec} _tool - Not needed.
+             * @param {string} action - What the step would run.
+             * @returns {Promise<number>} A time.
+             */
             const fakeStep = async (
                 /** @type {import('../bench/types.js').Sandbox} */ box,
                 /** @type {import('../bench/types.js').ToolSpec} */ _tool,

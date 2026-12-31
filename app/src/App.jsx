@@ -30,7 +30,10 @@ const HEADLINE_SCENARIO = 'cold-lock';
  */
 function Comparison({ results }) {
     const [filters, setFilters] = useState(
-        /** @returns {Filters} The first runner and project, with everything shown. */
+        /**
+         * Starts on the first runner and project.
+         * @returns {Filters} Those, with everything shown.
+         */
         () => ({
             platform: results[0].meta.platform,
             set: results[0].sets[0].id,

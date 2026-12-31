@@ -23,6 +23,11 @@ import styles from './Bars.module.css';
  */
 export default function Bars({ label, rows, scale }) {
     const full = scale ?? Math.max(...rows.flatMap((row) => [row.value, ...(row.samples ?? [])]));
+    /**
+     * Where a value falls along the track.
+     * @param {number} value - Value in the unit of the rows.
+     * @returns {string} Distance from the start as a CSS percentage.
+     */
     const percent = (/** @type {number} */ value) => `${(value / full) * 100}%`;
     return (
         <div className={styles.container}>
