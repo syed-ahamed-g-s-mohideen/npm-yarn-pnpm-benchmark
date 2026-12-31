@@ -4,10 +4,11 @@ import { loadResults } from '../app/src/data/loadResults.js';
 import { compareTimings, compareValues, countWins, describeLeader } from '../app/src/lib/compare.js';
 import { toCsv } from '../app/src/lib/csv.js';
 import { formatBytes, formatMs, formatVerdict } from '../app/src/lib/format.js';
+import { mergeReplicates } from '../bench/lib/runner.js';
 import { summarize } from '../bench/lib/stats.js';
 import { fakeResult, timing } from './results.fixture.js';
 
-/** @import { FetchEntry, InstallEntry } from '../app/src/types.js' */
+/** @import { FetchEntry, InstallEntry, Result, Timing } from '../app/src/types.js' */
 
 /**
  * Timing built from raw millisecond samples.
@@ -16,6 +17,68 @@ import { fakeResult, timing } from './results.fixture.js';
  */
 function fromSamples(samplesMs) {
     return { samplesMs, stats: summarize(samplesMs) };
+}
+
+/**
+ * Timing with one group of samples per machine, as the merge step writes it.
+ * @param {number[][]} machines - Sample durations by machine.
+ * @returns {Timing} A merged measurement.
+ */
+function fromMachines(machines) {
+    return {
+        ...fromSamples(machines.flat()),
+        replicates: machines.map((samplesMs, index) => ({
+            replicate: index + 1,
+            cpu: `CPU ${index + 1}`,
+            samplesMs,
+        })),
+    };
+}
+
+/**
+ * True when a tool is so far behind the leader that the app has to call it slower: over 1.5 times overall, and
+ * over 1.5 times on every machine, or for files from one machine clear of four of the leader's five runs.
+ * @param {Timing} leader - The measurement with the lowest median.
+ * @param {Timing} entry - The measurement to judge.
+ * @returns {boolean} Whether the gap is large and clear.
+ */
+function isLargeClearGap(leader, entry) {
+    if (entry.stats.median / leader.stats.median <= 1.5) {
+        return false;
+    }
+    if (entry.replicates && leader.replicates) {
+        const leaderMedians = leader.replicates.map(({ samplesMs }) => summarize(samplesMs).median);
+        return entry.replicates.every(
+            ({ samplesMs }, index) => summarize(samplesMs).median > 1.5 * leaderMedians[index],
+        );
+    }
+    const sortedLeader = [...leader.samplesMs].sort((a, b) => a - b);
+    return sortedLeader[3] < Math.min(...entry.samplesMs);
+}
+
+/**
+ * Large clear gaps that the app does not call slower.
+ * @param {Result} result - A result file.
+ * @returns {string[]} One line per wrong verdict.
+ */
+function hiddenGaps(result) {
+    /** @type {Map<string, (InstallEntry | FetchEntry)[]>} */
+    const groups = new Map();
+    for (const entry of result.installs) {
+        const key = `install:${entry.set}:${entry.scenario}`;
+        groups.set(key, [...(groups.get(key) ?? []), entry]);
+    }
+    for (const entry of result.fetches) {
+        const key = `fetch:${entry.module}:${entry.state}`;
+        groups.set(key, [...(groups.get(key) ?? []), entry]);
+    }
+    return [...groups].flatMap(([key, entries]) => {
+        const leader = entries.reduce((best, entry) => (entry.stats.median < best.stats.median ? entry : best));
+        const verdicts = compareTimings(entries);
+        return entries
+            .filter((entry, index) => isLargeClearGap(leader, entry) && verdicts[index].kind !== 'slower')
+            .map((entry) => `${result.meta.platform} ${key} ${entry.tool}`);
+    });
 }
 
 describe('compareTimings', () => {
@@ -85,6 +148,38 @@ describe('compareTimings', () => {
         );
     });
 
+    it('keeps a tool slower on every machine out of a tie between two tools that swap places', () => {
+        const verdicts = compareTimings([
+            fromMachines([
+                [100, 101, 102],
+                [200, 201, 202],
+            ]),
+            fromMachines([
+                [150, 151, 152],
+                [120, 121, 122],
+            ]),
+            fromMachines([
+                [800, 801, 802],
+                [900, 901, 902],
+            ]),
+        ]);
+        expect(verdicts.map((verdict) => verdict.kind)).toEqual(['tie', 'tie', 'slower']);
+    });
+
+    it('names a winner that leads on every machine, even when one machine is slow for all tools', () => {
+        const verdicts = compareTimings([
+            fromMachines([
+                [100, 101, 102],
+                [300, 301, 302],
+            ]),
+            fromMachines([
+                [150, 151, 152],
+                [450, 451, 452],
+            ]),
+        ]);
+        expect(verdicts.map((verdict) => verdict.kind)).toEqual(['best', 'slower']);
+    });
+
     it('does not let one slow outlier hide a 2.16x gap', () => {
         const pnpm = fromSamples([1308, 2996, 1249, 1376, 1549]);
         const npm = fromSamples([2934, 2843, 2976, 2991, 3339]);
@@ -95,38 +190,38 @@ describe('compareTimings', () => {
     });
 
     it('never marks a large clear gap in published results as a tie', () => {
-        for (const result of loadResults()) {
-            /** @type {Map<string, (InstallEntry | FetchEntry)[]>} */
-            const groups = new Map();
-            for (const entry of result.installs) {
-                const key = `install:${entry.set}:${entry.scenario}`;
-                const list = groups.get(key) ?? [];
-                list.push(entry);
-                groups.set(key, list);
-            }
-            for (const entry of result.fetches) {
-                const key = `fetch:${entry.module}:${entry.state}`;
-                const list = groups.get(key) ?? [];
-                list.push(entry);
-                groups.set(key, list);
-            }
-            for (const [key, entries] of groups) {
-                const leader = entries.reduce((best, entry) => (entry.stats.median < best.stats.median ? entry : best));
-                const sortedLeader = [...leader.samplesMs].sort((a, b) => a - b);
-                const verdicts = compareTimings(entries);
-                entries.forEach((entry, index) => {
-                    if (entry === leader) {
-                        return;
-                    }
-                    const ratio = entry.stats.median / leader.stats.median;
-                    const sortedEntry = [...entry.samplesMs].sort((a, b) => a - b);
-                    const fourOfFiveClear = sortedLeader[3] < sortedEntry[0];
-                    if (ratio > 1.5 && fourOfFiveClear) {
-                        expect(verdicts[index].kind, `${result.meta.platform} ${key} ${entry.tool}`).toBe('slower');
-                    }
-                });
-            }
-        }
+        expect(loadResults().flatMap(hiddenGaps)).toEqual([]);
+    });
+
+    it('never marks a large clear gap as a tie after a merge in which two leading tools swap places', () => {
+        const tools = ['npm', 'pnpm', 'yarn'];
+        const machine = (/** @type {number} */ replicate, /** @type {number[]} */ medians) => {
+            const base = fakeResult();
+            return {
+                ...base,
+                meta: {
+                    ...base.meta,
+                    machines: [{ replicate, cpu: `CPU ${replicate}`, cores: 4, memoryGb: 16, runnerImage: null }],
+                },
+                installs: tools.map((tool, index) => ({
+                    set: 'small',
+                    tool,
+                    scenario: 'cold',
+                    ...timing(medians[index]),
+                })),
+                fetches: tools.map((tool, index) => ({
+                    module: 'left',
+                    tool,
+                    state: 'warm',
+                    ...timing(medians[index]),
+                })),
+            };
+        };
+        const merged = /** @type {Result} */ (
+            /** @type {unknown} */ (mergeReplicates([machine(1, [9000, 1000, 1500]), machine(2, [8000, 2000, 1200])]))
+        );
+        expect(hiddenGaps(merged)).toEqual([]);
+        expect(compareTimings(merged.installs).map((verdict) => verdict.kind)).toEqual(['slower', 'tie', 'tie']);
     });
 });
 

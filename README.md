@@ -43,8 +43,9 @@ They show how the tools behave on the same runner, for these dependency sets, on
 your project. Cloud runners vary from one job to the next: close tools have changed order between machines and weeks
 (for example, on Ubuntu with identical versions, Full web tooling cold-with-lockfile had npm at 10.7 s vs Yarn
 node-modules at 16.5 s on an AMD EPYC 9V74 runner, then npm at 11.2 s vs Yarn node-modules at 10.3 s on an Intel 8370C
-runner). When merged samples come from multiple machines whose winners disagree, the app treats the scenario as a tie
-instead of calling a tool "clearly fastest". The public registry is part of every cold figure, skipped install scripts
+runner). For results merged from several machines, each tool is compared with the leader on every machine: a tool that
+is level with it or ahead of it on at least one of them counts as "about the same", and a tool that is behind on all of
+them stays "slower". The public registry is part of every cold figure, skipped install scripts
 hide native build time, and antivirus, disk type or a private registry can change the order. Compare tools within one
 result file, not across operating systems or dates.
 
@@ -82,9 +83,10 @@ JSDoc annotations, the tests and the build. TypeScript stays on 6.0 until the li
 
 ## In the app
 
-A tool is called fastest only when each measurement has at least 3 runs, the gap is at least 5% and the middle halves
-(interquartile ranges, Q1 to Q3) do not overlap, so a single slow outlier cannot hide a clear gap. Otherwise it says
-"about the same". Every install and single-package fetch run, including outliers, is drawn as a dot and listed in the
+A tool is called fastest only when each measurement has at least 3 runs and the gap to every other tool is at least 5%.
+In results from one machine the middle halves (interquartile ranges, Q1 to Q3) must not overlap either, so a single
+slow outlier cannot hide a clear gap. In results merged from several machines the gap must be at least 5% on each of
+them. Otherwise it says "about the same". Every install and single-package fetch run, including outliers, is drawn as a dot and listed in the
 full table (with a `Type` column), which can be downloaded as CSV when all scenarios are shown. Disk sizes are
 measured once per project and tool and are stored in [results/ubuntu.json](results/ubuntu.json) and
 [results/windows.json](results/windows.json).
