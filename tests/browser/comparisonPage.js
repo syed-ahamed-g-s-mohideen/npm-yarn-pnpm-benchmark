@@ -261,7 +261,7 @@ export class ComparisonPage {
      * @param {View} view - The filters in force.
      * @returns {Promise<void>} Settles when the charts match.
      */
-    async checkInstallCharts(view) {
+    async #checkInstallCharts(view) {
         const { result, set, scenarios, tools } = resolve(view);
         await expect(this.installCharts).toHaveCount(scenarios.length);
         for (const scenario of scenarios) {
@@ -277,7 +277,7 @@ export class ComparisonPage {
      * @param {View} view - Filters in force.
      * @returns {Promise<void>} Settles when the charts match.
      */
-    async checkProjectCharts(view) {
+    async #checkProjectCharts(view) {
         const { result, headline, tools } = resolve(view);
         await expect(this.page.getByText(`${headline.label}, all three projects on one scale.`)).toBeVisible();
         for (const set of result.sets) {
@@ -306,7 +306,7 @@ export class ComparisonPage {
      * @param {View} view - The filters in force.
      * @returns {Promise<void>} Settles when the charts match.
      */
-    async checkDiskUse(view) {
+    async #checkDiskUse(view) {
         const { result, set, tools } = resolve(view);
         const sizes = tools.map((tool) =>
             must(
@@ -334,11 +334,11 @@ export class ComparisonPage {
      */
     async checkViews(view) {
         await this.checkSummary(view);
-        await this.checkInstallCharts(view);
+        await this.#checkInstallCharts(view);
         await this.checkMatrix(view);
-        await this.checkProjectCharts(view);
+        await this.#checkProjectCharts(view);
         await this.checkFetches(view);
-        await this.checkDiskUse(view);
+        await this.#checkDiskUse(view);
     }
 
     /**
