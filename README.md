@@ -68,8 +68,9 @@ ignores. A full run is `npm run bench -- --runs 5 --out results/local/full.json`
 `--sets`, `--tools`, `--modules` and `--work-dir`.
 
 Published results come from the Benchmark workflow (weekly on Monday, or started by hand), which runs `npm test` on
-the downloaded files before committing `results/ubuntu.json` and `results/windows.json` when run on `main` with at
-least 5 runs. Other runs stay as workflow artifacts. The Deploy site workflow runs CI before building and publishing
+the merged files before committing `results/ubuntu.json` and `results/windows.json`. It commits only when run on `main`
+with at least 3 runs per machine, and only for a system whose 3 machines all delivered a file. A system with a missing
+machine keeps its old results, and the run shows a warning. Other runs stay as workflow artifacts. The Deploy site workflow runs CI before building and publishing
 to GitHub Pages. CI also runs on pushes, pull requests and weekly.
 
 ```sh
