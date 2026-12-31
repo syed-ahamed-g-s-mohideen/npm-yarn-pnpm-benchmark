@@ -3,9 +3,9 @@
  */
 
 /**
- * Timing with a narrow run range, so that different values never count as level.
+ * Timing with a narrow range.
  * @param {number} value - Median milliseconds.
- * @param {number} [spread] - Distance from the fastest to the slowest run.
+ * @param {number} [spread] - Fastest to slowest.
  * @returns {Timing} A made-up measurement.
  */
 export function timing(value, spread = 100) {
@@ -25,9 +25,9 @@ export function timing(value, spread = 100) {
 }
 
 /**
- * A made-up result file with round numbers, for tests only. The app never loads it.
- * @param {'linux' | 'win32'} [platform] - Runner the fake file claims to be from.
- * @returns {Result} Data in the shape bench/run.js writes.
+ * A made-up result file for tests.
+ * @param {'linux' | 'win32'} [platform] - Runner it claims.
+ * @returns {Result} A result file.
  */
 export function fakeResult(platform = 'linux') {
     const scale = platform === 'win32' ? 10 : 1;

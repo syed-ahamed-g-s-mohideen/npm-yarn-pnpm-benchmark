@@ -12,10 +12,10 @@ export function requireOneOf(option, value, allowed) {
 }
 
 /**
- * Hands on a value that has to be there, such as an entry looked up in a result file.
+ * Returns a value that must exist.
  * @template T
  * @param {T | undefined | null} value - What the lookup gave.
- * @param {string} what - What was looked for, for the error.
+ * @param {string} what - Name for the error.
  * @returns {T} The value.
  * @throws {Error} When there is none.
  */

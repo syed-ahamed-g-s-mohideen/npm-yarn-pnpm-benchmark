@@ -3,18 +3,18 @@ import { spawn } from 'node:child_process';
 const TIMEOUT_MS = 10 * 60 * 1000;
 
 /**
- * Runs a command and returns how long it took from start to exit.
+ * Times one command.
  * @param {string} file - Executable.
  * @param {string[]} args - Arguments.
- * @param {{cwd: string, env: Record<string, string>, timeoutMs?: number}} options - Working directory, environment, and timeout.
+ * @param {{cwd: string, env: Record<string, string>, timeoutMs?: number}} options - Folder, environment, timeout.
  * @returns {Promise<number>} Wall-clock milliseconds.
- * @throws {Error} With the end of the output when the command fails or runs too long.
+ * @throws {Error} On failure or timeout.
  */
 export function timeCommand(file, args, { cwd, env, timeoutMs = TIMEOUT_MS }) {
     return new Promise((resolve, reject) => {
         let output = '';
         /**
-         * Keeps the end of what the command printed, for the error message.
+         * Keeps the end of the output.
          * @param {Buffer} chunk - New output.
          */
         const keep = (chunk) => {

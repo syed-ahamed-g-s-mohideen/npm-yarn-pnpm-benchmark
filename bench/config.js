@@ -1,5 +1,5 @@
 /**
- * What gets measured. Package manager versions live in bench/tools/package.json.
+ * What gets measured; tool versions are in bench/tools/package.json.
  */
 
 export const REGISTRY = 'https://registry.npmjs.org/';
@@ -64,7 +64,7 @@ export const SCENARIOS = [
 
 /**
  * Finds a tool under test.
- * @param {string} id - Id of the tool, such as "yarn-pnp".
+ * @param {string} id - Tool id.
  * @returns {import('./types.js').ToolSpec} The tool.
  * @throws {Error} When no tool has that id.
  */
@@ -77,7 +77,7 @@ export function toolById(id) {
 }
 
 /**
- * Added to an installed project in the "add" scenario. It must not be part of any dependency set.
+ * Package the "add" scenario adds.
  */
 export const ADDED_PACKAGE = { name: 'dayjs', version: '1.11.23' };
 

@@ -3,12 +3,12 @@
  */
 
 /**
- * Each committed result file by its path. What is in them is only known once they are looked at.
+ * Committed result files by path, not yet checked.
  */
 const FILES = import.meta.glob('../../../results/*.json', { eager: true, import: 'default' });
 
 /**
- * Tells a result of the benchmark workflow from a local smoke run and from anything else.
+ * Whether a file came from the benchmark workflow.
  * @param {unknown} file - Parsed JSON of one file.
  * @returns {file is Result} Whether the page may show it.
  */
@@ -21,7 +21,7 @@ function isPublished(file) {
 }
 
 /**
- * The result files committed by the benchmark workflow. Local smoke runs are never shown.
+ * Result files the workflow committed.
  * @param {Record<string, unknown>} [files] - Parsed JSON by path.
  * @returns {Result[]} Published results, Linux first.
  */

@@ -13,7 +13,7 @@ import { summarize } from '../bench/lib/stats.js';
  * A small result file from one machine.
  * @param {number} replicate - Machine number.
  * @param {number[]} samplesMs - Its samples.
- * @returns {object} Data in the shape bench/run.js writes.
+ * @returns {object} A result file.
  */
 function machineFile(replicate, samplesMs) {
     const cpu = `CPU ${replicate}`;
@@ -97,7 +97,7 @@ describe('mergeMachineFiles', () => {
 describe('benchmark workflow', () => {
     it('measures both systems on every machine that the merge step waits for', async () => {
         const workflow = await readFile(new URL('../.github/workflows/benchmark.yml', import.meta.url), 'utf8');
-        // os has to be a key of its own: an include entry alone is overwritten by the next one.
+        // os must be a matrix key, or includes overwrite it.
         expect(workflow).toMatch(/^ {16}os: \[ubuntu-latest, windows-latest\]$/m);
         expect(workflow).toMatch(/^ {16}replicate: \[1, 2, 3\]$/m);
         expect(workflow).toContain('node bench/publish.js --machines 3');

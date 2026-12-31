@@ -9,7 +9,7 @@ import Section from './ui/Section.jsx';
  */
 
 /**
- * The same scenario across all projects on one scale, to show how time grows with size.
+ * One scenario across all projects.
  * @param {object} props - Component props.
  * @param {Result} props.result - The result file in view.
  * @param {Scenario} props.scenario - Scenario compared.

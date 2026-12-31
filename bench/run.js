@@ -1,7 +1,6 @@
 /**
- * Times installs and single package fetches with npm, pnpm and Yarn, and writes the results as JSON.
- *
- * node bench/run.js [--runs 5] [--replicate 1] [--sets a,b] [--tools a,b] [--modules a,b] [--out file] [--partial file] [--work-dir dir]
+ * Times installs and fetches: node bench/run.js [--runs 5] [--replicate 1] [--sets a,b] [--tools a,b] [--modules a,b]
+ * [--out file] [--partial file] [--work-dir dir]
  */
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
@@ -24,11 +23,11 @@ import { summarize } from './lib/stats.js';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
 /**
- * Runs one package manager step in a sandbox, times it and checks what it installed.
+ * Times and checks one step.
  * @param {Sandbox} sandbox - The run's directories.
  * @param {ToolSpec} tool - Tool under test.
  * @param {Action} action - What to do.
- * @param {Record<string, string>} expected - Packages that must be present afterwards.
+ * @param {Record<string, string>} expected - Required packages.
  * @param {string} [spec] - Package to add.
  * @returns {Promise<number>} Milliseconds.
  */
@@ -44,7 +43,7 @@ async function step(sandbox, tool, action, expected, spec) {
 }
 
 /**
- * The machine and versions a result file belongs to. Host and user names are left out on purpose.
+ * Machine and versions, without names.
  * @param {number} runs - Runs per measurement.
  * @param {ToolSpec[]} tools - Tools under test.
  * @param {number} replicate - Replicate number (1-based).
@@ -89,7 +88,7 @@ function describeRun(runs, tools, replicate) {
 
 /**
  * Runs the whole benchmark.
- * @returns {Promise<void>} Resolves once the result file is written.
+ * @returns {Promise<void>} Settles once written.
  */
 async function main() {
     const { values } = parseArgs({
@@ -143,7 +142,7 @@ async function main() {
         manifests.set(set.id, JSON.parse(await readFile(file, 'utf8')));
     }
 
-    // An untimed first pass, so the registry's edge cache is equally warm for every tool in run 1.
+    // Untimed pass to warm the registry cache.
     for (const set of sets) {
         for (const tool of tools) {
             console.log(`Priming: ${set.id} with ${tool.id}`);
@@ -157,7 +156,7 @@ async function main() {
     const meta = describeRun(runs, tools, replicate);
     /**
      * Shapes the samples gathered so far into a result file.
-     * @param {Map<string, number[]>} samples - Milliseconds of each run, by measurement.
+     * @param {Map<string, number[]>} samples - Times by measurement.
      * @param {object[]} sizes - Disk use of each tool and set.
      * @param {number} completed - Rounds finished.
      * @returns {object} The result file.

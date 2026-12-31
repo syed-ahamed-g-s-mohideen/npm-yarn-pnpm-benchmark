@@ -9,7 +9,7 @@ import { formatMs, formatVerdict } from '../lib/format.js';
 /**
  * Bar rows for one set of timings.
  * @param {Tool[]} tools - Tools, in display order.
- * @param {Timing[]} timings - Their measurements, in the same order.
+ * @param {Timing[]} timings - Measurements in the same order.
  * @returns {BarRow[]} Rows with each run as a dot.
  */
 export function timingRows(tools, timings) {

@@ -11,7 +11,7 @@ const PLATFORMS = { linux: 'Ubuntu', win32: 'Windows', darwin: 'macOS' };
 /**
  * A duration in the unit that reads best.
  * @param {number} ms - Milliseconds.
- * @returns {string} For example "840 ms", "12.3 s" or "2 min 05 s".
+ * @returns {string} Such as "840 ms" or "12.3 s".
  */
 export function formatMs(ms) {
     // Each limit is where rounding would reach the next unit
@@ -28,7 +28,7 @@ export function formatMs(ms) {
 /**
  * A size in decimal units.
  * @param {number} bytes - Byte count.
- * @returns {string} For example "512 kB", "84.2 MB" or "1.07 GB".
+ * @returns {string} Such as "512 kB" or "84.2 MB".
  */
 export function formatBytes(bytes) {
     if (bytes < 999_500) {
@@ -43,8 +43,8 @@ export function formatBytes(bytes) {
 /**
  * How one value compares with the best one.
  * @param {Verdict} verdict - Outcome from the comparison.
- * @param {{best: string, worse: string}} [words] - Wording for the winner and the others.
- * @returns {string} For example "fastest", "about the same", "12% slower" or "3.4x slower".
+ * @param {{best: string, worse: string}} [words] - Words for winner and others.
+ * @returns {string} Such as "fastest" or "12% slower".
  */
 export function formatVerdict(verdict, words = { best: 'fastest', worse: 'slower' }) {
     if (verdict.kind === 'only') {
@@ -73,7 +73,7 @@ export function platformName(platform) {
 }
 
 /**
- * A date written out, in UTC so it does not shift with the reader's time zone.
+ * A date in words, in UTC.
  * @param {string} iso - ISO date.
  * @returns {string} For example "24 December 2026".
  */

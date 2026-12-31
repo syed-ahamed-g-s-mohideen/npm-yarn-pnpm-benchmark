@@ -18,9 +18,9 @@ export function quantile(sorted, q) {
 /**
  * Median, range and spread of a set of samples.
  * @param {number[]} samples - At least one finite number.
- * @returns {{n: number, median: number, min: number, max: number, q1: number, q3: number, mean: number,
- *     stdev: number}} Values rounded to whole units; stdev is the sample standard deviation.
- * @throws {Error} When there are no samples or one is not a finite number.
+ * @returns {{n: number, median: number, min: number, max: number, q1: number, q3: number, mean: number, stdev:
+ * number}} Rounded, sample deviation.
+ * @throws {Error} On no or invalid samples.
  */
 export function summarize(samples) {
     if (samples.length === 0 || !samples.every(Number.isFinite)) {

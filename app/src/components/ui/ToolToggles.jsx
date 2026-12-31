@@ -5,7 +5,7 @@ import styles from './ToolToggles.module.css';
  */
 
 /**
- * Legend that also switches tools on and off. The last one left cannot be switched off.
+ * Legend that switches tools on and off, keeping at least one.
  * @param {object} props - Component props.
  * @param {Tool[]} props.tools - Every tool in the file.
  * @param {string[]} props.selected - Ids of the tools shown.

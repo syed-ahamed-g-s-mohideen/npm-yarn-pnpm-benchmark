@@ -39,7 +39,7 @@ const SHARED_PATH_VARS = [
     'TMPDIR',
 ];
 /**
- * The variables that keep each family of tools inside the run directory.
+ * Variables that keep tools inside the run folder.
  * @type {Record<string, string[]>}
  */
 const TOOL_PATH_VARS = {

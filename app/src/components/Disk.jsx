@@ -19,7 +19,7 @@ const MEASURES = [
 ];
 
 /**
- * Disk use after a first install, all three measures on one scale.
+ * Disk use after a first install.
  * @param {object} props - Component props.
  * @param {Result} props.result - The result file in view.
  * @param {string} props.set - Dependency set id.

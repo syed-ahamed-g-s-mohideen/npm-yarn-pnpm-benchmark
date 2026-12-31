@@ -3,7 +3,7 @@ import { defineConfig } from 'vite';
 
 export default defineConfig({
     root: 'app',
-    // Relative asset paths, so the build works from any folder, including a GitHub Pages project site.
+    // Relative paths work in any folder.
     base: './',
     plugins: [react()],
     build: { outDir: '../dist', emptyOutDir: true },

@@ -1,9 +1,5 @@
 /**
- * Looks for the reason why npm is slow on Windows. It installs one project from a filled cache with npm as it is, with
- * npm and one thing changed, and with Yarn, in turns on the same machine. Then it writes small files with and without a
- * memory map, without any package manager. It prints Markdown tables.
- *
- * node bench/why/npm-on-windows.js [--set react-app] [--runs 5] [--other-drive D:\]
+ * Finds why npm is slow on Windows: node bench/why/npm-on-windows.js [--set react-app] [--runs 5] [--other-drive D:\]
  */
 import { constants, existsSync } from 'node:fs';
 import { mkdir, open, readFile } from 'node:fs/promises';
@@ -26,7 +22,7 @@ import { summarize } from '../lib/stats.js';
  * @typedef {object} Case
  * @property {string} label - What is different.
  * @property {ToolSpec} tool - Package manager.
- * @property {Record<string, string>} [env] - Variables that make the difference.
+ * @property {Record<string, string>} [env] - Variables to set.
  * @property {string} [parent] - Folder to work in.
  */
 
@@ -80,7 +76,7 @@ async function compareInstalls(set, runs, cases) {
         prepared.push({ entry, sandbox, samples });
     }
     for (let round = 0; round < runs; round += 1) {
-        // Each round starts with another case, so none always comes first.
+        // No case always goes first.
         for (let index = 0; index < prepared.length; index += 1) {
             const { entry, sandbox, samples } = prepared[(index + round) % prepared.length];
             await removeInstalled(sandbox);
@@ -99,7 +95,7 @@ async function compareInstalls(set, runs, cases) {
 /**
  * Writes small files one after the other.
  * @param {string} folder - Where.
- * @param {number} extraFlag - Added to the flags for opening a new file.
+ * @param {number} extraFlag - Extra open flag.
  * @returns {Promise<number>} Milliseconds.
  */
 async function writeFiles(folder, extraFlag) {

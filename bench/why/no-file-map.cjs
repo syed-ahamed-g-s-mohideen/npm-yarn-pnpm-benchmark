@@ -1,6 +1,5 @@
 /**
- * Loaded into npm with NODE_OPTIONS. On Windows npm's tar opens each small file with UV_FS_O_FILEMAP, which writes it
- * through a memory map. This takes that flag off, so the files are written in the ordinary way.
+ * Stops npm's tar writing through a memory map on Windows.
  */
 const fs = require('node:fs');
 

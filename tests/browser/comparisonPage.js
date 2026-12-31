@@ -56,12 +56,12 @@ export class ComparisonPage {
     }
 
     /**
-     * Opens the page as a visitor with these settings meets it, and waits for the numbers.
+     * Opens the page and waits for the numbers.
      * @param {object} [config] - How the visitor arrives.
      * @param {'light' | 'dark'} [config.colorScheme] - Theme of the device.
      * @param {'reduce' | 'no-preference'} [config.reducedMotion] - What the device asks about motion.
      * @param {{width: number, height: number}} [config.viewport] - Window size.
-     * @param {boolean} [config.isStorageBlocked] - Reading or saving site data throws.
+     * @param {boolean} [config.isStorageBlocked] - Site data throws.
      * @returns {Promise<void>} Settles once the summary is shown.
      * @example
      * await comparison.open({ colorScheme: 'dark', viewport: { width: 320, height: 800 } });
@@ -80,15 +80,15 @@ export class ComparisonPage {
     }
 
     /**
-     * Sets the filters of the page, by the labels a visitor reads, and waits until they are in force.
-     * @param {object} [config] - What to choose. A key left out is left alone.
+     * Sets the filters by their labels.
+     * @param {object} [config] - Choices to make.
      * @param {string} [config.runner] - "Ubuntu" or "Windows".
      * @param {string} [config.project] - Label of the project.
-     * @param {string} [config.scenario] - Label of the scenario, or "All scenarios".
-     * @param {string[]} [config.tools] - Labels of exactly the tools to show. At least one.
-     * @param {string} [config.cache] - "Empty cache" or "Filled cache", for the fetch charts.
-     * @returns {Promise<void>} Settles once the filters show the choice.
-     * @throws {Error} When a label is not offered, or no tool is left to show.
+     * @param {string} [config.scenario] - Scenario label.
+     * @param {string[]} [config.tools] - Tools to show, at least one.
+     * @param {string} [config.cache] - Fetch cache.
+     * @returns {Promise<void>} Settles when shown.
+     * @throws {Error} On an unknown or empty choice.
      * @example
      * await comparison.configureFilters({ runner: 'Windows', tools: ['npm', 'pnpm'] });
      */
@@ -114,11 +114,11 @@ export class ComparisonPage {
 
     /**
      * Checks what the filters show as chosen.
-     * @param {object} [expected] - What should be chosen. A key left out is not checked.
+     * @param {object} [expected] - Expected choices.
      * @param {string} [expected.runner] - "Ubuntu" or "Windows".
      * @param {string} [expected.project] - Label of the project.
-     * @param {string} [expected.scenario] - Label of the scenario, or "All scenarios".
-     * @param {string[]} [expected.tools] - Labels of the tools switched on. A single one cannot be switched off.
+     * @param {string} [expected.scenario] - Scenario label.
+     * @param {string[]} [expected.tools] - Tools switched on.
      * @param {string} [expected.cache] - "Empty cache" or "Filled cache".
      * @returns {Promise<void>} Settles when the filters match.
      */
@@ -147,13 +147,12 @@ export class ComparisonPage {
     }
 
     /**
-     * Works a filter from the keyboard: gives one of its choices the focus, presses a key and waits for the effect.
-     * In a segmented filter the focus must end on the chosen radio button; a tool button must turn over.
+     * Works a filter from the keyboard.
      * @param {object} config - Where and what.
      * @param {'Runner' | 'Project' | 'Cache state' | 'Tools shown'} config.group - Name of the filter.
-     * @param {string} config.choice - Label of the choice that takes the focus.
-     * @param {string} config.key - Key to press, such as "ArrowRight" or "Space".
-     * @returns {Promise<void>} Settles once the filter has answered.
+     * @param {string} config.choice - Choice to focus.
+     * @param {string} config.key - Key to press.
+     * @returns {Promise<void>} Settles when answered.
      * @throws {Error} When the filter is unknown.
      * @example
      * await comparison.pressFilter({ group: 'Project', choice: 'React app', key: 'ArrowRight' });
@@ -174,11 +173,10 @@ export class ComparisonPage {
     }
 
     /**
-     * Checks the page around the numbers: the title block, the list of what the numbers cannot tell, and how the page
-     * sits in the window.
-     * @param {object} [expected] - What should be true. A key left out is not checked.
-     * @param {Result} [expected.result] - The published file in view: its runner, date and source must be named.
-     * @param {boolean} [expected.hasSidewaysScroll] - Whether the page can be scrolled sideways.
+     * Checks the page around the numbers.
+     * @param {object} [expected] - Expected state.
+     * @param {Result} [expected.result] - Result file in view.
+     * @param {boolean} [expected.hasSidewaysScroll] - Sideways scrolling.
      * @returns {Promise<void>} Settles when all of them match.
      * @example
      * await comparison.checkPage({ result: published.windows });
@@ -233,7 +231,7 @@ export class ComparisonPage {
     }
 
     /**
-     * Checks every heading, time, comparison and the marked row of the matrix against the published file.
+     * Checks the matrix against the file.
      * @param {View} view - The filters in force.
      * @returns {Promise<void>} Settles when the matrix matches.
      */
@@ -261,7 +259,7 @@ export class ComparisonPage {
     }
 
     /**
-     * Checks one chart of install times for each scenario in view: names, medians, comparisons and one dot a run.
+     * Checks the install charts.
      * @param {View} view - The filters in force.
      * @returns {Promise<void>} Settles when the charts match.
      */
@@ -278,7 +276,7 @@ export class ComparisonPage {
 
     /**
      * Checks the charts that set the three projects side by side.
-     * @param {View} view - The filters in force. The project filter does not change these charts.
+     * @param {View} view - Filters in force.
      * @returns {Promise<void>} Settles when the charts match.
      */
     async checkProjectCharts(view) {
@@ -292,7 +290,7 @@ export class ComparisonPage {
 
     /**
      * Checks one chart of fetch times for each package.
-     * @param {View & {cache?: string}} expected - The filters and the cache state, "Empty cache" when left out.
+     * @param {View & {cache?: string}} expected - Filters and cache.
      * @returns {Promise<void>} Settles when the charts match.
      */
     async checkFetches({ cache = 'Empty cache', ...view }) {
@@ -306,7 +304,7 @@ export class ComparisonPage {
     }
 
     /**
-     * Checks the three charts of disk use: names, sizes and which is called smallest.
+     * Checks the disk use charts.
      * @param {View} view - The filters in force.
      * @returns {Promise<void>} Settles when the charts match.
      */
@@ -332,7 +330,7 @@ export class ComparisonPage {
     }
 
     /**
-     * Checks every filtered view of the page against the published file.
+     * Checks every filtered view.
      * @param {View} view - The filters in force.
      * @returns {Promise<void>} Settles when all of them match.
      */
@@ -346,8 +344,8 @@ export class ComparisonPage {
     }
 
     /**
-     * Opens or closes the blocks at the end of the page, clicking a heading only when the block is in the other state.
-     * @param {object} [config] - Which block should be open. A key left out is left alone.
+     * Opens or closes the closing blocks.
+     * @param {object} [config] - Blocks to set.
      * @param {boolean} [config.numbers] - "All numbers".
      * @param {boolean} [config.method] - "How it was measured".
      * @returns {Promise<void>} Settles once each is as asked.
@@ -362,9 +360,9 @@ export class ComparisonPage {
 
     /**
      * Checks which of the blocks at the end are open.
-     * @param {object} [expected] - What should be true. A key left out is not checked.
-     * @param {boolean} [expected.numbers] - "All numbers" is open and its table shown.
-     * @param {boolean} [expected.method] - "How it was measured" is open and its notes shown.
+     * @param {object} [expected] - Expected state.
+     * @param {boolean} [expected.numbers] - "All numbers" is open.
+     * @param {boolean} [expected.method] - "How it was measured" is open.
      * @returns {Promise<void>} Settles when both match.
      */
     async checkDetails({ numbers, method } = {}) {
@@ -379,13 +377,13 @@ export class ComparisonPage {
     }
 
     /**
-     * Opens the table of all numbers and sets which projects it lists and how it is sorted.
-     * @param {object} [config] - What to show. A key left out is left alone.
-     * @param {boolean} [config.everyProject] - List every project, not only the chosen one.
+     * Opens and arranges the table of all numbers.
+     * @param {object} [config] - What to show.
+     * @param {boolean} [config.everyProject] - List every project.
      * @param {string} [config.sortBy] - Heading of the column to sort by.
      * @param {'ascending' | 'descending'} [config.direction] - Order of that column.
-     * @returns {Promise<void>} Settles once the table is as asked.
-     * @throws {Error} When the column or order is unknown.
+     * @returns {Promise<void>} Settles when arranged.
+     * @throws {Error} On an unknown column or order.
      * @example
      * await comparison.configureNumbers({ everyProject: true, sortBy: 'Median', direction: 'descending' });
      */
@@ -398,7 +396,7 @@ export class ComparisonPage {
         }
         if (sortBy !== undefined) {
             const heading = this.#columnHeading(sortBy);
-            // A first press sorts upwards and each further one turns the order round
+            // Presses start upwards, then alternate.
             for (let presses = 0; presses < 2; presses += 1) {
                 if ((await heading.getAttribute('aria-sort')) === direction) {
                     break;
@@ -410,9 +408,9 @@ export class ComparisonPage {
     }
 
     /**
-     * Checks the rows of the table of all numbers against the published file.
-     * @param {View & {everyProject?: boolean, sortBy?: string, direction?: 'ascending' | 'descending'}} expected - The
-     * filters, whether every project is listed, and the sorted column.
+     * Checks the table rows.
+     * @param {View & {everyProject?: boolean, sortBy?: string, direction?: 'ascending' | 'descending'}} expected -
+     * Filters and sorting.
      * @returns {Promise<void>} Settles when the table matches.
      */
     async checkNumbers({ everyProject = false, sortBy, direction = 'ascending', ...view }) {
@@ -444,10 +442,9 @@ export class ComparisonPage {
     }
 
     /**
-     * Downloads the rows in view and checks the file: its name, its headings and every value of every row. The table
-     * must not be sorted.
-     * @param {View & {everyProject?: boolean}} expected - The filters and whether every project is listed.
-     * @returns {Promise<{name: string, rows: string[][]}>} File name and every line cut into its cells.
+     * Checks the CSV download of an unsorted table.
+     * @param {View & {everyProject?: boolean}} expected - Filters and projects.
+     * @returns {Promise<{name: string, rows: string[][]}>} Name and cells.
      */
     async checkDownload({ everyProject = false, ...view }) {
         const saving = this.page.waitForEvent('download');
@@ -469,7 +466,7 @@ export class ComparisonPage {
     }
 
     /**
-     * Checks the notes on how the numbers were measured against the published file.
+     * Checks the measurement notes.
      * @param {object} expected - What should be true.
      * @param {Result} expected.result - The published file in view.
      * @returns {Promise<void>} Settles when the notes match.
@@ -509,7 +506,7 @@ export class ComparisonPage {
     }
 
     /**
-     * Picks a theme with the switch in the header, pressing it only when the other one is on.
+     * Picks a theme with the header switch.
      * @param {object} [config] - What the page should wear.
      * @param {'light' | 'dark'} [config.theme] - Left out changes nothing.
      * @param {'mouse' | 'Enter' | 'Space'} [config.via] - How the switch is pressed.
@@ -534,12 +531,11 @@ export class ComparisonPage {
     }
 
     /**
-     * Checks the theme on screen, what the switch offers and what is saved.
-     * @param {object} [expected] - What should be true. A key left out is not checked.
-     * @param {'light' | 'dark'} [expected.theme] - Theme of the background and of the switch.
-     * @param {'light' | 'dark' | null} [expected.picked] - Theme set on the page by a choice, or null while the page
-     * follows the device.
-     * @param {'light' | 'dark' | null} [expected.storedTheme] - Saved choice, or null when nothing is saved.
+     * Checks the theme shown and saved.
+     * @param {object} [expected] - Expected state.
+     * @param {'light' | 'dark'} [expected.theme] - Theme shown.
+     * @param {'light' | 'dark' | null} [expected.picked] - Theme set by choice, or null.
+     * @param {'light' | 'dark' | null} [expected.storedTheme] - Saved theme, or null.
      * @returns {Promise<void>} Settles when all of them match.
      */
     async checkTheme({ theme, picked, storedTheme } = {}) {
@@ -548,10 +544,14 @@ export class ComparisonPage {
             await expect(this.themeButton).toHaveAccessibleName(`Use ${other} theme`);
             await expect.poll(async () => toneOf(await this.#backgroundColour())).toBe(theme);
         }
-        if (picked === null) {
-            await expect(this.page.locator('html')).not.toHaveAttribute('data-theme');
-        } else if (picked !== undefined) {
-            await expect(this.page.locator('html')).toHaveAttribute('data-theme', picked);
+        switch (picked) {
+            case undefined:
+                break;
+            case null:
+                await expect(this.page.locator('html')).not.toHaveAttribute('data-theme');
+                break;
+            default:
+                await expect(this.page.locator('html')).toHaveAttribute('data-theme', picked);
         }
         if (storedTheme !== undefined) {
             await expect.poll(() => this.page.evaluate(() => window.localStorage.getItem('theme'))).toBe(storedTheme);
@@ -561,8 +561,8 @@ export class ComparisonPage {
     /**
      * Opens the page and checks that nothing fails while it loads.
      * @param {object} [config] - The same settings as `open`.
-     * @param {boolean} [config.isStorageBlocked] - Reading or saving site data throws.
-     * @returns {Promise<void>} Settles when the page is up with no error, failed request or bad response.
+     * @param {boolean} [config.isStorageBlocked] - Site data throws.
+     * @returns {Promise<void>} Settles with nothing gone wrong.
      */
     async checkCleanLoad(config) {
         const problems = collectProblems(this.page);
@@ -571,7 +571,7 @@ export class ComparisonPage {
     }
 
     /**
-     * One choice of a filter: a radio button of a segmented filter, or the button of a tool.
+     * One choice of a filter.
      * @param {string} group - Name of the filter.
      * @param {string} name - Label of the choice.
      * @returns {Locator} The control.
@@ -582,7 +582,7 @@ export class ComparisonPage {
     }
 
     /**
-     * Picks a choice by its label, as a person does. The radio button itself is hidden under it.
+     * Clicks a choice's label.
      * @param {string} group - Name of the filter.
      * @param {string} name - Label of the choice.
      * @returns {Promise<void>} Settles once it is chosen.
@@ -597,10 +597,10 @@ export class ComparisonPage {
     }
 
     /**
-     * Leaves exactly these tools on. The wanted ones go on first, so the last one never has to be switched off.
+     * Leaves only these tools on.
      * @param {string[]} wanted - Labels of the tools.
-     * @returns {Promise<void>} Settles once the buttons are pressed.
-     * @throws {Error} When none is wanted or a label is unknown.
+     * @returns {Promise<void>} Settles when pressed.
+     * @throws {Error} On an empty or unknown label.
      */
     async #configureTools(wanted) {
         const buttons = this.page.getByRole('group', { name: 'Tools shown' }).getByRole('button');
@@ -623,7 +623,7 @@ export class ComparisonPage {
     }
 
     /**
-     * Opens or closes one block, clicking its heading only when needed.
+     * Opens or closes one block.
      * @param {Locator} block - The block.
      * @param {boolean} [isOpen] - Left out changes nothing.
      * @returns {Promise<void>} Settles once clicked.
@@ -635,7 +635,7 @@ export class ComparisonPage {
     }
 
     /**
-     * Checks the title block: the runner and date the numbers come from, and the link to the source.
+     * Checks the title block.
      * @param {Result} result - The published file in view.
      * @returns {Promise<void>} Settles when the header matches.
      */
@@ -651,7 +651,7 @@ export class ComparisonPage {
     }
 
     /**
-     * Checks the list of what the numbers cannot tell, which depends on the runner.
+     * Checks the runner's caveats.
      * @param {Result} result - The published file in view.
      * @returns {Promise<void>} Settles when the list matches.
      */
@@ -668,7 +668,7 @@ export class ComparisonPage {
     }
 
     /**
-     * Checks one chart of times: tool names, medians and the words that compare them.
+     * Checks one chart of times.
      * @param {Locator} chart - The list.
      * @param {Figure[]} figures - What it should show, in order.
      * @returns {Promise<void>} Settles when the chart matches.
@@ -685,8 +685,7 @@ export class ComparisonPage {
     }
 
     /**
-     * A heading of the table of all numbers. Found by its place, because the arrow drawn on a sorted heading becomes
-     * part of its accessible name.
+     * Table heading found by position, as sorting changes its name.
      * @param {string} name - Its text.
      * @returns {Locator} The header cell.
      */
@@ -696,8 +695,8 @@ export class ComparisonPage {
 
     /**
      * Reads the colour the page is painted in.
-     * @returns {Promise<number[]>} Red, green and blue of the background, each from 0 to 255.
-     * @throws {Error} When the browser gives no canvas to read the colour with.
+     * @returns {Promise<number[]>} Background colour.
+     * @throws {Error} When no canvas is available.
      */
     #backgroundColour() {
         return this.page.evaluate(() => {
@@ -705,7 +704,7 @@ export class ComparisonPage {
             if (!canvas) {
                 throw new Error('No canvas to read the colour with.');
             }
-            // Painting and reading a pixel understands every way a browser writes a colour
+            // A painted pixel reads any colour syntax.
             canvas.fillStyle = getComputedStyle(document.body).backgroundColor;
             canvas.fillRect(0, 0, 1, 1);
             return [...canvas.getImageData(0, 0, 1, 1).data.slice(0, 3)];

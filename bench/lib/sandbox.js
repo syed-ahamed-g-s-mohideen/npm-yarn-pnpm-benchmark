@@ -10,7 +10,7 @@ import { REGISTRY } from '../config.js';
  */
 
 /**
- * Host variables that are safe and needed to start a process or reach the network.
+ * Host variables a process needs.
  */
 const PASSED_THROUGH = [
     'SystemRoot',
@@ -28,9 +28,8 @@ const PASSED_THROUGH = [
 ];
 
 /**
- * A throwaway directory that holds one run's project, cache and home folder. Keeping all of them on one
- * volume lets pnpm hard link from its store as it would on a normal machine.
- * @param {string} [parent] - Where to create it. Defaults to the system temp directory.
+ * Temporary folder for one run.
+ * @param {string} [parent] - Parent folder.
  * @returns {Promise<Sandbox>} Its paths.
  */
 export async function createSandbox(parent = tmpdir()) {
@@ -47,12 +46,11 @@ export async function createSandbox(parent = tmpdir()) {
 }
 
 /**
- * The environment for one package manager process, built from scratch so that no user or CI configuration
- * leaks in and nothing is written to the machine's own caches.
+ * A clean environment for one package manager.
  * @param {Sandbox} sandbox - The run's directories.
  * @param {ToolSpec} tool - The tool under test.
- * @param {boolean} immutable - Whether Yarn may not change the lockfile.
- * @param {Record<string, string | undefined>} [host] - Environment to copy the few safe variables from.
+ * @param {boolean} immutable - Keep the lockfile.
+ * @param {Record<string, string | undefined>} [host] - Source environment.
  * @returns {Record<string, string>} The child environment.
  */
 export function buildEnv(sandbox, tool, immutable, host = process.env) {
@@ -125,7 +123,7 @@ export function buildEnv(sandbox, tool, immutable, host = process.env) {
 }
 
 /**
- * Writes the project's package.json and, for Yarn, the empty lockfile that marks it as a project root.
+ * Writes the manifest and Yarn lockfile.
  * @param {Sandbox} sandbox - The run's directories.
  * @param {ToolSpec} tool - The tool under test.
  * @param {Manifest} manifest - package.json contents.
@@ -148,7 +146,7 @@ export function lockfileName(tool) {
 }
 
 /**
- * Deletes installed packages (node_modules, or Yarn's PnP files) and leaves the manifest and lockfile.
+ * Deletes installed packages.
  * @param {Sandbox} sandbox - The run's directories.
  * @returns {Promise<void>} Resolves once removed.
  */
@@ -158,7 +156,7 @@ export async function removeInstalled(sandbox) {
 }
 
 /**
- * Deletes the lockfile. Yarn gets an empty one back so the folder is still its project root.
+ * Deletes the lockfile, leaving Yarn an empty one.
  * @param {Sandbox} sandbox - The run's directories.
  * @param {ToolSpec} tool - The tool under test.
  * @returns {Promise<void>} Resolves once removed.
@@ -182,7 +180,7 @@ export async function removeCache(sandbox) {
 }
 
 /**
- * Deletes a file or tree, retrying while Windows still holds handles on it.
+ * Deletes a path, retrying on Windows.
  * @param {string} target - Path to delete.
  * @returns {Promise<void>} Resolves once gone.
  */
@@ -191,11 +189,11 @@ export async function remove(target) {
 }
 
 /**
- * Checks whether a package's own entry block in Yarn's .pnp.cjs contains the exact version.
+ * Whether .pnp.cjs holds that exact version.
  * @param {string} map - Contents of .pnp.cjs.
  * @param {string} name - Package name.
  * @param {string} version - Expected exact version.
- * @returns {boolean} True when the package entry itself resolves to that version.
+ * @returns {boolean} True for the package itself.
  */
 function hasPnpVersion(map, name, version) {
     const marker = `["${name}", [`;
@@ -214,18 +212,18 @@ function hasPnpVersion(map, name, version) {
         }
         index += 1;
     }
-    // Only a version that opens an entry counts. The same text further inside is a dependency of that entry.
+    // A version further in belongs to a dependency.
     const opensEntry = /\["(?:virtual:[^"]*#)?npm:([^"]+)",\s*\{/g;
     return [...map.slice(bodyStart, index).matchAll(opensEntry)].some((match) => match[1] === version);
 }
 
 /**
- * Checks that an install really put the expected packages in place, so a silent no-op is never timed.
+ * Checks the packages are installed.
  * @param {Sandbox} sandbox - The run's directories.
  * @param {ToolSpec} tool - The tool under test.
  * @param {Record<string, string>} expected - Package names and exact versions.
  * @returns {Promise<void>} Resolves when everything is there.
- * @throws {Error} When a package is missing or has another version.
+ * @throws {Error} When one is missing or wrong.
  */
 export async function verifyInstalled(sandbox, tool, expected) {
     if (tool.linker === 'pnp') {

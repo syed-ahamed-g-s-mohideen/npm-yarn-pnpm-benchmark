@@ -8,11 +8,11 @@ import { must, requireOneOf } from './options.js';
  */
 
 /**
- * The filters in force, by the labels a visitor reads. A key left out means the page's own default.
+ * Filters in force, by label.
  * @typedef {object} View
- * @property {Result} result - The published file of the runner in view.
+ * @property {Result} result - Result file in view.
  * @property {string} [project] - Label of the project.
- * @property {string} [scenario] - Label of the scenario, or "All scenarios".
+ * @property {string} [scenario] - Scenario label.
  * @property {string[]} [tools] - Labels of the tools shown.
  */
 
@@ -22,13 +22,13 @@ import { must, requireOneOf } from './options.js';
  * @property {Result} result - The published file.
  * @property {Result['sets'][number]} set - The project.
  * @property {Result['scenarios']} scenarios - Scenarios the charts cover.
- * @property {Result['scenarios'][number]} headline - Scenario the summary and the project charts show.
+ * @property {Result['scenarios'][number]} headline - Scenario of the summary.
  * @property {boolean} isNarrowed - Whether one scenario is chosen.
- * @property {Tool[]} tools - Tools shown, in the order of the file.
+ * @property {Tool[]} tools - Tools shown.
  */
 
 /**
- * One time or size in a chart or table, with the number it was written from.
+ * One shown value and its source.
  * @typedef {object} Figure
  * @property {string} label - Tool name.
  * @property {number} value - Milliseconds or bytes.
@@ -38,13 +38,13 @@ import { must, requireOneOf } from './options.js';
  * One expected row of the table of all numbers.
  * @typedef {object} Row
  * @property {string[]} text - Type, project, scenario and tool.
- * @property {Record<string, number>} times - Median, fastest, slowest and standard deviation.
+ * @property {Record<string, number>} times - Time statistics.
  * @property {number[]} samples - Time of each run.
  */
 
 export const ALL_SCENARIOS = 'All scenarios';
 /**
- * Shown in the summary and by project while every scenario is selected.
+ * Scenario shown while all are selected.
  */
 const HEADLINE_SCENARIO = 'cold-lock';
 
@@ -69,7 +69,7 @@ export const COLUMNS = ['Type', 'Project', 'Scenario', 'Tool', 'Median', 'Fastes
 export const TIME_COLUMNS = { Median: 'median', Fastest: 'min', Slowest: 'max', 'Std dev': 'stdev' };
 
 /**
- * The three charts of disk use: the size each draws and its title.
+ * The three disk use charts.
  * @type {Array<['projectBytes' | 'cacheBytes' | 'totalBytes', string]>}
  */
 export const MEASURES = [
@@ -81,19 +81,19 @@ export const MEASURES = [
 /**
  * Reads a published result file.
  * @param {string} name - File name without its ending.
- * @returns {Result} The numbers.
+ * @returns {Result} The published numbers.
  */
 function read(name) {
     return JSON.parse(readFileSync(new URL(`../../../results/${name}.json`, import.meta.url), 'utf8'));
 }
 
 /**
- * The published numbers. The tests compare the page with them, so new results need no new tests.
+ * Median of all runs, recomputed.
  */
 export const published = { linux: read('ubuntu'), windows: read('windows') };
 
 /**
- * The middle value of all runs, worked out here and not taken from the file.
+ * Entries for a view's labels.
  * @param {number[]} runs - Milliseconds of each run.
  * @returns {number} Their median.
  */
@@ -171,7 +171,7 @@ export function fetchTimes(result, name, cache, tools) {
 }
 
 /**
- * The rows the table of all numbers should hold, in the order of the published file.
+ * Expected rows of all numbers.
  * @param {Shown} shown - The filters in force.
  * @param {boolean} everyProject - Whether every project is listed.
  * @returns {Row[]} Each row.

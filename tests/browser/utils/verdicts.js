@@ -1,11 +1,10 @@
 import { expect } from '@playwright/test';
 
 /**
- * Checks the words that compare each figure with the lowest one. Only the lowest may be called the winner, it is never
- * called worse, and any figure called worse says by how much.
- * @param {string[]} notes - Words beside each figure, empty where there are none.
+ * Checks the comparison words.
+ * @param {string[]} notes - Words beside figures.
  * @param {number[]} values - The figures, in the same order.
- * @param {{best: string, worse: string}} [words] - Words for the winner and for the others.
+ * @param {{best: string, worse: string}} [words] - Winner and other words.
  */
 export function expectVerdicts(notes, values, words = { best: 'fastest', worse: 'slower' }) {
     if (values.length === 1) {

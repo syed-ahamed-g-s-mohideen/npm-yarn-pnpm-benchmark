@@ -1,5 +1,5 @@
 /**
- * Shapes of the result files written by bench/run.js, shared by the app and its tests.
+ * Shapes of the result files.
  */
 
 /**
@@ -18,7 +18,7 @@
  * One machine replicate's samples inside a merged measurement.
  * @typedef {object} ReplicateSamples
  * @property {number} replicate - Replicate number (1-based).
- * @property {string} cpu - Processor model for this replicate.
+ * @property {string} cpu - CPU model.
  * @property {number[]} samplesMs - Samples taken on this machine.
  */
 
@@ -26,7 +26,7 @@
  * @typedef {object} Timing
  * @property {number[]} samplesMs - Every run, in run order.
  * @property {Stats} stats - Summary of the samples.
- * @property {ReplicateSamples[]} [replicates] - Per-machine sample groups when merged across runners.
+ * @property {ReplicateSamples[]} [replicates] - Samples per machine.
  */
 
 /**
@@ -42,14 +42,14 @@
  * @property {string} id - Stable identifier.
  * @property {string} label - Display name.
  * @property {string} version - Exact version measured.
- * @property {string} linker - How it lays out installed packages.
+ * @property {string} linker - Package layout.
  */
 
 /**
  * @typedef {object} Scenario
  * @property {string} id - Stable identifier.
  * @property {string} label - Display name.
- * @property {string} description - What is in place before the command runs.
+ * @property {string} description - State before the command.
  * @property {Record<string, string>} commands - Command line by tool id.
  */
 
@@ -57,7 +57,7 @@
  * @typedef {object} DependencySet
  * @property {string} id - Stable identifier.
  * @property {string} label - Display name.
- * @property {string} description - What kind of project it stands for.
+ * @property {string} description - Kind of project.
  * @property {Record<string, string>} dependencies - Direct dependencies and versions.
  */
 
@@ -74,7 +74,7 @@
  * @property {string} tool - Tool id.
  * @property {number} projectBytes - Project folder.
  * @property {number} cacheBytes - Cache or store.
- * @property {number} totalBytes - Both, with shared files counted once.
+ * @property {number} totalBytes - Total, shared files once.
  */
 
 /**
@@ -91,7 +91,7 @@
  * @typedef {object} Meta
  * @property {string} generatedAt - ISO date of the run.
  * @property {string} source - "github-actions" or "local".
- * @property {string | null} [runUrl] - Workflow run that produced the file.
+ * @property {string | null} [runUrl] - Workflow run.
  * @property {string | null} [runnerImage] - Runner image and version.
  * @property {string} platform - Node platform name.
  * @property {string} os - Operating system and release.
@@ -108,10 +108,10 @@
 /**
  * @typedef {object} Result
  * @property {number} schema - Format version.
- * @property {Meta} meta - Where and with what it was measured.
+ * @property {Meta} meta - Machine and versions.
  * @property {Scenario[]} scenarios - Install scenarios.
  * @property {DependencySet[]} sets - Dependency sets.
- * @property {FetchModule[]} modules - Single packages fetched.
+ * @property {FetchModule[]} modules - Repeated runs.
  * @property {InstallEntry[]} installs - Install timings.
  * @property {FetchEntry[]} fetches - Single package timings.
  * @property {SizeEntry[]} sizes - Disk use.

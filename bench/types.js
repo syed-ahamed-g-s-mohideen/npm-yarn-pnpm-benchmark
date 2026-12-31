@@ -9,7 +9,7 @@
  * @property {string} label - Display name.
  * @property {'npm' | 'pnpm' | 'yarn'} family - Which command line it speaks.
  * @property {string} packageName - npm package it is installed from.
- * @property {string} linker - How it lays out installed packages.
+ * @property {string} linker - Package layout.
  */
 
 /**

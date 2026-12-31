@@ -3,9 +3,9 @@
  */
 
 /**
- * Makes any use of site data throw from the next page load, as a browser that blocks it does.
+ * Makes site data throw from the next load.
  * @param {Page} page - The browser tab.
- * @returns {Promise<void>} Settles once the script is registered.
+ * @returns {Promise<void>} Settles when registered.
  */
 export async function blockStorage(page) {
     await page.addInitScript(() => {
@@ -22,10 +22,9 @@ export async function blockStorage(page) {
 }
 
 /**
- * Starts noting everything that goes wrong on a page: script errors, console errors, failed requests and bad
- * responses.
+ * Collects the page's errors.
  * @param {Page} page - The browser tab.
- * @returns {string[]} A list that grows while the page is used.
+ * @returns {string[]} List that fills later.
  */
 export function collectProblems(page) {
     /**

@@ -25,7 +25,7 @@ test('shows the published numbers of the chosen runner', async ({ page }) => {
     await comparison.checkViews({ result: linux });
 });
 
-// Each runner has a test of its own, as checking every view takes a slow browser a while
+// One test per runner keeps each within the time limit.
 test('shows the published numbers of the other runner once it is chosen', async ({ page }) => {
     const comparison = new ComparisonPage(page);
     await comparison.open();

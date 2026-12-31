@@ -2,10 +2,9 @@ import { lstat, readdir } from 'node:fs/promises';
 import path from 'node:path';
 
 /**
- * Apparent size of one or more directory trees. A file reached through several hard links is counted once,
- * and symbolic links and junctions are not followed.
- * @param {string[]} roots - Directories to measure. Missing ones count as empty.
- * @returns {Promise<{bytes: number, files: number}>} Total size and number of distinct files.
+ * Size of directory trees, counting each file once.
+ * @param {string[]} roots - Directories, missing ones empty.
+ * @returns {Promise<{bytes: number, files: number}>} Bytes and file count.
  */
 export async function diskUsage(roots) {
     const seen = new Set();

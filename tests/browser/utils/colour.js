@@ -1,6 +1,6 @@
 /**
  * Tells whether a colour looks light or dark.
- * @param {number[]} rgb - Red, green and blue, each from 0 to 255.
+ * @param {number[]} rgb - Channels, 0 to 255.
  * @returns {'light' | 'dark'} The tone.
  */
 export function toneOf([red, green, blue]) {

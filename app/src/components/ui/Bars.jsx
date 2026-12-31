@@ -13,12 +13,11 @@ import styles from './Bars.module.css';
  */
 
 /**
- * Horizontal bars with the value and comparison in aligned columns. The drawing is decorative for screen
- * readers because every value is also written out.
+ * Horizontal bars with their values written out.
  * @param {object} props - Component props.
  * @param {string} props.label - Accessible name of the list.
  * @param {BarRow[]} props.rows - Bars to draw.
- * @param {number} [props.scale] - Value at full width. Defaults to the largest in these rows.
+ * @param {number} [props.scale] - Full width, default the largest.
  * @returns {import('react').ReactElement} The list.
  */
 export default function Bars({ label, rows, scale }) {
@@ -26,7 +25,7 @@ export default function Bars({ label, rows, scale }) {
     /**
      * Where a value falls along the track.
      * @param {number} value - Value in the unit of the rows.
-     * @returns {string} Distance from the start as a CSS percentage.
+     * @returns {string} CSS percentage.
      */
     const percent = (value) => `${(value / full) * 100}%`;
     return (
@@ -39,7 +38,7 @@ export default function Bars({ label, rows, scale }) {
                             <span className={styles.bar} style={{ width: percent(row.value) }} />
                             {row.samples?.map((sample, index) => (
                                 <span
-                                    // Runs have no identity beyond their position in the run order.
+                                    // A run is identified only by its position.
                                     key={index}
                                     className={styles.dot}
                                     style={{ left: percent(sample) }}

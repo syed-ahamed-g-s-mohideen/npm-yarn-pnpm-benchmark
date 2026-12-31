@@ -13,7 +13,7 @@ export default defineConfig([
     js.configs.recommended,
     jsdoc.configs['flat/recommended-typescript-flavor-error'],
     {
-        // Every function and class is documented: what it does, what it takes and what it gives back.
+        // Every function and class is documented.
         settings: { jsdoc: { mode: 'typescript' } },
         rules: {
             'jsdoc/require-jsdoc': [
@@ -65,7 +65,7 @@ export default defineConfig([
         languageOptions: { globals: globals.browser },
         rules: {
             'no-console': 'error',
-            // Scrollable regions must be focusable so keyboard users can scroll them.
+            // Keyboard users need focus to scroll a region.
             'jsx-a11y-x/no-noninteractive-tabindex': ['error', { roles: ['region'] }],
         },
     },

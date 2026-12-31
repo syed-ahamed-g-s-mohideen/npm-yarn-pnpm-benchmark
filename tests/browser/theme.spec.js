@@ -49,7 +49,7 @@ for (const isStorageBlocked of [false, true]) {
 }
 
 test('sets a picked theme before anything is drawn', async ({ page }) => {
-    // Without the app's own script, only what runs in the head can set the theme.
+    // Without the app's script, only the head sets the theme.
     await page.route('**/assets/*.js', (route) => route.abort());
     await page.addInitScript(() => window.localStorage.setItem('theme', 'dark'));
 

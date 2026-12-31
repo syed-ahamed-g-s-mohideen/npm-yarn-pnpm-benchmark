@@ -22,7 +22,7 @@ function fromSamples(samplesMs) {
 }
 
 /**
- * Timing with one group of samples per machine, as the merge step writes it.
+ * Timing with samples per machine.
  * @param {number[][]} machines - Sample durations by machine.
  * @returns {Timing} A merged measurement.
  */
@@ -38,11 +38,10 @@ function fromMachines(machines) {
 }
 
 /**
- * True when a tool is so far behind the leader that the app has to call it slower: over 1.5 times overall, and
- * over 1.5 times on every machine, or for files from one machine clear of four of the leader's five runs.
- * @param {Timing} leader - The measurement with the lowest median.
+ * Whether a tool must be called slower.
+ * @param {Timing} leader - Lowest median.
  * @param {Timing} entry - The measurement to judge.
- * @returns {boolean} Whether the gap is large and clear.
+ * @returns {boolean} Clearly slower.
  */
 function isLargeClearGap(leader, entry) {
     if (entry.stats.median / leader.stats.median <= 1.5) {
@@ -227,7 +226,7 @@ describe('compareTimings', () => {
                 })),
             };
         };
-        // The page reads the merged file back from disk, so the test does too
+        // The page reads the file from disk.
         const merged = JSON.parse(
             JSON.stringify(mergeReplicates([machine(1, [9000, 1000, 1500]), machine(2, [8000, 2000, 1200])])),
         );

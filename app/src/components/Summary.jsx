@@ -7,11 +7,11 @@ import styles from './Summary.module.css';
  */
 
 /**
- * The headline: each tool's time in one scenario, and who leads across all of them.
+ * Each tool's time in one scenario, and the overall leader.
  * @param {object} props - Component props.
  * @param {Result} props.result - The result file in view.
  * @param {string} props.set - Dependency set id.
- * @param {Scenario} props.scenario - Scenario the large numbers describe.
+ * @param {Scenario} props.scenario - Scenario of the large numbers.
  * @param {Tool[]} props.tools - Tools being compared.
  * @returns {import('react').ReactElement} The summary.
  */

@@ -14,8 +14,7 @@ function subscribe(onChange) {
 }
 
 /**
- * Light or dark. The page follows the system until the reader picks one; only a picked theme is stored.
- * The stored choice is applied before first paint by the script in index.html.
+ * Theme that follows the system until the reader picks one.
  * @returns {{theme: 'light' | 'dark', toggle: () => void}} The theme in effect and a switch.
  */
 export function useTheme() {
@@ -42,7 +41,7 @@ export function useTheme() {
 
 /**
  * The theme already set on the page, if any.
- * @returns {'light' | 'dark' | undefined} The theme, or nothing while the page follows the system.
+ * @returns {'light' | 'dark' | undefined} Stored theme, if any.
  */
 function readChoice() {
     const { theme } = document.documentElement.dataset;

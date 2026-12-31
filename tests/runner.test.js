@@ -86,7 +86,7 @@ describe('runRounds', () => {
                     manifestOf: () => manifest,
                     partialPath,
                     /**
-                     * Stands in for a timed command, leaves what an install would and fails in the third round.
+                     * Fake command that fails in round three.
                      * @param {import('../bench/types.js').Sandbox} box - Directories of the run.
                      * @param {unknown} _tool - Not needed.
                      * @param {string} action - What the step would run.
@@ -189,7 +189,7 @@ describe('runRounds order', () => {
 describe('mergeReplicates', () => {
     it('combines samples and machine metadata across replicates', () => {
         /**
-         * A result file of one replicate with a single measurement of each kind.
+         * One measurement of each kind.
          * @param {number} replicate - Number of the machine.
          * @param {string} cpu - Its processor.
          * @param {number[]} ms - Times of its runs.
@@ -320,7 +320,7 @@ describe('installScenarios', () => {
              */
             const calls = [];
             /**
-             * Stands in for a timed command: records what was on disk and leaves what the action would.
+             * Fake command that records the disk.
              * @param {import('../bench/types.js').Sandbox} box - Directories of the run.
              * @param {import('../bench/types.js').ToolSpec} _tool - Not needed.
              * @param {string} action - What the step would run.

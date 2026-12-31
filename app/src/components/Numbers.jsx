@@ -13,8 +13,8 @@ import styles from './Numbers.module.css';
  * @typedef {object} Row
  * @property {string} id - Unique key.
  * @property {string} type - "Install" or "Fetch".
- * @property {string} project - Dependency set label, or package name for fetches.
- * @property {string} scenario - Scenario label, or cache state for fetches.
+ * @property {string} project - Set label or package name.
+ * @property {string} scenario - Scenario label or cache state.
  * @property {string} tool - Tool label.
  * @property {number} median - Median milliseconds.
  * @property {number} min - Fastest run.
@@ -47,13 +47,13 @@ const COLUMNS = [
 ];
 
 /**
- * The column sorted by, none at first, and whether upwards (1) or downwards (-1).
+ * Sorted column and direction (1 up, -1 down).
  * @type {{key: (typeof COLUMNS)[number]['key'] | null, direction: number}}
  */
 const UNSORTED = { key: null, direction: 1 };
 
 /**
- * Sortable table of install and fetch measurements matching the filters, with each run and a CSV download.
+ * Sortable table of every run, with a CSV download.
  * @param {object} props - Component props.
  * @param {Result} props.result - The result file in view.
  * @param {string} props.set - Dependency set id.
@@ -68,7 +68,7 @@ export default function Numbers({ result, set, scenario, tools }) {
      * The name a reader knows an entry by.
      * @param {Array<{id: string, label: string}>} list - Entries with their names.
      * @param {string} id - Id to look up.
-     * @returns {string} Its label, or the id when the list does not have it.
+     * @returns {string} Label or id.
      */
     const label = (list, id) => list.find((entry) => entry.id === id)?.label ?? id;
 

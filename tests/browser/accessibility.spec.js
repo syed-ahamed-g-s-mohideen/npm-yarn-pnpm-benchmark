@@ -7,7 +7,7 @@ import { published } from './utils/results.js';
 /**
  * Scans the open page against WCAG 2.0, 2.1 and 2.2 A and AA.
  * @param {import('@playwright/test').Page} page - The browser tab.
- * @returns {Promise<{id: string, at: string[]}[]>} Each broken rule and where it breaks.
+ * @returns {Promise<{id: string, at: string[]}[]>} Broken rules.
  */
 async function violationsOn(page) {
     const { violations } = await new AxeBuilder({ page })

@@ -15,12 +15,12 @@ import SegmentedControl from './ui/SegmentedControl.jsx';
  * @param {object} props - Component props.
  * @param {Result} props.result - The result file in view.
  * @param {Tool[]} props.tools - Tools being compared.
- * @returns {import('react').ReactElement} The section, with an empty or filled cache switch.
+ * @returns {import('react').ReactElement} The fetch charts.
  */
 export default function Fetches({ result, tools }) {
     const [state, setState] = useState('cold');
     /**
-     * The measurement of one package and tool in the chosen cache state.
+     * One package and tool in the chosen cache.
      * @param {string} module - Package name.
      * @param {string} tool - Tool id.
      * @returns {Result['fetches'][number]} The measurement.

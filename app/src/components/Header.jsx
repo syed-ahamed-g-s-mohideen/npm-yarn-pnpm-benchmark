@@ -7,9 +7,9 @@ import styles from './Header.module.css';
  */
 
 /**
- * Title, when and where the numbers were measured, and the theme switch.
+ * Title, source of the numbers and theme switch.
  * @param {object} props - Component props.
- * @param {Result} [props.result] - The result file in view, if there is one.
+ * @param {Result} [props.result] - Result file in view.
  * @returns {import('react').ReactElement} The header.
  */
 export default function Header({ result }) {
