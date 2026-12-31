@@ -23,6 +23,12 @@ test('shows the published numbers of the chosen runner', async ({ page }) => {
     });
     await comparison.checkPage({ result: linux });
     await comparison.checkViews({ result: linux });
+});
+
+// Each runner has a test of its own, as checking every view takes a slow browser a while
+test('shows the published numbers of the other runner once it is chosen', async ({ page }) => {
+    const comparison = new ComparisonPage(page);
+    await comparison.open();
 
     await comparison.configureFilters({ runner: 'Windows' });
 
