@@ -1,7 +1,5 @@
 /**
- * Merges the result files of the Benchmark workflow's machines into results/ubuntu.json and results/windows.json.
- *
- * node bench/publish.js [--machines 3]
+ * Merges workflow results: node bench/publish.js [--machines 3]
  */
 import { parseArgs } from 'node:util';
 

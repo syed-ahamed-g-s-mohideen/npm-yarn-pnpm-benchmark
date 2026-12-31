@@ -3,9 +3,9 @@ import { useId } from 'react';
 import styles from './SegmentedControl.module.css';
 
 /**
- * A row of mutually exclusive choices, built on native radio buttons so arrow keys work.
+ * Radio buttons drawn as segments.
  * @param {object} props - Component props.
- * @param {string} props.label - Name of the group, read by screen readers.
+ * @param {string} props.label - Group name for screen readers.
  * @param {string} props.value - Selected value.
  * @param {Array<{value: string, label: string}>} props.options - Choices.
  * @param {(value: string) => void} props.onChange - Receives the new value.

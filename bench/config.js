@@ -1,10 +1,12 @@
 /**
- * What gets measured. Package manager versions live in bench/tools/package.json.
+ * What gets measured; tool versions are in bench/tools/package.json.
  */
 
 export const REGISTRY = 'https://registry.npmjs.org/';
 
-/** @type {import('./types.js').ToolSpec[]} */
+/**
+ * @type {import('./types.js').ToolSpec[]}
+ */
 export const TOOLS = [
     { id: 'npm', label: 'npm', family: 'npm', packageName: 'npm', linker: 'hoisted node_modules' },
     { id: 'pnpm', label: 'pnpm', family: 'pnpm', packageName: 'pnpm', linker: 'isolated, linked from a store' },
@@ -18,7 +20,9 @@ export const TOOLS = [
     { id: 'yarn-pnp', label: 'Yarn (PnP)', family: 'yarn', packageName: '@yarnpkg/cli-dist', linker: 'pnp' },
 ];
 
-/** @type {Array<{id: string, label: string, description: string, action: import('./types.js').Action}>} */
+/**
+ * @type {Array<{id: string, label: string, description: string, action: import('./types.js').Action}>}
+ */
 export const SCENARIOS = [
     {
         id: 'cold',
@@ -58,7 +62,23 @@ export const SCENARIOS = [
     },
 ];
 
-/** Added to an installed project in the "add" scenario. It must not be part of any dependency set. */
+/**
+ * Finds a tool under test.
+ * @param {string} id - Tool id.
+ * @returns {import('./types.js').ToolSpec} The tool.
+ * @throws {Error} When no tool has that id.
+ */
+export function toolById(id) {
+    const tool = TOOLS.find((candidate) => candidate.id === id);
+    if (!tool) {
+        throw new Error(`Unknown tool "${id}". Use one of: ${TOOLS.map((candidate) => candidate.id).join(', ')}.`);
+    }
+    return tool;
+}
+
+/**
+ * Package the "add" scenario adds.
+ */
 export const ADDED_PACKAGE = { name: 'dayjs', version: '1.11.23' };
 
 export const DEPENDENCY_SETS = [

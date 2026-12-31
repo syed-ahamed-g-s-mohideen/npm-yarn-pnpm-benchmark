@@ -13,6 +13,34 @@ export default defineConfig([
     js.configs.recommended,
     jsdoc.configs['flat/recommended-typescript-flavor-error'],
     {
+        // Every function and class is documented.
+        settings: { jsdoc: { mode: 'typescript' } },
+        rules: {
+            'jsdoc/require-jsdoc': [
+                'error',
+                {
+                    require: {
+                        ArrowFunctionExpression: true,
+                        ClassDeclaration: true,
+                        ClassExpression: true,
+                        FunctionDeclaration: true,
+                        FunctionExpression: true,
+                        MethodDefinition: true,
+                    },
+                    checkConstructors: true,
+                    exemptEmptyConstructors: false,
+                },
+            ],
+            'jsdoc/require-description': 'error',
+            'jsdoc/require-param': ['error', { checkConstructors: true, checkDestructured: true }],
+            'jsdoc/require-param-description': 'error',
+            'jsdoc/require-returns': 'error',
+            'jsdoc/require-returns-description': 'error',
+            'jsdoc/check-param-names': ['error', { checkDestructured: true }],
+            'jsdoc/multiline-blocks': ['error', { noSingleLineBlocks: true, singleLineTags: [] }],
+        },
+    },
+    {
         files: ['**/*.{js,jsx}'],
         plugins: { 'simple-import-sort': simpleImportSort },
         languageOptions: {
@@ -21,7 +49,6 @@ export default defineConfig([
             parserOptions: { ecmaFeatures: { jsx: true } },
             globals: globals.node,
         },
-        settings: { jsdoc: { mode: 'typescript' } },
         rules: {
             'simple-import-sort/imports': 'error',
             'simple-import-sort/exports': 'error',
@@ -30,11 +57,6 @@ export default defineConfig([
             'no-var': 'error',
             'object-shorthand': 'error',
             'prefer-const': 'error',
-            'jsdoc/require-jsdoc': [
-                'error',
-                { require: { ClassDeclaration: true, FunctionDeclaration: true, MethodDefinition: true } },
-            ],
-            'jsdoc/require-description': 'off',
         },
     },
     {
@@ -43,12 +65,12 @@ export default defineConfig([
         languageOptions: { globals: globals.browser },
         rules: {
             'no-console': 'error',
-            // Scrollable regions must be focusable so keyboard users can scroll them.
+            // Keyboard users need focus to scroll a region.
             'jsx-a11y-x/no-noninteractive-tabindex': ['error', { roles: ['region'] }],
         },
     },
     {
-        files: ['tests/**/*.jsx', 'tests/browser/*.js'],
+        files: ['tests/**/*.jsx', 'tests/browser/**/*.js'],
         languageOptions: { globals: { ...globals.node, ...globals.browser } },
     },
     prettier,

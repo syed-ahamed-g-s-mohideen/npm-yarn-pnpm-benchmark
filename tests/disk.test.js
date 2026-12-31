@@ -7,11 +7,17 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { diskUsage } from '../bench/lib/disk.js';
 
 describe('diskUsage', () => {
-    /** @type {string} */
+    /**
+     * @type {string}
+     */
     let root;
-    /** @type {string} */
+    /**
+     * @type {string}
+     */
     let store;
-    /** @type {string} */
+    /**
+     * @type {string}
+     */
     let project;
 
     beforeEach(async () => {

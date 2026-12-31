@@ -15,11 +15,18 @@ import SegmentedControl from './ui/SegmentedControl.jsx';
  * @param {object} props - Component props.
  * @param {Result} props.result - The result file in view.
  * @param {Tool[]} props.tools - Tools being compared.
- * @returns {import('react').ReactElement} The section, with an empty or filled cache switch.
+ * @returns {import('react').ReactElement} The section with its cache switch.
  */
 export default function Fetches({ result, tools }) {
     const [state, setState] = useState('cold');
-    const find = (/** @type {string} */ module, /** @type {string} */ tool) => {
+    /**
+     * One package and tool in the chosen cache.
+     * @param {string} module - Package name.
+     * @param {string} tool - Tool id.
+     * @returns {Result['fetches'][number]} The measurement.
+     * @throws {Error} When the file has none.
+     */
+    const find = (module, tool) => {
         const found = result.fetches.find(
             (entry) => entry.module === module && entry.tool === tool && entry.state === state,
         );

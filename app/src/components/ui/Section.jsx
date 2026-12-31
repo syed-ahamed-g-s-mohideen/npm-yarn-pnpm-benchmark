@@ -3,7 +3,7 @@ import { useId } from 'react';
 import styles from './Section.module.css';
 
 /**
- * A titled block of the page, separated by space and a hairline rather than a box.
+ * A titled section of the page.
  * @param {object} props - Component props.
  * @param {string} props.title - Heading.
  * @param {string} [props.lead] - One sentence under the heading.

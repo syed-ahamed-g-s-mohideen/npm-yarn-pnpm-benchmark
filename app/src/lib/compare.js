@@ -1,22 +1,23 @@
-/** @import { InstallEntry, Result, Timing, Tool } from '../types.js' */
+/**
+ * @import { InstallEntry, Result, Timing, Tool } from '../types.js'
+ */
 
 const PRACTICAL_RATIO = 1.05;
 const MIN_RUNS = 3;
 
 /**
- * Where a value stands against the lowest one. "only" means there is nothing to compare with. A "tie" means
- * fewer than three runs were taken, or the tool cannot be told apart from the leader: see isLevel.
+ * Standing of a value against the lowest.
  * @typedef {{kind: 'best' | 'tie' | 'slower' | 'only', ratio: number}} Verdict
  */
 
 /**
- * The install measurement for one tool, dependency set and scenario.
+ * One install measurement.
  * @param {Result} result - A result file.
  * @param {string} set - Dependency set id.
  * @param {string} tool - Tool id.
  * @param {string} scenario - Scenario id.
  * @returns {InstallEntry} The measurement.
- * @throws {Error} When the file has no such measurement.
+ * @throws {Error} When it is missing.
  */
 export function findInstall(result, set, tool, scenario) {
     const found = result.installs.find(
@@ -40,10 +41,8 @@ function median(samples) {
 }
 
 /**
- * True when a tool cannot be told apart from the leader. For timings merged from several machines that means a gap
- * under 5% overall or on at least one machine, because the middle halves of pooled samples only show how much the
- * machines differ. For timings from one machine it means a gap under 5%, or middle halves that overlap.
- * @param {Timing} leader - The measurement with the lowest median.
+ * Whether a tool cannot be told apart from the leader.
+ * @param {Timing} leader - Lowest median.
  * @param {Timing} entry - The measurement to judge.
  * @returns {boolean} Whether the two count as level.
  */
@@ -62,10 +61,9 @@ function isLevel(leader, entry) {
 }
 
 /**
- * Compares timings by median, one tool at a time against the leader, so two tools that swap places do not hide that
- * a third is far behind. Requires at least three runs per measurement.
- * @param {Timing[]} timings - Measurements of the same thing by different tools.
- * @returns {Verdict[]} One verdict per timing, in the same order.
+ * Judges each timing against the leader.
+ * @param {Timing[]} timings - Same work by different tools.
+ * @returns {Verdict[]} Verdicts in the same order.
  */
 export function compareTimings(timings) {
     if (timings.length === 1) {
@@ -86,7 +84,7 @@ export function compareTimings(timings) {
 /**
  * Compares plain numbers that have no spread, such as sizes.
  * @param {number[]} values - Positive numbers.
- * @returns {Verdict[]} Smallest marked "best", or "tie" when shared.
+ * @returns {Verdict[]} "best" or "tie".
  */
 export function compareValues(values) {
     if (values.length === 1) {
@@ -103,11 +101,11 @@ export function compareValues(values) {
 }
 
 /**
- * How many scenarios each tool is clearly fastest in, and how many have no clear winner.
+ * Clear wins per tool and close scenarios.
  * @param {Result} result - A result file.
  * @param {string} set - Dependency set id.
  * @param {Tool[]} tools - Tools being compared.
- * @returns {{wins: Record<string, number>, close: number}} Clear wins by tool id, and close scenarios.
+ * @returns {{wins: Record<string, number>, close: number}} Wins by tool and close ones.
  */
 export function countWins(result, set, tools) {
     const wins = Object.fromEntries(tools.map((tool) => [tool.id, 0]));
@@ -125,11 +123,11 @@ export function countWins(result, set, tools) {
 }
 
 /**
- * One sentence on who leads, built from the data so it can never disagree with the charts.
+ * One sentence on who leads.
  * @param {Result} result - A result file.
  * @param {string} set - Dependency set id.
  * @param {Tool[]} tools - Tools being compared.
- * @returns {string} The sentence, or an empty string with fewer than two tools.
+ * @returns {string} Sentence, or empty.
  */
 export function describeLeader(result, set, tools) {
     if (tools.length < 2) {

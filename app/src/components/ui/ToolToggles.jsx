@@ -5,7 +5,7 @@ import styles from './ToolToggles.module.css';
  */
 
 /**
- * Legend that also switches tools on and off. The last one left cannot be switched off.
+ * Legend that switches tools on and off, keeping at least one.
  * @param {object} props - Component props.
  * @param {Tool[]} props.tools - Every tool in the file.
  * @param {string[]} props.selected - Ids of the tools shown.
@@ -13,7 +13,12 @@ import styles from './ToolToggles.module.css';
  * @returns {import('react').ReactElement} The toggles.
  */
 export default function ToolToggles({ tools, selected, onChange }) {
-    const toggle = (/** @type {string} */ id) =>
+    /**
+     * Switches one tool on or off and reports the new selection.
+     * @param {string} id - Tool id.
+     * @returns {void}
+     */
+    const toggle = (id) =>
         onChange(selected.includes(id) ? selected.filter((other) => other !== id) : [...selected, id]);
     return (
         <div className={styles.group} role="group" aria-label="Tools shown">

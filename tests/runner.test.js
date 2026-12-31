@@ -4,7 +4,7 @@ import path from 'node:path';
 
 import { describe, expect, it, vi } from 'vitest';
 
-import { TOOLS } from '../bench/config.js';
+import { toolById, TOOLS } from '../bench/config.js';
 import { timeCommand } from '../bench/lib/measure.js';
 import {
     fetchModule,
@@ -20,8 +20,18 @@ import {
 import { createSandbox, remove, removeCache, removeInstalled, removeLockfile } from '../bench/lib/sandbox.js';
 import { summarize } from '../bench/lib/stats.js';
 
-const npm = /** @type {import('../bench/types.js').ToolSpec} */ (TOOLS.find((tool) => tool.id === 'npm'));
-const yarn = /** @type {import('../bench/types.js').ToolSpec} */ (TOOLS.find((tool) => tool.id === 'yarn-nm'));
+const npm = toolById('npm');
+const yarn = toolById('yarn-nm');
+
+describe('toolById', () => {
+    it.each(TOOLS)('finds $id', (tool) => {
+        expect(toolById(tool.id)).toBe(tool);
+    });
+
+    it('names the tools it knows when asked for another', () => {
+        expect(() => toolById('yarn')).toThrow('Unknown tool "yarn". Use one of: npm, pnpm, yarn-nm, yarn-pnp.');
+    });
+});
 
 describe('pick', () => {
     it('returns all entries when nothing is specified and filters by key', () => {
@@ -69,8 +79,19 @@ describe('runRounds', () => {
                     modules,
                     workDir: dir.root,
                     retries: [],
+                    /**
+                     * Hands every set the same manifest.
+                     * @returns {typeof manifest} The fixture package.json.
+                     */
                     manifestOf: () => manifest,
                     partialPath,
+                    /**
+                     * Fake command that fails in round three.
+                     * @param {import('../bench/types.js').Sandbox} box - Directories of the run.
+                     * @param {unknown} _tool - Not needed.
+                     * @param {string} action - What the step would run.
+                     * @returns {Promise<number>} A time that grows with each call.
+                     */
                     runStep: async (box, _tool, action) => {
                         calls += 1;
                         if (calls > 16) {
@@ -84,6 +105,13 @@ describe('runRounds', () => {
                         await mkdir(path.join(box.project, 'node_modules'), { recursive: true });
                         return calls * 10;
                     },
+                    /**
+                     * A small result file made from what was gathered.
+                     * @param {Map<string, number[]>} samples - Times by measurement.
+                     * @param {object[]} sizes - Disk use.
+                     * @param {number} completed - Rounds finished.
+                     * @returns {object} The result file.
+                     */
                     buildResults: (samples, sizes, completed) => ({
                         schema: 1,
                         meta: { runs: completed, partial: completed < 3 },
@@ -121,7 +149,9 @@ describe('runRounds', () => {
 describe('runRounds order', () => {
     it('starts at the given round, so a second machine continues the order of the first', async () => {
         vi.spyOn(console, 'log').mockImplementation(() => {});
-        /** @type {string[]} */
+        /**
+         * @type {string[]}
+         */
         const used = [];
         await runRounds({
             runs: 1,
@@ -131,11 +161,25 @@ describe('runRounds order', () => {
             modules: [{ name: 'ms', version: '2.1.3', note: 'test' }],
             workDir: undefined,
             retries: [],
+            /**
+             * A manifest without dependencies.
+             * @returns {{name: string, version: string, private: boolean}} The package.json.
+             */
             manifestOf: () => ({ name: 'fixture', version: '1.0.0', private: true }),
+            /**
+             * Notes which tool was asked to run.
+             * @param {unknown} _box - Not needed.
+             * @param {import('../bench/types.js').ToolSpec} tool - The tool.
+             * @returns {Promise<number>} A fixed time.
+             */
             runStep: async (_box, tool) => {
                 used.push(tool.id);
                 return 10;
             },
+            /**
+             * An empty result file.
+             * @returns {object} Nothing in it.
+             */
             buildResults: () => ({}),
         });
         expect([...new Set(used)]).toEqual(roundOrders(TOOLS, 1, 3)[0]);
@@ -144,7 +188,15 @@ describe('runRounds order', () => {
 
 describe('mergeReplicates', () => {
     it('combines samples and machine metadata across replicates', () => {
-        const make = (/** @type {number} */ replicate, /** @type {string} */ cpu, /** @type {number[]} */ ms) => ({
+        /**
+         * One measurement of each kind.
+         * @param {number} replicate - Number of the machine.
+         * @param {string} cpu - Its processor.
+         * @param {number[]} ms - Times of its runs.
+         * @returns {import('../bench/lib/runner.js').ReplicateFile & Record<string, unknown>
+         *     & Record<'installs' | 'fetches', Array<Record<string, unknown>>>} The result file.
+         */
+        const make = (replicate, cpu, ms) => ({
             schema: 1,
             meta: {
                 cpu,
@@ -220,7 +272,9 @@ describe('rotate', () => {
 describe('inSandbox', () => {
     it('records failed attempts and returns when a retry succeeds', async () => {
         vi.spyOn(console, 'warn').mockImplementation(() => {});
-        /** @type {Array<{label: string, reason: string}>} */
+        /**
+         * @type {Array<{label: string, reason: string}>}
+         */
         const retries = [];
         let calls = 0;
         const result = await inSandbox('test task', undefined, retries, async () => {
@@ -239,7 +293,9 @@ describe('inSandbox', () => {
 
     it('throws on the third failure', async () => {
         vi.spyOn(console, 'warn').mockImplementation(() => {});
-        /** @type {Array<{label: string, reason: string}>} */
+        /**
+         * @type {Array<{label: string, reason: string}>}
+         */
         const retries = [];
         let calls = 0;
         await expect(
@@ -259,13 +315,18 @@ describe('installScenarios', () => {
     it('runs actions in order and clears the cache before cold-lock', async () => {
         const sandbox = await createSandbox();
         try {
-            /** @type {Array<{action: string, cacheExists: boolean, lockExists: boolean, installedExists: boolean}>} */
+            /**
+             * @type {Array<{action: string, cacheExists: boolean, lockExists: boolean, installedExists: boolean}>}
+             */
             const calls = [];
-            const fakeStep = async (
-                /** @type {import('../bench/types.js').Sandbox} */ box,
-                /** @type {import('../bench/types.js').ToolSpec} */ _tool,
-                /** @type {string} */ action,
-            ) => {
+            /**
+             * Fake command that records the disk.
+             * @param {import('../bench/types.js').Sandbox} box - Directories of the run.
+             * @param {import('../bench/types.js').ToolSpec} _tool - Not needed.
+             * @param {string} action - What the step would run.
+             * @returns {Promise<number>} A time.
+             */
+            const fakeStep = async (box, _tool, action) => {
                 const cacheExists = existsSync(path.join(box.cache, 'entry'));
                 const lockExists = existsSync(path.join(box.project, 'package-lock.json'));
                 const installedExists = existsSync(path.join(box.project, 'node_modules'));
@@ -310,7 +371,9 @@ describe('fetchModule', () => {
     it('removes installed packages and lockfile between cold and warm fetches', async () => {
         const sandbox = await createSandbox();
         try {
-            /** @type {boolean[]} */
+            /**
+             * @type {boolean[]}
+             */
             const lockStates = [];
             const times = await fetchModule(sandbox, npm, { name: 'ms', version: '2.1.3' }, async (box) => {
                 lockStates.push(existsSync(path.join(box.project, 'package-lock.json')));

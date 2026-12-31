@@ -6,7 +6,7 @@ import styles from './Method.module.css';
  */
 
 /**
- * The machine, versions, commands and packages behind the numbers.
+ * How the numbers were measured.
  * @param {object} props - Component props.
  * @param {Result} props.result - The result file in view.
  * @returns {import('react').ReactElement} The method notes.

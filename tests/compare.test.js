@@ -8,7 +8,9 @@ import { mergeReplicates } from '../bench/lib/runner.js';
 import { summarize } from '../bench/lib/stats.js';
 import { fakeResult, timing } from './results.fixture.js';
 
-/** @import { FetchEntry, InstallEntry, Result, Timing } from '../app/src/types.js' */
+/**
+ * @import { FetchEntry, InstallEntry, Result, Timing } from '../app/src/types.js'
+ */
 
 /**
  * Timing built from raw millisecond samples.
@@ -20,7 +22,7 @@ function fromSamples(samplesMs) {
 }
 
 /**
- * Timing with one group of samples per machine, as the merge step writes it.
+ * Timing with samples per machine.
  * @param {number[][]} machines - Sample durations by machine.
  * @returns {Timing} A merged measurement.
  */
@@ -36,11 +38,10 @@ function fromMachines(machines) {
 }
 
 /**
- * True when a tool is so far behind the leader that the app has to call it slower: over 1.5 times overall, and
- * over 1.5 times on every machine, or for files from one machine clear of four of the leader's five runs.
- * @param {Timing} leader - The measurement with the lowest median.
+ * Whether a tool must be called slower.
+ * @param {Timing} leader - Lowest median.
  * @param {Timing} entry - The measurement to judge.
- * @returns {boolean} Whether the gap is large and clear.
+ * @returns {boolean} Clearly slower.
  */
 function isLargeClearGap(leader, entry) {
     if (entry.stats.median / leader.stats.median <= 1.5) {
@@ -62,7 +63,9 @@ function isLargeClearGap(leader, entry) {
  * @returns {string[]} One line per wrong verdict.
  */
 function hiddenGaps(result) {
-    /** @type {Map<string, (InstallEntry | FetchEntry)[]>} */
+    /**
+     * @type {Map<string, (InstallEntry | FetchEntry)[]>}
+     */
     const groups = new Map();
     for (const entry of result.installs) {
         const key = `install:${entry.set}:${entry.scenario}`;
@@ -195,7 +198,13 @@ describe('compareTimings', () => {
 
     it('never marks a large clear gap as a tie after a merge in which two leading tools swap places', () => {
         const tools = ['npm', 'pnpm', 'yarn'];
-        const machine = (/** @type {number} */ replicate, /** @type {number[]} */ medians) => {
+        /**
+         * One replicate in which each tool has its own three runs.
+         * @param {number} replicate - Number of the machine.
+         * @param {number[]} medians - Middle run of each tool.
+         * @returns {import('../bench/lib/runner.js').ReplicateFile} Its result file.
+         */
+        const machine = (replicate, medians) => {
             const base = fakeResult();
             return {
                 ...base,
@@ -217,8 +226,9 @@ describe('compareTimings', () => {
                 })),
             };
         };
-        const merged = /** @type {Result} */ (
-            /** @type {unknown} */ (mergeReplicates([machine(1, [9000, 1000, 1500]), machine(2, [8000, 2000, 1200])]))
+        // The page reads the file from disk.
+        const merged = JSON.parse(
+            JSON.stringify(mergeReplicates([machine(1, [9000, 1000, 1500]), machine(2, [8000, 2000, 1200])])),
         );
         expect(hiddenGaps(merged)).toEqual([]);
         expect(compareTimings(merged.installs).map((verdict) => verdict.kind)).toEqual(['slower', 'tie', 'tie']);
@@ -334,6 +344,12 @@ describe('formatting', () => {
         expect(formatVerdict({ kind: 'tie', ratio: 1.01 })).toBe('about the same');
         expect(formatVerdict({ kind: 'only', ratio: 1 })).toBe('');
         expect(formatVerdict({ kind: 'best', ratio: 1 }, { best: 'smallest', worse: 'larger' })).toBe('smallest');
+    });
+
+    it('moves to the next unit instead of writing a thousand of the smaller one', () => {
+        expect([999.4, 999.5, 999.9].map(formatMs)).toEqual(['999 ms', '1.00 s', '1.00 s']);
+        expect([999_499, 999_500].map(formatBytes)).toEqual(['999 kB', '1.0 MB']);
+        expect([999_499_999, 999_500_000].map(formatBytes)).toEqual(['999 MB', '1.00 GB']);
     });
 
     it('quotes CSV cells', () => {

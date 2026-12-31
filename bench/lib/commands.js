@@ -53,16 +53,17 @@ export function toolVersions() {
 }
 
 /**
- * How to start a tool without npx, Corepack or .cmd shims, which would add their own startup time. npm and
- * Yarn are JavaScript and run on Node; pnpm 12 ships a native binary per platform.
+ * How to start each tool without shims.
  * @param {ToolSpec} tool - The tool under test.
  * @returns {{file: string, prefix: string[]}} Executable and leading arguments.
- * @throws {Error} When the tools have not been installed.
+ * @throws {Error} When not installed.
  */
 export function executable(tool) {
     const modules = path.join(TOOLS_DIR, 'node_modules');
     let file;
-    /** @type {string[]} */
+    /**
+     * @type {string[]}
+     */
     let prefix = [];
     if (tool.family === 'pnpm') {
         const suffix = process.platform === 'win32' ? '.exe' : '';

@@ -8,8 +8,7 @@ import Section from './ui/Section.jsx';
  */
 
 /**
- * Every scenario against every tool. Shading grows with the gap to the leader, on a log scale so that both
- * small and very large gaps stay distinguishable.
+ * Every scenario against every tool, shaded on a log scale.
  * @param {object} props - Component props.
  * @param {Result} props.result - The result file in view.
  * @param {string} props.set - Dependency set id.

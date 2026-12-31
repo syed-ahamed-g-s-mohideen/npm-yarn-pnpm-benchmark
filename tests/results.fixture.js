@@ -1,9 +1,11 @@
-/** @import { Result, Timing } from '../app/src/types.js' */
+/**
+ * @import { Result, Timing } from '../app/src/types.js'
+ */
 
 /**
- * Timing with a narrow run range, so that different values never count as level.
+ * Timing with a narrow range.
  * @param {number} value - Median milliseconds.
- * @param {number} [spread] - Distance from the fastest to the slowest run.
+ * @param {number} [spread] - Fastest to slowest.
  * @returns {Timing} A made-up measurement.
  */
 export function timing(value, spread = 100) {
@@ -23,9 +25,9 @@ export function timing(value, spread = 100) {
 }
 
 /**
- * A made-up result file with round numbers, for tests only. The app never loads it.
- * @param {'linux' | 'win32'} [platform] - Runner the fake file claims to be from.
- * @returns {Result} Data in the shape bench/run.js writes.
+ * A made-up result file for tests.
+ * @param {'linux' | 'win32'} [platform] - Runner it claims.
+ * @returns {Result} A result file.
  */
 export function fakeResult(platform = 'linux') {
     const scale = platform === 'win32' ? 10 : 1;
@@ -33,7 +35,9 @@ export function fakeResult(platform = 'linux') {
         { id: 'npm', label: 'npm', version: '0.0.1', linker: 'test' },
         { id: 'pnpm', label: 'pnpm', version: '0.0.2', linker: 'test' },
     ];
-    /** @type {import('../app/src/types.js').DependencySet[]} */
+    /**
+     * @type {import('../app/src/types.js').DependencySet[]}
+     */
     const sets = [
         { id: 'small', label: 'Small set', description: 'test small', dependencies: { a: '1.0.0' } },
         { id: 'large', label: 'Large set', description: 'test large', dependencies: { a: '1.0.0', b: '2.0.0' } },
@@ -42,7 +46,9 @@ export function fakeResult(platform = 'linux') {
         { id: 'cold', label: 'First scenario', description: 'one', commands: { npm: 'npm a', pnpm: 'pnpm a' } },
         { id: 'cold-lock', label: 'Second scenario', description: 'two', commands: { npm: 'npm b', pnpm: 'pnpm b' } },
     ];
-    /** @type {Record<string, Record<string, Record<string, number>>>} */
+    /**
+     * @type {Record<string, Record<string, Record<string, number>>>}
+     */
     const installMs = {
         small: {
             cold: { npm: 4000, pnpm: 1000 },
@@ -53,12 +59,16 @@ export function fakeResult(platform = 'linux') {
             'cold-lock': { npm: 9000, pnpm: 3500 },
         },
     };
-    /** @type {Record<string, Record<string, number>>} */
+    /**
+     * @type {Record<string, Record<string, number>>}
+     */
     const fetchMs = {
         cold: { npm: 1200, pnpm: 400 },
         warm: { npm: 600, pnpm: 150 },
     };
-    /** @type {Record<string, Record<string, {projectBytes: number, cacheBytes: number, totalBytes: number}>>} */
+    /**
+     * @type {Record<string, Record<string, {projectBytes: number, cacheBytes: number, totalBytes: number}>>}
+     */
     const sizeMap = {
         small: {
             npm: { projectBytes: 3e6, cacheBytes: 5e6, totalBytes: 8e6 },

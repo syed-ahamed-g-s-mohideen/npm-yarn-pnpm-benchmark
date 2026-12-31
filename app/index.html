@@ -10,9 +10,13 @@
         <title>npm, Yarn and pnpm, timed</title>
         <script>
             // Applies a saved theme before first paint, so the page does not flash.
-            const theme = localStorage.getItem('theme');
-            if (theme === 'light' || theme === 'dark') {
-                document.documentElement.dataset.theme = theme;
+            try {
+                const theme = localStorage.getItem('theme');
+                if (theme === 'light' || theme === 'dark') {
+                    document.documentElement.dataset.theme = theme;
+                }
+            } catch {
+                // Site data is blocked: the page follows the device
             }
         </script>
         <link

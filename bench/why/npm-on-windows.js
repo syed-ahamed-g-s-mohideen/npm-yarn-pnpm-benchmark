@@ -1,9 +1,5 @@
 /**
- * Looks for the reason why npm is slow on Windows. It installs one project from a filled cache with npm as it is, with
- * npm and one thing changed, and with Yarn, in turns on the same machine. Then it writes small files with and without a
- * memory map, without any package manager. It prints Markdown tables.
- *
- * node bench/why/npm-on-windows.js [--set react-app] [--runs 5] [--other-drive D:\]
+ * Finds why npm is slow on Windows: node bench/why/npm-on-windows.js [--set react-app] [--runs 5] [--other-drive D:\]
  */
 import { constants, existsSync } from 'node:fs';
 import { mkdir, open, readFile } from 'node:fs/promises';
@@ -11,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
-import { TOOLS } from '../config.js';
+import { toolById } from '../config.js';
 import { commandArguments, executable } from '../lib/commands.js';
 import { timeCommand } from '../lib/measure.js';
 import { buildEnv, createSandbox, remove, removeInstalled, writeProject } from '../lib/sandbox.js';
@@ -26,21 +22,12 @@ import { summarize } from '../lib/stats.js';
  * @typedef {object} Case
  * @property {string} label - What is different.
  * @property {ToolSpec} tool - Package manager.
- * @property {Record<string, string>} [env] - Variables that make the difference.
+ * @property {Record<string, string>} [env] - Variables to set.
  * @property {string} [parent] - Folder to work in.
  */
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const FILES = 2000;
-
-/**
- * Finds a tool.
- * @param {string} id - Its id.
- * @returns {ToolSpec} The tool.
- */
-function toolById(id) {
-    return /** @type {ToolSpec} */ (TOOLS.find((tool) => tool.id === id));
-}
 
 /**
  * Installs once.
@@ -81,10 +68,15 @@ async function compareInstalls(set, runs, cases) {
         const sandbox = await createSandbox(entry.parent);
         await writeProject(sandbox, entry.tool, manifest);
         await install(sandbox, entry, 'install'); // fills the cache and writes the lockfile
-        prepared.push({ entry, sandbox, samples: /** @type {number[]} */ ([]) });
+        /**
+         * Time of each round.
+         * @type {number[]}
+         */
+        const samples = [];
+        prepared.push({ entry, sandbox, samples });
     }
     for (let round = 0; round < runs; round += 1) {
-        // Each round starts with another case, so none always comes first.
+        // No case always goes first.
         for (let index = 0; index < prepared.length; index += 1) {
             const { entry, sandbox, samples } = prepared[(index + round) % prepared.length];
             await removeInstalled(sandbox);
@@ -103,7 +95,7 @@ async function compareInstalls(set, runs, cases) {
 /**
  * Writes small files one after the other.
  * @param {string} folder - Where.
- * @param {number} extraFlag - Added to the flags for opening a new file.
+ * @param {number} extraFlag - Extra open flag.
  * @returns {Promise<number>} Milliseconds.
  */
 async function writeFiles(folder, extraFlag) {
@@ -127,7 +119,9 @@ async function writeFiles(folder, extraFlag) {
  */
 async function compareWrites(runs) {
     const sandbox = await createSandbox();
-    /** @type {number[][]} */
+    /**
+     * @type {number[][]}
+     */
     const samples = [[], []];
     for (let round = 0; round < runs; round += 1) {
         samples[0].push(await writeFiles(path.join(sandbox.temp, 'map'), constants.UV_FS_O_FILEMAP));
@@ -153,7 +147,9 @@ const drive = values['other-drive'];
 const npm = toolById('npm');
 const noFileMap = path.join(HERE, 'no-file-map.cjs').replaceAll('\\', '/');
 
-/** @type {Case[]} */
+/**
+ * @type {Case[]}
+ */
 const cases = [
     { label: 'npm', tool: npm },
     { label: 'npm, files written without a memory map', tool: npm, env: { NODE_OPTIONS: `--require "${noFileMap}"` } },

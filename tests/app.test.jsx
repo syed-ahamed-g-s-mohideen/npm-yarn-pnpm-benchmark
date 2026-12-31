@@ -99,9 +99,13 @@ describe('App', () => {
     });
 
     it('sorts the numbers table, toggles every project, and exports CSV', async () => {
-        let exportedBlob = /** @type {Blob | undefined} */ (undefined);
+        /**
+         * Every file the page asked to save.
+         * @type {Blob[]}
+         */
+        const exported = [];
         const createObjectURL = vi.fn((blob) => {
-            exportedBlob = blob;
+            exported.push(blob);
             return 'blob:test';
         });
         const revokeObjectURL = vi.fn();
@@ -112,6 +116,10 @@ describe('App', () => {
         render(<App results={[fakeResult()]} />);
         fireEvent.click(screen.getByText('All numbers'));
         const region = screen.getByRole('region', { name: 'All timing numbers' });
+        /**
+         * The rows of the table below its headings, as they are now.
+         * @returns {HTMLElement[]} One element a row.
+         */
         const dataRows = () => within(region).getAllByRole('row').slice(1);
         expect(dataRows()).toHaveLength(8);
 
@@ -148,7 +156,7 @@ describe('App', () => {
         expect(createObjectURL).toHaveBeenCalledTimes(1);
         expect(clickSpy).toHaveBeenCalledTimes(1);
         expect(revokeObjectURL).toHaveBeenCalledWith('blob:test');
-        const csv = await exportedBlob?.text();
+        const csv = await exported.at(-1)?.text();
         expect(csv).toContain('"Type","Project","Scenario","Tool","Median","Fastest","Slowest","Std dev","Each run"');
         expect(csv).toContain('"Install","Large set","Second scenario","npm","9000"');
         expect(csv).toContain('"Install","Small set","First scenario","pnpm","1000"');
@@ -160,10 +168,14 @@ describe('App', () => {
     });
 
     it('includes lodash with an empty cache in the CSV for committed results', async () => {
-        let exportedBlob = /** @type {Blob | undefined} */ (undefined);
+        /**
+         * Every file the page asked to save.
+         * @type {Blob[]}
+         */
+        const exported = [];
         Object.defineProperty(URL, 'createObjectURL', {
             value: vi.fn((blob) => {
-                exportedBlob = blob;
+                exported.push(blob);
                 return 'blob:test';
             }),
             configurable: true,
@@ -174,7 +186,7 @@ describe('App', () => {
         render(<App results={[loadResults()[0]]} />);
         fireEvent.click(screen.getByText('All numbers'));
         fireEvent.click(screen.getByRole('button', { name: 'Download CSV' }));
-        const csv = await exportedBlob?.text();
+        const csv = await exported.at(-1)?.text();
         expect(csv).toContain('"Fetch","lodash","Empty cache","npm"');
     });
 
@@ -187,6 +199,21 @@ describe('App', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Use light theme' }));
         expect(document.documentElement.dataset.theme).toBe('light');
         expect(window.localStorage.getItem('theme')).toBe('light');
+    });
+
+    it('still switches the theme when the browser will not save the choice', () => {
+        const save = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+            throw new DOMException('Site data is blocked', 'SecurityError');
+        });
+        render(<App results={[fakeResult()]} />);
+
+        fireEvent.click(screen.getByRole('button', { name: 'Use dark theme' }));
+        expect(document.documentElement.dataset.theme).toBe('dark');
+
+        fireEvent.click(screen.getByRole('button', { name: 'Use light theme' }));
+        expect(document.documentElement.dataset.theme).toBe('light');
+        expect(screen.getByRole('button', { name: 'Use dark theme' })).toBeTruthy();
+        expect(save).toHaveBeenCalledTimes(2);
     });
 
     it('warns about npm timings only when viewing Windows results', () => {
@@ -284,10 +311,15 @@ function contrastRatio(a, b) {
 describe('accessibility styles', () => {
     it('gives light-mode pnpm bars at least 3:1 contrast against the track and background', () => {
         const tokens = readFileSync(path.resolve(process.cwd(), 'app/src/styles/tokens.css'), 'utf8');
-        const lightOf = (/** @type {string} */ token) => {
+        /**
+         * The light theme value of a colour token.
+         * @param {string} token - Custom property name.
+         * @returns {string} Its hex colour.
+         */
+        const lightOf = (token) => {
             const match = tokens.match(new RegExp(`${token}:\\s*light-dark\\((#[0-9a-fA-F]{3,6}),`));
             expect(match, token).not.toBeNull();
-            return /** @type {RegExpMatchArray} */ (match)[1];
+            return match?.[1] ?? '';
         };
         const pnpm = lightOf('--tool-pnpm');
         const wash = lightOf('--wash');
