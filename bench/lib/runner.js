@@ -26,8 +26,11 @@ import { summarize } from './stats.js';
 /** How many times a failed run is repeated before the whole benchmark fails. Every retry is recorded. */
 export const RETRIES = 2;
 
-/** Upper bound on runs per invocation to keep cloud runner jobs within timeout limits. */
-export const MAX_RUNS = 10;
+/**
+ * Upper bound on runs per machine. A round on Windows has 28.5 minutes of timed work, and five runs took just under
+ * three hours in all. Ten runs would pass the workflow's limit of 300 minutes; seven stay well inside it.
+ */
+export const MAX_RUNS = 7;
 
 /**
  * Validates the requested run count against the safe range (1 to MAX_RUNS).
@@ -104,13 +107,25 @@ export function rotate(tools, run) {
 }
 
 /**
+ * The round a machine starts with. Each machine goes on where the one before it stops, so three machines with three
+ * runs cover rounds 0 to 8 and not three times rounds 0 to 2.
+ * @param {number} replicate - Machine number, from 1.
+ * @param {number} runs - Runs per machine.
+ * @returns {number} Zero-based round number.
+ */
+export function firstRound(replicate, runs) {
+    return (replicate - 1) * runs;
+}
+
+/**
  * Lists the tool ids in execution order for every round of a benchmark run.
  * @param {ToolSpec[]} tools - Tools under test.
  * @param {number} runs - Number of rounds.
+ * @param {number} [startRound] - Zero-based round this machine starts with.
  * @returns {string[][]} Tool id order per round.
  */
-export function roundOrders(tools, runs) {
-    return Array.from({ length: runs }, (_, run) => rotate(tools, run).map((tool) => tool.id));
+export function roundOrders(tools, runs, startRound = 0) {
+    return Array.from({ length: runs }, (_, run) => rotate(tools, startRound + run).map((tool) => tool.id));
 }
 
 /**
@@ -213,6 +228,7 @@ export async function fetchModule(sandbox, tool, module, runStep) {
  * Runs the measurement rounds, saving a partial result file after every completed round.
  * @param {object} options - Execution options.
  * @param {number} options.runs - Total rounds to run.
+ * @param {number} [options.startRound] - Zero-based round this machine starts with, for the tool order.
  * @param {ToolSpec[]} options.tools - Tools under test.
  * @param {Array<{id: string, label: string, description: string}>} options.sets - Dependency sets.
  * @param {Array<{name: string, version: string, note: string}>} options.modules - Fetch modules.
@@ -227,6 +243,7 @@ export async function fetchModule(sandbox, tool, module, runStep) {
  */
 export async function runRounds({
     runs,
+    startRound = 0,
     tools,
     sets,
     modules,
@@ -246,7 +263,7 @@ export async function runRounds({
 
     for (let run = 0; run < runs; run += 1) {
         for (const set of sets) {
-            for (const tool of rotate(tools, run)) {
+            for (const tool of rotate(tools, startRound + run)) {
                 const label = `run ${run + 1}/${runs} ${set.id} ${tool.id}`;
                 const { times, size } = await inSandbox(label, workDir, retries, (sandbox) =>
                     installScenarios(sandbox, tool, manifestOf(set.id), runStep),
@@ -262,7 +279,7 @@ export async function runRounds({
             }
         }
         for (const module of modules) {
-            for (const tool of rotate(tools, run)) {
+            for (const tool of rotate(tools, startRound + run)) {
                 const label = `run ${run + 1}/${runs} fetch ${module.name} ${tool.id}`;
                 const times = await inSandbox(label, workDir, retries, (sandbox) =>
                     fetchModule(sandbox, tool, module, runStep),

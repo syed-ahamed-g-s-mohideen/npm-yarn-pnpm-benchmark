@@ -13,7 +13,7 @@ import { parseArgs } from 'node:util';
 import { ADDED_PACKAGE, DEPENDENCY_SETS, FETCH_MODULES, REGISTRY, SCENARIOS, TOOLS } from './config.js';
 import { commandArguments, executable, toolVersions } from './lib/commands.js';
 import { timeCommand } from './lib/measure.js';
-import { inSandbox, parseRuns, pick, roundOrders, runRounds, writeJson } from './lib/runner.js';
+import { firstRound, inSandbox, parseRuns, pick, roundOrders, runRounds, writeJson } from './lib/runner.js';
 import { buildEnv, verifyInstalled, writeProject } from './lib/sandbox.js';
 import { summarize } from './lib/stats.js';
 
@@ -77,7 +77,7 @@ function describeRun(runs, tools, replicate) {
         registry: REGISTRY,
         runs,
         machines: [{ replicate, cpu, cores, memoryGb, runnerImage }],
-        orders: roundOrders(tools, runs),
+        orders: roundOrders(tools, runs, firstRound(replicate, runs)),
         tools: tools.map(({ id, label, packageName, linker }) => ({
             id,
             label,
@@ -105,6 +105,11 @@ async function main() {
         },
     });
     const runs = parseRuns(values.runs);
+    const replicate = Number(values.replicate);
+    if (!Number.isInteger(replicate) || replicate < 1) {
+        throw new Error('--replicate must be a whole number of at least 1');
+    }
+    const startRound = firstRound(replicate, runs);
     const tools = pick(TOOLS, values.tools, 'id');
     const sets = pick(DEPENDENCY_SETS, values.sets, 'id');
     const modules = pick(FETCH_MODULES, values.modules, 'name');
@@ -133,7 +138,7 @@ async function main() {
         }
     }
 
-    const meta = describeRun(runs, tools, Number(values.replicate));
+    const meta = describeRun(runs, tools, replicate);
     const buildResults = (
         /** @type {Map<string, number[]>} */ samples,
         /** @type {object[]} */ sizes,
@@ -148,7 +153,7 @@ async function main() {
             meta: {
                 ...meta,
                 runs: completed,
-                orders: roundOrders(tools, completed),
+                orders: roundOrders(tools, completed, startRound),
                 ...(completed < runs ? { partial: true, plannedRuns: runs } : {}),
             },
             scenarios: SCENARIOS.map(({ id, label, description, action }) => ({
@@ -196,6 +201,7 @@ async function main() {
 
     const { samples, sizes } = await runRounds({
         runs,
+        startRound,
         tools,
         sets,
         modules,
