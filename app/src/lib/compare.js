@@ -5,8 +5,7 @@ const MIN_RUNS = 3;
 
 /**
  * Where a value stands against the lowest one. "only" means there is nothing to compare with. A "tie" means
- * fewer than three runs were taken, the difference is under 5%, or the middle halves (interquartile ranges,
- * q1 to q3) overlap, so one outlier cannot hide a clear gap.
+ * fewer than three runs were taken, or the tool cannot be told apart from the leader: see isLevel.
  * @typedef {{kind: 'best' | 'tie' | 'slower' | 'only', ratio: number}} Verdict
  */
 
@@ -30,42 +29,41 @@ export function findInstall(result, set, tool, scenario) {
 }
 
 /**
- * True when measurements span multiple machine replicates whose per-replicate winners differ.
- * @param {Timing[]} timings - Measurements of the same thing by different tools.
- * @returns {boolean} Whether replicates disagree on the fastest tool.
+ * The middle value of a list of samples.
+ * @param {number[]} samples - At least one number.
+ * @returns {number} The median.
  */
-function replicatesDisagree(timings) {
-    if (!timings.every((entry) => entry.replicates && entry.replicates.length > 1)) {
-        return false;
-    }
-    const ids = (timings[0].replicates ?? []).map((rep) => rep.replicate);
-    /** @type {Set<number>} */
-    const winners = new Set();
-    for (const replicateId of ids) {
-        let bestIndex = -1;
-        let bestMedian = Number.POSITIVE_INFINITY;
-        for (let index = 0; index < timings.length; index += 1) {
-            const match = timings[index].replicates?.find((rep) => rep.replicate === replicateId);
-            if (!match || match.samplesMs.length === 0) {
-                return false;
-            }
-            const sorted = [...match.samplesMs].sort((a, b) => a - b);
-            const mid = Math.floor(sorted.length / 2);
-            const median = sorted.length % 2 === 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
-            if (median < bestMedian) {
-                bestMedian = median;
-                bestIndex = index;
-            }
-        }
-        winners.add(bestIndex);
-    }
-    return winners.size > 1;
+function median(samples) {
+    const sorted = [...samples].sort((a, b) => a - b);
+    const middle = Math.floor(sorted.length / 2);
+    return sorted.length % 2 === 1 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
 }
 
 /**
- * Compares timings by median. Requires at least three runs per measurement and consistent winners across
- * machine replicates when present; any within 5% of the leader, or whose middle half (q1 to q3) overlaps the
- * leader's middle half, counts as level with the leader so a single outlier cannot hide a large gap.
+ * True when a tool cannot be told apart from the leader. For timings merged from several machines that means a gap
+ * under 5% overall or on at least one machine, because the middle halves of pooled samples only show how much the
+ * machines differ. For timings from one machine it means a gap under 5%, or middle halves that overlap.
+ * @param {Timing} leader - The measurement with the lowest median.
+ * @param {Timing} entry - The measurement to judge.
+ * @returns {boolean} Whether the two count as level.
+ */
+function isLevel(leader, entry) {
+    if (entry.stats.median < leader.stats.median * PRACTICAL_RATIO) {
+        return true;
+    }
+    if (!leader.replicates || !entry.replicates || leader.replicates.length < 2) {
+        return entry.stats.q1 <= leader.stats.q3;
+    }
+    const leaderSamples = new Map(leader.replicates.map(({ replicate, samplesMs }) => [replicate, samplesMs]));
+    return entry.replicates.some(({ replicate, samplesMs }) => {
+        const onSameMachine = leaderSamples.get(replicate);
+        return !onSameMachine || median(samplesMs) < median(onSameMachine) * PRACTICAL_RATIO;
+    });
+}
+
+/**
+ * Compares timings by median, one tool at a time against the leader, so two tools that swap places do not hide that
+ * a third is far behind. Requires at least three runs per measurement.
  * @param {Timing[]} timings - Measurements of the same thing by different tools.
  * @returns {Verdict[]} One verdict per timing, in the same order.
  */
@@ -74,12 +72,8 @@ export function compareTimings(timings) {
         return [{ kind: 'only', ratio: 1 }];
     }
     const leader = timings.reduce((best, entry) => (entry.stats.median < best.stats.median ? entry : best));
-    if (timings.some((entry) => entry.stats.n < MIN_RUNS) || replicatesDisagree(timings)) {
-        return timings.map((entry) => ({ kind: 'tie', ratio: entry.stats.median / leader.stats.median }));
-    }
-    const level = timings.filter(
-        (entry) => entry.stats.median / leader.stats.median < PRACTICAL_RATIO || entry.stats.q1 <= leader.stats.q3,
-    );
+    const tooFewRuns = timings.some((entry) => entry.stats.n < MIN_RUNS);
+    const level = timings.filter((entry) => tooFewRuns || entry === leader || isLevel(leader, entry));
     return timings.map((entry) => {
         const ratio = entry.stats.median / leader.stats.median;
         if (!level.includes(entry)) {
