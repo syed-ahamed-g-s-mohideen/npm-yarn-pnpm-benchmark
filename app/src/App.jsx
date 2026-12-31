@@ -69,11 +69,12 @@ function Comparison({ results }) {
                     {result.meta.platform === 'win32' && (
                         <li>
                             On this Windows runner, npm is unusually slow for full installs, including with a filled
-                            cache. The cause has not been investigated;{' '}
+                            cache. It writes small files through a memory map, which is slow on the runner’s system
+                            drive;{' '}
                             {repository ? (
-                                <a href={`${repository}#what-the-numbers-can-and-cannot-show`}>see the README</a>
+                                <a href={`${repository}/blob/main/docs/npm-on-windows.md`}>see how that was found</a>
                             ) : (
-                                'see the README'
+                                'see docs/npm-on-windows.md'
                             )}
                             .
                         </li>

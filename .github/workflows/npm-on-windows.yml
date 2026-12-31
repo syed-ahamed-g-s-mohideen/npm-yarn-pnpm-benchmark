@@ -1,0 +1,41 @@
+name: Why npm is slow on Windows
+
+on:
+    workflow_dispatch:
+        inputs:
+            set:
+                description: Project to install
+                type: choice
+                options: [react-app, express-api, web-tooling]
+            runs:
+                description: Runs of each way to install
+                default: '5'
+    pull_request:
+        paths: ['bench/why/**', '.github/workflows/npm-on-windows.yml']
+
+permissions:
+    contents: read
+
+jobs:
+    compare:
+        runs-on: windows-latest
+        timeout-minutes: 120
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+              with:
+                  node-version-file: .nvmrc
+                  package-manager-cache: false
+            - run: npm run bench:setup
+            - name: Show whether the virus scanner is on, and the drives
+              shell: pwsh
+              run: |
+                  Get-MpComputerStatus | Select-Object AMRunningMode, RealTimeProtectionEnabled, OnAccessProtectionEnabled, BehaviorMonitorEnabled | Format-List
+                  Get-MpPreference | Select-Object DisableRealtimeMonitoring, ExclusionPath | Format-List
+                  Get-Volume | Format-Table DriveLetter, FileSystemType, Size, SizeRemaining
+            - name: Compare
+              shell: bash
+              env:
+                  SET: ${{ inputs.set || 'react-app' }}
+                  RUNS: ${{ inputs.runs || '5' }}
+              run: node bench/why/npm-on-windows.js --set "$SET" --runs "$RUNS" --other-drive 'D:\' | tee -a "$GITHUB_STEP_SUMMARY"
