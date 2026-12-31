@@ -85,6 +85,8 @@ JSDoc annotations, the tests and the build. TypeScript stays on 6.0 until the li
 
 ## In the app
 
+How a single slow run once hid a tool that took twice as long: [the story of that bug](docs/one-slow-run.md).
+
 A tool is called fastest only when each measurement has at least 3 runs and the gap to every other tool is at least 5%.
 In results from one machine the middle halves (interquartile ranges, Q1 to Q3) must not overlap either, so a single
 slow outlier cannot hide a clear gap. In results merged from several machines the gap must be at least 5% on each of
