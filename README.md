@@ -51,7 +51,8 @@ hide native build time, and antivirus, disk type or a private registry can chang
 result file, not across operating systems or dates.
 
 On the Windows runner npm is far behind the other tools in every scenario that installs the full tree, including
-with a filled cache. The cause has not been investigated. "Warm cache" means the cache was just filled in the same
+with a filled cache. It writes small files through a memory map, which is slow on the system drive of the runner:
+[how that was found](docs/npm-on-windows.md). "Warm cache" means the cache was just filled in the same
 sandbox; because npm's earlier steps on Windows can exceed the registry's ~5-minute metadata cache lifetime, npm may
 revalidate package metadata during the later warm-without-lockfile step when faster tools do not.
 
